@@ -1,0 +1,32 @@
+'use strict';
+
+const crypto = require('node:crypto');
+const config = require('../config');
+
+/**
+ * Middleware de protección para las rutas del panel de administración.
+ * Compara el token recibido contra ADMIN_TOKEN usando timingSafeEqual
+ * para evitar ataques de temporización.
+ */
+function requiereAdmin(req, res, next) {
+  const header = req.get('authorization') || '';
+  const recibido = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+
+  if (!recibido) {
+    return res.status(401).json({ error: 'Falta el token de administración.' });
+  }
+
+  const esperado = Buffer.from(String(config.adminToken));
+  const dado = Buffer.from(recibido);
+
+  const ok =
+    esperado.length === dado.length && crypto.timingSafeEqual(esperado, dado);
+
+  if (!ok) {
+    return res.status(403).json({ error: 'Token inválido.' });
+  }
+
+  next();
+}
+
+module.exports = { requiereAdmin };

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú — Qente Nasca</title>
+  <meta name="description" content="Menú completo de Qente: café de especialidad, bebidas frías, repostería artesanal y combos.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/menu.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+  <header class="header">
+    <div class="contenedor header__inner">
+      <a href="/" class="logo">
+        <span class="logo__icono">☕</span> Qente
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="/" class="nav__link">Inicio</a>
+        <a href="/menu.html" class="nav__link">Menú</a>
+        <a href="/#nosotros" class="nav__link">Nosotros</a>
+        <a href="/#visita" class="nav__link">Visítanos</a>
+        <a href="/#contacto" class="nav__link">Contacto</a>
+      </nav>
+
+      <div class="header__acciones">
+        <button class="carrito-btn" aria-label="Abrir pedido">
+          <span>Pedido</span>
+          <span class="carrito-btn__contador" data-vacio="true">0</span>
+        </button>
+        <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="seccion" style="padding-block:64px 40px">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <span class="subtitulo">Nuestro menú</span>
+          <h2>Todo lo que servimos</h2>
+          <p>Precios en soles (S/). Arma tu pedido y recíbelo en el local o a domicilio.</p>
+        </div>
+
+        <div class="menu-toolbar">
+          <div class="chips" id="filtros">
+            <button class="chip activo" data-categoria="Todas">Todos</button>
+          </div>
+
+          <div class="buscador">
+            <span class="buscador__icono">🔍</span>
+            <input type="search" id="busqueda" placeholder="Buscar en el menú…" aria-label="Buscar productos">
+          </div>
+        </div>
+
+        <div class="menu-grilla" id="productos">
+          <div class="loader"><div class="spinner"></div><p>Cargando el menú…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--crema" style="padding-block:56px">
+      <div class="contenedor centrado">
+        <h2 style="margin-bottom:12px">¿Dudas con el menú?</h2>
+        <p style="max-width:520px;margin:0 auto 26px">
+          Si buscas una opción sin lactosa, sin azúcar o con café descafeinado,
+          escríbenos y lo ajustamos. También armamos pedidos para empresas.
+        </p>
+        <a href="/#contacto" class="btn btn--primario">Escríbenos</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="contenedor">
+      <div class="footer__grid">
+        <div>
+          <div class="footer__logo"><span>☕</span> Qente</div>
+          <p>Café de especialidad en Nasca. Tostado local, grano de altura y un lugar para quedarte.</p>
+          <div class="social">
+            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">👍</a>
+            <a href="https://wa.me/51999999999" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+          </div>
+        </div>
+        <div>
+          <h4>Menú</h4>
+          <ul>
+            <li><a href="/menu.html">Café</a></li>
+            <li><a href="/menu.html">Bebidas frías</a></li>
+            <li><a href="/menu.html">Repostería</a></li>
+            <li><a href="/menu.html">Combos</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Visítanos</h4>
+          <ul>
+            <li>Av. Los Incas 245</li>
+            <li>Nasca, Ica, Perú</li>
+            <li>Lun — Dom · 7 AM — 10 PM</li>
+            <li><a href="mailto:hola@qente.pe">hola@qente.pe</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Quick links</h4>
+          <ul>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/menu.html">Menú completo</a></li>
+            <li><a href="/#contacto">Contacto</a></li>
+            <li><a href="/admin.html">Panel de administración</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        © <span id="anio"></span> Qente Cafetería · Nasca, Perú · Prototipo
+      </div>
+    </div>
+  </footer>
+
+  <div class="carrito-overlay"></div>
+  <aside class="carrito-panel" aria-label="Tu pedido">
+    <div class="carrito-panel__header">
+      <h3>Tu pedido</h3>
+      <button class="carrito-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="carrito-items"></div>
+    <div class="carrito-panel__footer">
+      <div class="carrito-total">
+        <span>Total</span>
+        <strong>S/ 0.00</strong>
+      </div>
+      <button class="btn btn--primario btn--bloque carrito-finalizar">Continuar con el pedido</button>
+    </div>
+  </aside>
+
+  <div class="modal-overlay">
+    <div class="modal">
+      <div class="modal__header">
+        <h3>Finalizar pedido</h3>
+        <button class="carrito-cerrar modal__cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal__body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/menu.js"></script>
+  <script>
+    document.getElementById('anio').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

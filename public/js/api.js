@@ -1,0 +1,113 @@
+/**
+ * Qente — Capa de comunicación con el servidor.
+ * Centraliza todas las llamadas HTTP para no repetir fetch en cada vista.
+ */
+
+const API_BASE = '/api';
+
+async function peticion(ruta, opciones = {}) {
+  const { headers = {}, ...resto } = opciones;
+
+  const config = {
+    ...resto,
+    // Se fusionan los headers en vez de sobrescribirlos: el Content-Type
+    // debe sobrevivir siempre, de lo contrario express.json() no parsea el cuerpo.
+    headers: { 'Content-Type': 'application/json', ...headers },
+  };
+
+  if (config.body && typeof config.body !== 'string') {
+    config.body = JSON.stringify(config.body);
+  }
+
+  const respuesta = await fetch(`${API_BASE}${ruta}`, config);
+
+  let datos = null;
+  const tipo = respuesta.headers.get('content-type') || '';
+
+  if (tipo.includes('application/json')) {
+    datos = await respuesta.json();
+  }
+
+  if (!respuesta.ok) {
+    const error = new Error(datos?.error || `Error ${respuesta.status}`);
+    error.status = respuesta.status;
+    error.datos = datos;
+    throw error;
+  }
+
+  return datos;
+}
+
+// ------------------------------------------------------------- Productos ---
+export const apiProductos = {
+  listar: (params = {}) => {
+    const query = new URLSearchParams();
+    for (const [clave, valor] of Object.entries(params)) {
+      if (valor !== undefined && valor !== null && valor !== '') {
+        query.set(clave, valor);
+      }
+    }
+    const qs = query.toString();
+    return peticion(`/productos${qs ? `?${qs}` : ''}`);
+  },
+
+  categorias: () => peticion('/productos/categorias'),
+  obtener: (id) => peticion(`/productos/${id}`),
+};
+
+// --------------------------------------------------------------- Pedidos ---
+export const apiPedidos = {
+  crear: (datos) => peticion('/pedidos', { method: 'POST', body: datos }),
+  obtener: (id) => peticion(`/pedidos/${id}`),
+};
+
+// -------------------------------------------------------------- Mensajes ---
+export const apiMensajes = {
+  enviar: (datos) => peticion('/mensajes', { method: 'POST', body: datos }),
+};
+
+// ----------------------------------------------------------------- Admin ---
+function tokenAdmin() {
+  return localStorage.getItem('qente_token') || '';
+}
+
+export const apiAdmin = {
+  resumen: () => peticion('/admin/resumen', { headers: { Authorization: `Bearer ${tokenAdmin()}` } }),
+
+  pedidos: () => peticion('/admin/pedidos', { headers: { Authorization: `Bearer ${tokenAdmin()}` } }),
+
+  cambiarEstado: (id, estado) =>
+    peticion(`/pedidos/${id}/estado`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${tokenAdmin()}` },
+      body: { estado },
+    }),
+
+  mensajes: () => peticion('/admin/mensajes', { headers: { Authorization: `Bearer ${tokenAdmin()}` } }),
+
+  borrarMensaje: (id) =>
+    peticion(`/admin/mensajes/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokenAdmin()}` },
+    }),
+
+  crearProducto: (datos) =>
+    peticion('/admin/productos', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenAdmin()}` },
+      body: datos,
+    }),
+
+  actualizarProducto: (id, datos) =>
+    peticion(`/admin/productos/${id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${tokenAdmin()}` },
+      body: datos,
+    }),
+
+  borrarProducto: (id) =>
+    peticion(`/admin/productos/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokenAdmin()}` },
+    }),
+};

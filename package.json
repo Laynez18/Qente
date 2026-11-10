@@ -1,0 +1,25 @@
+{
+  "name": "qente",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototipo web de la cafetería Qente - Nasca, Perú",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js",
+    "test": "node test/e2e.js && node test/frontend.js",
+    "test:api": "node test/e2e.js",
+    "test:ui": "node test/frontend.js",
+    "limpiar": "node test/limpiar.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.16.0"
+  }
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qente — Cafetería de especialidad en Nasca</title>
+  <meta name="description" content="Café de especialidad, repostería artesanal y Combos para llevar. Qente, tu cafetería en Nasca, Perú.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/menu.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+  <!-- ====================================================== Header -->
+  <header class="header">
+    <div class="contenedor header__inner">
+      <a href="/" class="logo">
+        <span class="logo__icono">☕</span> Qente
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="/" class="nav__link">Inicio</a>
+        <a href="/menu.html" class="nav__link">Menú</a>
+        <a href="/#nosotros" class="nav__link">Nosotros</a>
+        <a href="/#visita" class="nav__link">Visítanos</a>
+        <a href="/#contacto" class="nav__link">Contacto</a>
+      </nav>
+
+      <div class="header__acciones">
+        <button class="carrito-btn" aria-label="Abrir pedido">
+          <span>Pedido</span>
+          <span class="carrito-btn__contador" data-vacio="true">0</span>
+        </button>
+        <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================== Hero -->
+    <section class="hero">
+      <div class="contenedor hero__contenido">
+        <span class="hero__insignia">Café de especialidad · Nasca</span>
+        <h1>Café que sabe a <em>altura</em></h1>
+        <p>
+          Seleccionamos granos de la región de Nasca y los tostamos con cuidado
+          para que cada taza tenga notas de cacao, panela y un final limpio.
+        </p>
+        <div class="hero__botones">
+          <a href="/menu.html" class="btn btn--claro">Ver el menú</a>
+          <a href="/#contacto" class="btn btn--fantasma">Hacer un pedido</a>
+        </div>
+      </div>
+      <div class="hero__scroll" aria-hidden="true">⌄</div>
+    </section>
+
+    <!-- ===================================================== Valores -->
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <span class="subtitulo">Por qué Qente</span>
+          <h2>No es solo un café</h2>
+          <p>Tres cosas que nos differentiate y que notaras desde el primer sorbo.</p>
+        </div>
+
+        <div class="valores">
+          <article class="valor">
+            <div class="valor__icono">🌱</div>
+            <h3>Grano de la región</h3>
+            <p>
+              Trabajamos con café cultivado en las alturas de Nasca, comprado
+              directo a productores locales.
+            </p>
+          </article>
+          <article class="valor">
+            <div class="valor__icono">🔥</div>
+            <h3>Tostado semanal</h3>
+            <p>
+              Tostamos todos los lunes en lotes pequeños para que cada bolsa
+              llegue fresca a tu mesa.
+            </p>
+          </article>
+          <article class="valor">
+            <div class="valor__icono">🥐</div>
+            <h3>Horneado cada mañana</h3>
+            <p>
+              Croissants, tortas y sándwiches salen del horno cada día a las
+              7:00 AM. Nada de congelados.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== Destacados -->
+    <section class="seccion seccion--crema">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <span class="subtitulo">Los favoritos</span>
+          <h2>Lo más pedido</h2>
+          <p>Los productos que nunca fallan. Se actualizan desde el panel de administración.</p>
+        </div>
+
+        <div class="rejilla" id="destacados">
+          <div class="loader"><div class="spinner"></div><p>Cargando favoritos…</p></div>
+        </div>
+
+        <div class="centrado" style="margin-top:44px">
+          <a href="/menu.html" class="btn btn--primario">Ver todo el menú</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== Nosotros -->
+    <section class="seccion" id="nosotros">
+      <div class="contenedor" style="display:grid;gap:52px;align-items:center;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <div>
+          <span class="subtitulo">Nuestra historia</span>
+          <h2 style="margin:12px 0 20px">Nacimos en Nasca,<br>para toda la ruta</h2>
+          <p style="margin-bottom:16px">
+            Qente nació en 2023 con una idea simple: que el café que se tomaba
+            antes de subir al bus a Ica fuera realmente bueno.
+          </p>
+          <p style="margin-bottom:16px">
+            Empezamos con una tostadora de segunda mano y un local chico en la
+            esquina. Hoy seguimos tostando en lotes pequeños y sirviendo con la
+            misma maña que nos trae la gente todos los días.
+          </p>
+          <p>
+            Cada taza que preparamos empieza en una finca a unos 2,000 metros
+            sobre el nivel del mar. Eso es lo que queda en el sabor.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card__imagen" style="font-size:5rem">🏔️</div>
+          <div class="card__cuerpo">
+            <h3>Del valle a tu taza</h3>
+            <p>
+              CAFE 3500m · Humid · Variedad Typica y Caturra ·
+              Cosecha manual · Tostado propio
+            </p>
+            <div class="chips" style="margin-top:18px">
+              <span class="chip activo">Café de especialidad</span>
+              <span class="chip">Directo del productor</span>
+              <span class="chip">Tostado local</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= Visítanos -->
+    <section class="seccion seccion--oscura" id="visita">
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <span class="subtitulo" style="color:var(--cafe-humo)">Visítanos</span>
+          <h2>Te esperamos</h2>
+          <p>Estamos en el centro de Nasca, a dos cuadras de la Plaza de Armas.</p>
+        </div>
+
+        <div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+          <article class="card" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14)">
+            <div class="card__cuerpo">
+              <h3 style="color:var(--blanco)">🕐 Horarios</h3>
+              <p style="color:rgba(255,255,255,0.72)">
+                Lunes a domingo<br><br>
+                <strong style="color:var(--blanco)">7:00 AM — 10:00 PM</strong><br><br>
+                Sábado y domingo: cierre a las 11:00 PM
+              </p>
+            </div>
+          </article>
+
+          <article class="card" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14)">
+            <div class="card__cuerpo">
+              <h3 style="color:var(--blanco)">📍 Ubicación</h3>
+              <p style="color:rgba(255,255,255,0.72)">
+                Av. Los Incas 245<br>
+                Nasca, Ica, Perú
+                <br><br>
+                <a href="https://maps.google.com/?q=Nasca,Peru" target="_blank" rel="noopener"
+                   style="color:var(--cafe-humo);font-weight:600">
+                  Ver en Google Maps →
+                </a>
+              </p>
+            </div>
+          </article>
+
+          <article class="card" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14)">
+            <div class="card__cuerpo">
+              <h3 style="color:var(--blanco)">📱 Contacto</h3>
+              <p style="color:rgba(255,255,255,0.72)">
+                WhatsApp<br>
+                <a href="https://wa.me/51999999999" target="_blank" rel="noopener"
+                   style="color:var(--cafe-humo);font-weight:600">+51 9 999 999 999</a>
+                <br><br>
+                Correo<br>
+                <a href="mailto:hola@qente.pe" style="color:var(--cafe-humo);font-weight:600">
+                  hola@qente.pe
+                </a>
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== Contacto -->
+    <section class="seccion" id="contacto">
+      <div class="contenedor" style="display:grid;gap:48px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <div>
+          <span class="subtitulo">Escríbenos</span>
+          <h2 style="margin:12px 0 18px">¿Tienes alguna pregunta?</h2>
+          <p style="margin-bottom:16px">
+            Sobre el menú, pedidos al por mayor, eventos privados o simplemente
+            saludar. Respondemos en menos de 24 horas.
+          </p>
+
+          <div style="display:grid;gap:14px;margin-top:28px">
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <span style="font-size:1.3rem">📍</span>
+              <div>
+                <strong style="color:var(--negro);display:block">Av. Los Incas 245</strong>
+                <span style="font-size:0.9rem">Nasca, Ica — Perú</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <span style="font-size:1.3rem">🕐</span>
+              <div>
+                <strong style="color:var(--negro);display:block">Todos los días</strong>
+                <span style="font-size:0.9rem">7:00 AM — 10:00 PM</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+              <span style="font-size:1.3rem">✉️</span>
+              <div>
+                <strong style="color:var(--negro);display:block">hola@qente.pe</strong>
+                <span style="font-size:0.9rem">Respuesta en menos de 24 h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="card" id="form-contacto" novalidate>
+          <div class="card__cuerpo">
+            <h3 style="margin-bottom:20px">Envíanos un mensaje</h3>
+
+            <div class="form-grilla">
+              <div class="campo">
+                <label for="nombre">Nombre *</label>
+                <input type="text" id="nombre" name="nombre" required autocomplete="name">
+                <div class="campo__error">Escribe tu nombre.</div>
+              </div>
+              <div class="campo">
+                <label for="email">Correo</label>
+                <input type="email" id="email" name="email" autocomplete="email">
+                <div class="campo__error">Correo no válido.</div>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="telefono">Teléfono</label>
+              <input type="tel" id="telefono" name="telefono" autocomplete="tel" placeholder="Opcional">
+            </div>
+
+            <div class="campo">
+              <label for="mensaje">Mensaje *</label>
+              <textarea id="mensaje" name="mensaje" required placeholder="Cuéntanos en qué podemos ayudarte…"></textarea>
+              <div class="campo__error">Escribe tu mensaje.</div>
+            </div>
+
+            <button type="submit" class="btn btn--primario btn--bloque">Enviar mensaje</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================= Footer -->
+  <footer class="footer">
+    <div class="contenedor">
+      <div class="footer__grid">
+        <div>
+          <div class="footer__logo"><span>☕</span> Qente</div>
+          <p>Café de especialidad en Nasca. Tostado local, grano de altura y un lugar para quedarte.</p>
+          <div class="social">
+            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">👍</a>
+            <a href="https://wa.me/51999999999" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Menú</h4>
+          <ul>
+            <li><a href="/menu.html#cafe">Café</a></li>
+            <li><a href="/menu.html#frias">Bebidas frías</a></li>
+            <li><a href="/menu.html#reposteria">Repostería</a></li>
+            <li><a href="/menu.html#combos">Combos</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Visítanos</h4>
+          <ul>
+            <li>Av. Los Incas 245</li>
+            <li>Nasca, Ica, Perú</li>
+            <li>Lun — Dom · 7 AM — 10 PM</li>
+            <li><a href="mailto:hola@qente.pe">hola@qente.pe</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Quick links</h4>
+          <ul>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/menu.html">Menú completo</a></li>
+            <li><a href="/#contacto">Contacto</a></li>
+            <li><a href="/admin.html">Panel de administración</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        © <span id="anio"></span> Qente Cafetería · Nasca, Perú · Prototipo
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================== Carrito -->
+  <div class="carrito-overlay"></div>
+  <aside class="carrito-panel" aria-label="Tu pedido">
+    <div class="carrito-panel__header">
+      <h3>Tu pedido</h3>
+      <button class="carrito-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="carrito-items"></div>
+
+    <div class="carrito-panel__footer">
+      <div class="carrito-total">
+        <span>Total</span>
+        <strong>S/ 0.00</strong>
+      </div>
+      <button class="btn btn--primario btn--bloque carrito-finalizar">Continuar con el pedido</button>
+    </div>
+  </aside>
+
+  <!-- ========================================================= Modal -->
+  <div class="modal-overlay">
+    <div class="modal">
+      <div class="modal__header">
+        <h3>Finalizar pedido</h3>
+        <button class="carrito-cerrar modal__cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal__body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/home.js"></script>
+  <script>
+    document.getElementById('anio').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

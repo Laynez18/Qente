@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a3225"/>
+      <stop offset="55%" stop-color="#6f4e37"/>
+      <stop offset="100%" stop-color="#8b6a4f"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="50%" cy="32%" r="52%">
+      <stop offset="0%" stop-color="#d7c4b3" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#4a3225" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="1600" fill="url(#fondo)"/>
+  <rect width="1200" height="1600" fill="url(#luz)"/>
+
+  <!-- Granos de café dispersos -->
+  <g fill="#4a3225" opacity="0.22">
+    <ellipse cx="150" cy="240" rx="44" ry="58" transform="rotate(-24 150 240)"/>
+    <ellipse cx="1020" cy="320" rx="44" ry="58" transform="rotate(18 1020 320)"/>
+    <ellipse cx="240" cy="1320" rx="44" ry="58" transform="rotate(38 240 1320)"/>
+    <ellipse cx="980" cy="1240" rx="44" ry="58" transform="rotate(-32 980 1240)"/>
+    <ellipse cx="600" cy="1450" rx="44" ry="58" transform="rotate(12 600 1450)"/>
+    <ellipse cx="180" cy="820" rx="44" ry="58" transform="rotate(46 180 820)"/>
+    <ellipse cx="1040" cy="880" rx="44" ry="58" transform="rotate(-14 1040 880)"/>
+  </g>
+
+  <!-- Montañas de Nasca al fondo -->
+  <g fill="#2f211a" opacity="0.35">
+    <path d="M0 1240 L210 1030 L330 1140 L470 990 L640 1190 L780 1050 L930 1200 L1080 1020 L1200 1160 L1200 1600 L0 1600 Z"/>
+  </g>
+
+  <!-- Taza central -->
+  <g transform="translate(600 800)">
+    <ellipse cx="0" cy="230" rx="330" ry="52" fill="#2f211a" opacity="0.3"/>
+    <path d="M-190 -110 h300 v130 a150 150 0 0 1 -300 0 Z" fill="#faf7f2"/>
+    <path d="M110 -70 h52 a88 88 0 0 1 0 176 h-52" fill="none" stroke="#faf7f2" stroke-width="34" stroke-linecap="round"/>
+    <ellipse cx="-40" cy="-110" rx="150" ry="38" fill="#3d2a1e"/>
+    <ellipse cx="-40" cy="-110" rx="108" ry="25" fill="#a67c52"/>
+    <path d="M-190 -110 h300 v26 h-300 Z" fill="#e8ddd0"/>
+  </g>
+
+  <!-- Vapor -->
+  <g fill="none" stroke="#faf7f2" stroke-width="16" stroke-linecap="round" opacity="0.55">
+    <path d="M530 610 c-26 -52 26 -78 0 -130 c-22 -44 16 -70 10 -106"/>
+    <path d="M610 580 c-26 -52 26 -78 0 -130 c-22 -44 16 -70 10 -106"/>
+    <path d="M690 610 c-26 -52 26 -78 0 -130 c-22 -44 16 -70 10 -106"/>
+  </g>
+</svg>

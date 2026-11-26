@@ -2,6 +2,8 @@
 
 const express = require('express');
 const { db } = require('../db');
+const config = require('../config');
+const { requiereAdmin } = require('../middleware/admin');
 
 const router = express.Router();
 
@@ -16,6 +18,10 @@ const ESTADOS = ['pendiente', 'preparando', 'listo', 'entregado', 'cancelado'];
  * { cliente, tipo, telefono, direccion, notas, items: [{ producto_id, cantidad }] }
  */
 router.post('/', (req, res) => {
+  if (!config.pedidosPublicos) {
+    return res.status(403).json({ error: 'Los pedidos públicos están desactivados.' });
+  }
+
   const { cliente, tipo, telefono, direccion, notas, items } = req.body || {};
 
   if (!cliente || !String(cliente).trim()) {
@@ -124,7 +130,7 @@ router.get('/:id', (req, res) => {
 });
 
 /** PATCH /api/pedidos/:id/estado — solo para administración. */
-router.patch('/:id/estado', (req, res) => {
+router.patch('/:id/estado', requiereAdmin, (req, res) => {
   const { estado } = req.body || {};
 
   if (!ESTADOS.includes(estado)) {

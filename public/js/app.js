@@ -2,6 +2,7 @@
  * Qente — Lógica compartida del sitio: menú, carrito, checkout y contacto.
  */
 import * as carrito from './carrito.js';
+import { pedidosPublicos } from './configuracion.js';
 import { apiMensajes } from './api.js';
 import { initHeader, initNavActiva, toast, formatoMoneda, escapar, emojiDe } from './util.js';
 
@@ -17,6 +18,7 @@ const totalElemento = document.querySelector('.carrito-total strong');
 const btnFinalizar = document.querySelector('.carrito-finalizar');
 
 function abrirCarrito() {
+  if (!pedidosPublicos) return;
   overlay?.classList.add('abierto');
   panel?.classList.add('abierto');
   document.body.classList.add('carrito-abierto');
@@ -44,6 +46,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function renderCarrito() {
+  if (!pedidosPublicos) return;
   const items = carrito.leerCarrito();
 
   // Contador del header
@@ -114,6 +117,7 @@ const modalOverlay = document.querySelector('.modal-overlay');
 const modalBody = document.querySelector('.modal__body');
 
 function abrirModal(contenidoHTML) {
+  if (!pedidosPublicos) return;
   if (!modalOverlay || !modalBody) return;
   modalBody.innerHTML = contenidoHTML;
   modalOverlay.classList.add('abierto');
@@ -179,6 +183,7 @@ const FORMULARIO_PEDIDO = `
   </form>`;
 
 btnFinalizar?.addEventListener('click', () => {
+  if (!pedidosPublicos) return;
   if (carrito.leerCarrito().length === 0) {
     toast('Tu pedido está vacío', 'error');
     return;
@@ -201,6 +206,7 @@ function iniciarFormularioPedido() {
 
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
+    if (!pedidosPublicos) return;
 
     const datos = Object.fromEntries(new FormData(form));
     let valido = true;

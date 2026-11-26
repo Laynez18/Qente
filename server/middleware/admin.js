@@ -9,6 +9,10 @@ const config = require('../config');
  * para evitar ataques de temporización.
  */
 function requiereAdmin(req, res, next) {
+  if (!config.adminToken) {
+    return res.status(503).json({ error: 'Acceso administrativo sin configurar. Contacta al responsable del sistema.' });
+  }
+
   const header = req.get('authorization') || '';
   const recibido = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
 

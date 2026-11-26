@@ -3,6 +3,7 @@
  * Persiste en localStorage y se sincroniza entre páginas.
  */
 import { apiPedidos } from './api.js';
+import { pedidosPublicos } from './configuracion.js';
 import { formatoMoneda, toast } from './util.js';
 
 const CLAVE = 'qente_carrito';
@@ -24,6 +25,7 @@ function guardarCarrito(items) {
 
 /** Añade un producto al carrito. Si ya existe, suma la cantidad. */
 export function agregar(producto, cantidad = 1) {
+  if (!pedidosPublicos) return;
   const items = leerCarrito();
   const existente = items.find((i) => i.id === producto.id);
 
@@ -75,6 +77,7 @@ export function cantidadTotal() {
 
 /** Envía el pedido al servidor y devuelve el pedido creado. */
 export async function enviarPedido(datos) {
+  if (!pedidosPublicos) throw new Error('Los pedidos públicos están desactivados.');
   const items = leerCarrito().map((i) => ({ producto_id: i.id, cantidad: i.cantidad }));
   const pedido = await apiPedidos.crear({ ...datos, items });
   vaciar();

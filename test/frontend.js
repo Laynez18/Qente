@@ -5,10 +5,14 @@
  */
 import puppeteer from 'puppeteer-core';
 import { mkdir } from 'node:fs/promises';
+import config from '../server/config.js';
+
+if (!config.adminToken) throw new Error('Configura ADMIN_TOKEN para probar el acceso administrativo.');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const BASE = 'http://localhost:3000';
+const BASE = `http://localhost:${config.port}`;
 const CAPTURAS = 'test/capturas';
+const { pedidosPublicos } = await (await fetch(`${BASE}/api/configuracion`)).json();
 
 await mkdir(CAPTURAS, { recursive: true });
 
@@ -112,7 +116,7 @@ console.log('\n── Menú (/menu.html) ──');
 
 // ================================================== Flujo de pedido ===
 console.log('\n── Flujo completo de pedido ──');
-{
+if (pedidosPublicos) {
   const { pagina, errores } = await nuevaPagina();
   await pagina.goto(`${BASE}/menu.html`, { waitUntil: 'networkidle2', timeout: 30000 });
 
@@ -198,7 +202,7 @@ console.log('\n── Panel de administración (/admin.html) ──');
 
   // Token correcto
   await pagina.$eval('#token', (n) => { n.value = ''; });
-  await pagina.type('#token', 'qente-admin-2026');
+  await pagina.type('#token', config.adminToken);
   await pagina.click('#form-login button[type="submit"]');
   await new Promise((r) => setTimeout(r, 1500));
 
@@ -256,10 +260,10 @@ console.log('\n── Panel de administración (/admin.html) ──');
   await pagina.click('[data-vista="pedidos"]');
   await new Promise((r) => setTimeout(r, 1200));
   const pedidos = await pagina.$$eval('#tabla-pedidos tbody tr', (n) => n.length);
-  registrar('Pedidos listados en el panel', pedidos > 0, `${pedidos} filas`);
+  registrar('Vista de pedidos cargada', pedidos > 0 || await pagina.$eval('#tabla-pedidos', (n) => n.textContent.includes('Todavía no hay pedidos.')), `${pedidos} filas`);
 
   const selectEstado = await pagina.$('#tabla-pedidos select[data-estado]');
-  registrar('Control de cambio de estado presente', selectEstado !== null);
+  registrar('Control de cambio de estado consistente', pedidos === 0 || selectEstado !== null);
 
   await pagina.screenshot({ path: `${CAPTURAS}/08-admin-pedidos.png`, fullPage: true });
 

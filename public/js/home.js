@@ -4,6 +4,7 @@
 import { apiProductos } from './api.js';
 import { formatoMoneda, escapar, emojiDe, toast } from './util.js';
 import { agregar } from './carrito.js';
+import { pedidosPublicos } from './configuracion.js';
 
 const contenedor = document.getElementById('destacados');
 
@@ -30,7 +31,7 @@ async function cargarDestacados() {
               <span class="producto__precio">
                 ${formatoMoneda.format(p.precio)} <small>/ ${escapar(p.categoria)}</small>
               </span>
-              <button class="btn btn--primario btn--sm" data-agregar="${p.id}">Agregar</button>
+              ${pedidosPublicos ? `<button class="btn btn--primario btn--sm" data-agregar="${p.id}" ${p.disponible ? '' : 'disabled'}>${p.disponible ? 'Agregar' : 'Agotado'}</button>` : `<span>${p.disponible ? 'Disponible' : 'Agotado'}</span>`}
             </div>
           </div>
         </article>`
@@ -40,7 +41,7 @@ async function cargarDestacados() {
     // Delegar el clic en los botones "Agregar".
     contenedor.addEventListener('click', async (evento) => {
       const boton = evento.target.closest('[data-agregar]');
-      if (!boton) return;
+      if (!pedidosPublicos || !boton || boton.disabled) return;
 
       const id = Number(boton.dataset.agregar);
       const producto = productos.find((p) => p.id === id);

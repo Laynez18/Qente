@@ -489,3 +489,9 @@
   .buscador { max-width: none; }
   .panel__body { padding: 16px; }
 }
+html:not(.pedidos-habilitados) .carrito-btn,
+html:not(.pedidos-habilitados) .carrito-overlay,
+html:not(.pedidos-habilitados) .carrito-panel,
+html:not(.pedidos-habilitados) body:not(.admin-body) .modal-overlay {
+  display: none !important;
+}

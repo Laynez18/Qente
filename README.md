@@ -20,7 +20,11 @@ Y listo. Abre en el navegador:
 | http://localhost:3000/menu.html | Menú completo con carrito |
 | http://localhost:3000/admin.html | Panel de administración |
 
-**Token por defecto del admin:** `qente-admin-2026`
+**Acceso administrativo:** configura un `ADMIN_TOKEN` privado en `.env`.
+No hay token predeterminado; sin configurarlo, la API administrativa devuelve 503.
+
+**Modo actual:** vitrina digital, sin pedidos públicos. Consulta [QENTE-001](docs/QENTE-001.md)
+para la configuración, reactivación y limitaciones de seguridad.
 
 > En Windows, si PowerShell bloquea los scripts de npm, usa `npm.cmd install` y `npm.cmd start`.
 
@@ -31,9 +35,7 @@ Y listo. Abre en el navegador:
 ### Para el cliente
 - **Portada** con hero, valores, destacados cargados desde la base de datos, historia, horarios, ubicación y formulario de contacto.
 - **Menú completo** con filtros por categoría, buscador en vivo y precios en soles.
-- **Carrito de compra** persistente en el navegador.
-- **Checkout** con dos modalities: recoger en el local o delivery.
-- **Pedido confirmado** con código (`#12`) para seguimiento.
+- **Carrito, checkout y confirmación:** implementación conservada, desactivada en modo vitrina.
 
 ### Para el dueño (panel `/admin`)
 - **Resumen** con métricas: productos, disponibles, pedidos, pendientes, ingresos y mensajes.
@@ -105,7 +107,7 @@ Qente/
 |---|---|---|
 | `GET` | `/api/admin/resumen` | Métricas del panel |
 | `GET` | `/api/admin/pedidos` | Todos los pedidos con items |
-| `PATCH` | `/api/admin/pedidos/:id/estado` | Cambia el estado del pedido |
+| `PATCH` | `/api/pedidos/:id/estado` | Cambia el estado del pedido (requiere token) |
 | `GET` | `/api/admin/mensajes` | Lista los mensajes |
 | `DELETE` | `/api/admin/mensajes/:id` | Elimina un mensaje |
 | `POST` | `/api/admin/productos` | Crea un producto |
@@ -175,6 +177,9 @@ Copia `.env.example` a `.env` y cambia `ADMIN_TOKEN`:
 copy .env.example .env
 ```
 
+Genera un token privado, por ejemplo con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+No lo publiques ni lo agregues al código. Reinicia el servidor después de cambiar `.env`.
+
 ### Cambiar los colores
 Todo está en variables CSS al inicio de `public/css/styles.css`.
 
@@ -190,11 +195,17 @@ Todo está en variables CSS al inicio de `public/css/styles.css`.
 | `npm test` | Corre las pruebas de API y de interfaz |
 | `npm run test:api` | Solo pruebas de API (`test/e2e.js`) |
 | `npm run test:ui` | Solo pruebas de navegador (`test/frontend.js`) |
+| `npm run test:qente-001` | Regresión aislada de vitrina, autorización y reactivación; inicia sus propios servidores |
 | `npm run limpiar` | Borra los datos de prueba de la base |
 
 ### Pruebas
 
 El proyecto trae dos suites que verifican que todo funciona de verdad:
+
+Para `npm test`, inicia primero el servidor con la misma configuración (`PORT`, `ADMIN_TOKEN`)
+que los tests; ambos cargan `.env`. Usa una base desechable mediante `DB_PATH`, no datos del
+negocio. Las pruebas de compra se ejecutan solo si el servidor habilita `PEDIDOS_PUBLICOS=true`.
+`npm run test:qente-001` usa base temporal y token aleatorio propios, sin necesitar configurar `.env`.
 
 - **`test/e2e.js`** — ejecuta el módulo real `public/js/api.js` contra el servidor y comprueba la API: listado, filtros, creación de pedidos, cálculo de total en el servidor, CRUD del admin y rechazo de tokens inválidos.
 - **`test/frontend.js`** — abre Chrome headless y recorre las tres páginas: renderizado del menú, filtros, buscador, flujo completo de pedido (agregar → carrito → checkout → confirmación), login del admin, creación de productos, cambio de estados y diseño responsive en móvil. Además falla si hay **cualquier error de consola**.
@@ -215,7 +226,7 @@ Las capturas de pantalla de la suite de interfaz se guardan en `test/capturas/`.
 La base de datos usa el módulo nativo `node:sqlite` (disponible desde Node 22.5),
 así que no hay compilación nativa ni dependencias de base de datos que instalar.
 
-**Requisito:** Node.js 22.5 o superior.
+**Requisito para las dependencias bloqueadas:** Node.js 22.12 o superior.
 
 ---
 

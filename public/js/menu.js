@@ -4,6 +4,7 @@
 import { apiProductos } from './api.js';
 import { formatoMoneda, escapar, emojiDe, toast } from './util.js';
 import { agregar } from './carrito.js';
+import { pedidosPublicos } from './configuracion.js';
 
 const contenedor = document.getElementById('productos');
 const filtros = document.getElementById('filtros');
@@ -45,11 +46,11 @@ function pintar(productos) {
           <p class="producto__descripcion">${escapar(p.descripcion)}</p>
           <div class="producto__pie">
             <span class="producto__precio">${formatoMoneda.format(p.precio)}</span>
-            <button class="btn btn--primario btn--sm"
+            ${pedidosPublicos ? `<button class="btn btn--primario btn--sm"
                     data-agregar="${p.id}"
                     ${p.disponible ? '' : 'disabled'}>
               ${p.disponible ? 'Agregar' : 'Agotado'}
-            </button>
+            </button>` : `<span>${p.disponible ? 'Disponible' : 'Agotado'}</span>`}
           </div>
         </div>
       </article>`
@@ -137,7 +138,7 @@ busqueda?.addEventListener('input', () => {
 
 contenedor?.addEventListener('click', (evento) => {
   const boton = evento.target.closest('[data-agregar]');
-  if (!boton || boton.disabled) return;
+   if (!pedidosPublicos || !boton || boton.disabled) return;
 
   const id = Number(boton.dataset.agregar);
   const producto = todosLosProductos.find((p) => p.id === id);

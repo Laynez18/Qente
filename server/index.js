@@ -24,6 +24,11 @@ app.use((req, res, next) => {
 });
 
 // ---------------------------------------------------------------- API pública
+app.get('/api/configuracion', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ pedidosPublicos: config.pedidosPublicos });
+});
+
 app.use('/api/productos', require('./routes/productos'));
 app.use('/api/pedidos', require('./routes/pedidos'));
 app.use('/api/mensajes', require('./routes/mensajes'));

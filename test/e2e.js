@@ -4,8 +4,11 @@
  * exactamente qué headers envía el navegador.
  */
 import assert from 'node:assert/strict';
+import config from '../server/config.js';
 
-const BASE = 'http://localhost:3000';
+if (!config.adminToken) throw new Error('Configura ADMIN_TOKEN para probar el acceso administrativo.');
+
+const BASE = `http://localhost:${config.port}`;
 const llamadas = [];
 
 const fetchReal = globalThis.fetch;
@@ -33,11 +36,25 @@ globalThis.localStorage = {
   setItem(k, v) { this._datos[k] = String(v); },
   removeItem(k) { delete this._datos[k]; },
 };
-localStorage.setItem('qente_token', 'qente-admin-2026');
+localStorage.setItem('qente_token', config.adminToken);
 
 const pruebas = [];
 function prueba(nombre, fn) {
   pruebas.push({ nombre, fn });
+}
+
+const { pedidosPublicos } = await (await fetch(`${BASE}/api/configuracion`)).json();
+function pruebaPedido(nombre, fn) {
+  if (pedidosPublicos) prueba(nombre, fn);
+}
+
+if (!pedidosPublicos) {
+  prueba('POST /api/pedidos está desactivado en modo vitrina', async () => {
+    await assert.rejects(
+      () => apiPedidos.crear({ cliente: 'E2E', items: [{ producto_id: 1, cantidad: 1 }] }),
+      (err) => err.status === 403
+    );
+  });
 }
 
 // 1. GET productos
@@ -88,7 +105,7 @@ prueba('PUT /api/admin/productos actualiza', async () => {
 });
 
 // 5. PATCH estado de pedido
-prueba('PATCH /api/pedidos/:id/estado cambia el estado', async () => {
+pruebaPedido('PATCH /api/pedidos/:id/estado cambia el estado', async () => {
   const pedido = await apiPedidos.crear({
     cliente: 'E2E',
     tipo: 'recoger',
@@ -104,7 +121,7 @@ prueba('PATCH /api/pedidos/:id/estado cambia el estado', async () => {
 });
 
 // 6. POST pedido público
-prueba('POST /api/pedidos calcula el total en el servidor', async () => {
+pruebaPedido('POST /api/pedidos calcula el total en el servidor', async () => {
   // El precio esperado se toma del producto real en la BD, no se hardcodea.
   const producto = await apiProductos.obtener(1);
   const cantidad = 3;
@@ -138,11 +155,11 @@ prueba('POST /api/mensajes registra el mensaje', async () => {
 prueba('Token invalido lanza error 403', async () => {
   localStorage.setItem('qente_token', 'token-falso');
   await assert.rejects(() => apiAdmin.resumen(), (err) => err.status === 403);
-  localStorage.setItem('qente_token', 'qente-admin-2026');
+  localStorage.setItem('qente_token', config.adminToken);
 });
 
 // 9. Error: producto inexistente debe lanzar
-prueba('Producto inexistente lanza error 400', async () => {
+pruebaPedido('Producto inexistente lanza error 400', async () => {
   await assert.rejects(
     () => apiPedidos.crear({ cliente: 'X', items: [{ producto_id: 999999, cantidad: 1 }] }),
     (err) => err.status === 400

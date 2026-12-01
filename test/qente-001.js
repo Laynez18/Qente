@@ -40,7 +40,8 @@ async function iniciar(habilitados, adminToken = token) {
     cwd: process.cwd(),
     env: {
       ...process.env, PORT: String(puerto), DB_PATH: dbPath,
-      ADMIN_TOKEN: adminToken, PEDIDOS_PUBLICOS: habilitados ? 'true' : 'false',
+       ADMIN_TOKEN: adminToken, PEDIDOS_PUBLICOS: habilitados ? 'true' : 'false',
+       ADMIN_USUARIO: 'admin', ADMIN_PASSWORD: 'admin', NODE_ENV: 'test',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -148,7 +149,8 @@ try {
   await pagina.waitForSelector('#form-login');
   assert.equal(await pagina.$eval('#vista-panel', (nodo) => getComputedStyle(nodo).display), 'none');
   assert.equal((await pagina.content()).includes('qente-admin-2026'), false);
-  await pagina.type('#token', token);
+  await pagina.type('#usuario', 'admin');
+  await pagina.type('#password', 'admin');
   await pagina.click('#form-login button[type="submit"]');
   await pagina.waitForSelector('#vista-panel', { visible: true });
   await pagina.waitForSelector('#stats .stat');
@@ -161,6 +163,7 @@ try {
     pagina.select(`#tabla-pedidos select[data-estado="${pedido.id}"]`, 'preparando'),
   ]).then(([respuesta]) => assert.equal(respuesta.status(), 200));
   await pagina.click('[data-vista="salir"]');
+  await pagina.waitForSelector('#vista-login', { visible: true });
   assert.equal(await pagina.$eval('#vista-panel', (nodo) => getComputedStyle(nodo).display), 'none');
   assert.equal(await pagina.evaluate(() => localStorage.getItem('qente_token')), null);
   assert.deepEqual(errores, []);

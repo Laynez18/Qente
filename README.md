@@ -20,8 +20,22 @@ Y listo. Abre en el navegador:
 | http://localhost:3000/menu.html | Menú completo con carrito |
 | http://localhost:3000/admin.html | Panel de administración |
 
-**Acceso administrativo:** configura un `ADMIN_TOKEN` privado en `.env`.
-No hay token predeterminado; sin configurarlo, la API administrativa devuelve 503.
+**Acceso administrativo:** abre `/admin.html` e inicia sesión. La cuenta inicial
+es **admin / admin** (rol `superadmin`). Antes del primer arranque público, configura
+`ADMIN_USUARIO` y `ADMIN_PASSWORD` con credenciales privadas en Railway o `.env`.
+Se crean solo si no existe ningún administrador: cambiar estas variables después
+no reemplaza la contraseña de una cuenta existente.
+
+La contraseña se guarda con scrypt y sal aleatoria. Las sesiones duran 8 horas,
+se almacenan en SQLite y usan una cookie HttpOnly (Secure en producción).
+El dashboard existente se abre tras iniciar sesión; no hay registro público.
+
+`ADMIN_TOKEN` sigue siendo opcional para integraciones con la API, no para el login
+del navegador. Sin sesión ni token configurado, la API administrativa devuelve 503.
+
+**Railway:** monta un volumen persistente, por ejemplo en `/data`, configura
+`DB_PATH=/data/qente.db` y `NODE_ENV=production`, y utiliza HTTPS.
+Sin volumen se pueden perder cuentas, sesiones y datos al redesplegar.
 
 **Modo actual:** vitrina digital, sin pedidos públicos. Consulta [QENTE-001](docs/QENTE-001.md)
 para la configuración, reactivación y limitaciones de seguridad.
@@ -101,7 +115,19 @@ Qente/
 | `GET` | `/api/pedidos/:id` | Consulta un pedido por código |
 | `POST` | `/api/mensajes` | Envía un mensaje de contacto |
 
-### Administración (requiere `Authorization: Bearer <token>`)
+### Autenticación
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `POST` | `/api/auth/login` | JSON `{ "usuario": "...", "password": "..." }`; establece cookie de sesión |
+| `GET` | `/api/auth/sesion` | Usuario autenticado o `null`, sin datos de contraseña |
+| `POST` | `/api/auth/logout` | Requiere Content-Type JSON; invalida sesión y elimina cookie |
+
+Login: máximo 5 intentos por IP en 15 minutos (contador en memoria, se reinicia
+con el proceso; pensado para una sola instancia). Las peticiones del navegador
+se validan contra el mismo origen.
+
+### Administración (sesión por cookie o `Authorization: Bearer <token>`)
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -124,7 +150,9 @@ Qente/
 - **Transacciones SQLite** para pedidos: si falla un item, no se crea el pedido a medias.
 - **Límite de 100 KB** en el cuerpo de las peticiones JSON.
 
-> En un proyecto real el token iría en sesiones o JWT con contraseñas hasheadas, y habría HTTPS. Para un prototipo es suficiente y evita complejidad innecesaria.
+El panel usa sesiones con vencimiento y contraseñas protegidas con scrypt.
+El token privado se conserva únicamente como alternativa para integraciones.
+Usa HTTPS y credenciales fuertes en producción; `admin/admin` es solo un acceso inicial temporal.
 
 ---
 
@@ -196,6 +224,7 @@ Todo está en variables CSS al inicio de `public/css/styles.css`.
 | `npm run test:api` | Solo pruebas de API (`test/e2e.js`) |
 | `npm run test:ui` | Solo pruebas de navegador (`test/frontend.js`) |
 | `npm run test:qente-001` | Regresión aislada de vitrina, autorización y reactivación; inicia sus propios servidores |
+| `npm run test:auth` | Login, cookies, sesiones, seguridad y persistencia con base aislada |
 | `npm run limpiar` | Borra los datos de prueba de la base |
 
 ### Pruebas
@@ -232,7 +261,7 @@ así que no hay compilación nativa ni dependencias de base de datos que instala
 
 ## 🚀 Próximos pasos (si se convierte en producto real)
 
-- [ ] Autenticación real con contraseñas hasheadas (`bcrypt`)
+- [x] Login administrativo con contraseñas hasheadas (scrypt) y sesiones
 - [ ] Pasarela de pagos (Culqi, Mercado Pago, Yape)
 - [ ] Notificaciones por WhatsApp (API de Twilio o WhatsApp Business)
 - [ ] Historial de pedidos por cliente

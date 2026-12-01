@@ -20,6 +20,22 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS administradores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  rol TEXT NOT NULL DEFAULT 'superadmin' CHECK (rol = 'superadmin'),
+  creado_en TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sesiones_admin (
+  token_hash TEXT PRIMARY KEY,
+  administrador_id INTEGER NOT NULL REFERENCES administradores(id) ON DELETE CASCADE,
+  expira_en INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sesiones_admin_expira ON sesiones_admin(expira_en);
+
 CREATE TABLE IF NOT EXISTS productos (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   nombre       TEXT    NOT NULL,

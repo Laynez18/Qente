@@ -6,7 +6,7 @@ const { requiereAdmin } = require('../middleware/admin');
 
 const router = express.Router();
 
-// Todas las rutas de este archivo requieren token de administrador.
+// Todas las rutas requieren sesión administrativa o el token privado de integración.
 router.use(requiereAdmin);
 
 /**

@@ -67,6 +67,14 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiAuth = {
+  login: (usuario, password) => peticion('/auth/login', {
+    method: 'POST', body: { usuario, password },
+  }),
+  sesion: () => peticion('/auth/sesion'),
+  logout: () => peticion('/auth/logout', { method: 'POST' }),
+};
+
 function tokenAdmin() {
   return localStorage.getItem('qente_token') || '';
 }

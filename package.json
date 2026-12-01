@@ -12,6 +12,7 @@
     "test:api": "node test/e2e.js",
     "test:ui": "node test/frontend.js",
     "test:qente-001": "node test/qente-001.js",
+    "test:auth": "node test/auth.js",
     "limpiar": "node test/limpiar.js"
   },
   "engines": {

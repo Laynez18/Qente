@@ -1,10 +1,11 @@
 /**
  * Qente — Panel de administración.
  */
-import { apiAdmin, apiProductos } from './api.js';
+import { apiAdmin, apiProductos, apiAuth } from './api.js';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
-const CLAVE_TOKEN = 'qente_token';
+// El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
+localStorage.removeItem('qente_token');
 
 const vistaLogin = document.getElementById('vista-login');
 const vistaPanel = document.getElementById('vista-panel');
@@ -16,28 +17,24 @@ const ESTADOS = ['pendiente', 'preparando', 'listo', 'entregado', 'cancelado'];
 formLogin?.addEventListener('submit', async (evento) => {
   evento.preventDefault();
 
-  const token = document.getElementById('token').value.trim();
-  const campo = formLogin.querySelector('.campo');
+  const usuario = document.getElementById('usuario').value.trim();
+  const password = document.getElementById('password').value;
+  const errorLogin = document.getElementById('login-error');
   const boton = formLogin.querySelector('button[type="submit"]');
 
-  if (!token) {
-    campo.classList.add('invalido');
-    return;
-  }
+  errorLogin.classList.add('oculto');
+  if (!usuario || !password) return;
 
   boton.disabled = true;
   boton.textContent = 'Verificando…';
 
-  localStorage.setItem(CLAVE_TOKEN, token);
-
   try {
-    await apiAdmin.resumen();
-    campo.classList.remove('invalido');
+    await apiAuth.login(usuario, password);
+    formLogin.reset();
     mostrarPanel();
-  } catch {
-    localStorage.removeItem(CLAVE_TOKEN);
-    campo.classList.add('invalido');
-    toast('Token incorrecto', 'error');
+  } catch (error) {
+    errorLogin.textContent = error.message;
+    errorLogin.classList.remove('oculto');
   } finally {
     boton.disabled = false;
     boton.textContent = 'Entrar';
@@ -47,14 +44,23 @@ formLogin?.addEventListener('submit', async (evento) => {
 function mostrarPanel() {
   vistaLogin.classList.add('oculto');
   vistaPanel.classList.remove('oculto');
+  nav.querySelector('[data-vista="resumen"]')?.click();
   cargarResumen();
 }
 
-function salir() {
-  localStorage.removeItem(CLAVE_TOKEN);
+function mostrarLogin() {
   vistaPanel.classList.add('oculto');
   vistaLogin.classList.remove('oculto');
   formLogin.reset();
+}
+
+async function salir() {
+  try {
+    await apiAuth.logout();
+    mostrarLogin();
+  } catch (error) {
+    toast('No se pudo cerrar la sesión. Intenta nuevamente.', 'error');
+  }
 }
 
 // ------------------------------------------------------------ Navegación ---
@@ -129,7 +135,7 @@ async function cargarResumen() {
     document.getElementById('pedidos-recientes').innerHTML = tablaPedidos(pedidos.slice(0, 5));
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
-      salir();
+      mostrarLogin();
       toast('Sesión expirada. Vuelve a entrar.', 'error');
     } else {
       toast(error.message, 'error');
@@ -492,10 +498,9 @@ setInterval(() => {
 }, 60000);
 
 // --------------------------------------------------------------- Arranque ---
-// Si ya hay un token guardado, intentar entrar directamente.
-if (localStorage.getItem(CLAVE_TOKEN)) {
-  apiAdmin
-    .resumen()
-    .then(() => mostrarPanel())
-    .catch(() => localStorage.removeItem(CLAVE_TOKEN));
-}
+// Validar la sesión en el servidor antes de mostrar el dashboard.
+apiAuth.sesion()
+  .then((admin) => { if (admin) mostrarPanel(); })
+  .catch((error) => {
+    if (error.status !== 401) toast('No se pudo comprobar la sesión.', 'error');
+  });

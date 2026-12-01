@@ -6,8 +6,11 @@ const express = require('express');
 const config = require('./config');
 const { contarProductos } = require('./db');
 const { sembrar } = require('./seed');
+const { sembrarAdministrador } = require('./auth');
 
 const app = express();
+// Railway termina HTTPS en su proxy frontal.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 // ---------------------------------------------------------------- Middlewares
 app.use(express.json({ limit: '100kb' }));
@@ -34,6 +37,7 @@ app.use('/api/pedidos', require('./routes/pedidos'));
 app.use('/api/mensajes', require('./routes/mensajes'));
 
 // ---------------------------------------------------------------- API admin
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', require('./routes/admin'));
 
 // ---------------------------------------------------------------- Frontend
@@ -62,6 +66,7 @@ app.use((err, _req, res, _next) => {
 
 // ---------------------------------------------------------------- Arranque
 function iniciar() {
+  sembrarAdministrador();
   sembrar();
 
   app.listen(config.port, () => {

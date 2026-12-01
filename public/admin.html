@@ -20,20 +20,26 @@
   <div id="vista-login">
     <div class="login-card">
       <h2>☕ Qente</h2>
-      <p>Panel de administración. Ingresa el token para continuar.</p>
+      <p>Panel de administración. Inicia sesión para continuar.</p>
 
       <form id="form-login">
         <div class="campo">
-          <label for="token">Token de administración</label>
-          <input type="password" id="token" name="token" required autocomplete="current-password"
-                 placeholder="••••••••">
-          <div class="campo__error">Token incorrecto.</div>
+          <label for="usuario">Usuario</label>
+          <input type="text" id="usuario" name="usuario" required autocomplete="username"
+                 maxlength="100" placeholder="Tu usuario">
         </div>
+        <div class="campo">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password"
+                 maxlength="256"
+                  placeholder="••••••••">
+        </div>
+        <p id="login-error" role="alert" class="oculto"></p>
         <button type="submit" class="btn btn--primario btn--bloque">Entrar</button>
       </form>
 
       <p style="margin-top:20px;font-size:0.82rem;text-align:center">
-        Solicita el token de acceso al responsable del sistema.
+        Acceso exclusivo para personal autorizado.
       </p>
     </div>
   </div>

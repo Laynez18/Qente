@@ -7,8 +7,6 @@ import puppeteer from 'puppeteer-core';
 import { mkdir } from 'node:fs/promises';
 import config from '../server/config.js';
 
-if (!config.adminToken) throw new Error('Configura ADMIN_TOKEN para probar el acceso administrativo.');
-
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = `http://localhost:${config.port}`;
 const CAPTURAS = 'test/capturas';
@@ -190,24 +188,25 @@ console.log('\n── Panel de administración (/admin.html) ──');
   const loginVisible = await pagina.$eval('#vista-login', (n) => !n.classList.contains('oculto'));
   registrar('Pantalla de login visible', loginVisible);
 
-  // Token incorrecto — el 403 del servidor es esperado, así que no cuenta
+  // Credenciales incorrectas — el 401 del servidor es esperado, así que no cuenta
   // como error de consola durante este paso.
   ignorar(true);
-  await pagina.type('#token', 'token-incorrecto');
+  await pagina.type('#usuario', config.adminUsuario);
+  await pagina.type('#password', 'password-incorrecto');
   await pagina.click('#form-login button[type="submit"]');
   await new Promise((r) => setTimeout(r, 1200));
   const sigueLogin = await pagina.$eval('#vista-login', (n) => !n.classList.contains('oculto'));
-  registrar('Token incorrecto es rechazado', sigueLogin);
+  registrar('Contraseña incorrecta es rechazada', sigueLogin);
   ignorar(false);
 
-  // Token correcto
-  await pagina.$eval('#token', (n) => { n.value = ''; });
-  await pagina.type('#token', config.adminToken);
+  // Credenciales de la cuenta inicial (usar una base desechable).
+  await pagina.$eval('#password', (n) => { n.value = ''; });
+  await pagina.type('#password', config.adminPassword);
   await pagina.click('#form-login button[type="submit"]');
   await new Promise((r) => setTimeout(r, 1500));
 
   const panelVisible = await pagina.$eval('#vista-panel', (n) => !n.classList.contains('oculto'));
-  registrar('Token correcto da acceso al panel', panelVisible);
+  registrar('Credenciales correctas dan acceso al panel', panelVisible);
 
   const stats = await pagina.$$eval('.stat', (n) => n.length);
   registrar('Tarjetas de métricas renderizadas', stats === 6, `${stats} tarjetas`);
@@ -244,14 +243,12 @@ console.log('\n── Panel de administración (/admin.html) ──');
 
   // Limpiar el producto de prueba para no alterar la base.
   await pagina.evaluate(async () => {
-    const token = localStorage.getItem('qente_token');
     const productos = await (
-      await fetch('/api/productos', { headers: { Authorization: `Bearer ${token}` } })
+      await fetch('/api/productos')
     ).json();
     for (const p of productos.filter((x) => x.nombre === 'Producto desde navegador')) {
       await fetch(`/api/admin/productos/${p.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
       });
     }
   });

@@ -16,6 +16,8 @@ if (fs.existsSync(envPath)) {
 const config = {
   port: Number(process.env.PORT) || 3000,
   adminToken: process.env.ADMIN_TOKEN || '',
+  adminUsuario: process.env.ADMIN_USUARIO || 'admin',
+  adminPassword: process.env.ADMIN_PASSWORD || 'admin',
   pedidosPublicos: process.env.PEDIDOS_PUBLICOS === 'true',
   dbPath: path.resolve(
     __dirname,

@@ -1,7 +1,7 @@
 /**
  * Qente — Panel de administración.
  */
-import { apiAdmin, apiProductos, apiAuth } from './api.js';
+import { apiAdmin, apiProductos, apiAuth } from './api.js?v=qente-003-fix-01';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.

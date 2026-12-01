@@ -90,3 +90,24 @@ de productos existente en un nuevo sistema de inventario.
   La validación funcional queda a cargo del propietario. Si persiste el bloqueo
   global, se necesitan los errores de Consola y la respuesta de `/api/auth/login`
   en Red del navegador afectado, sin compartir contraseña ni cookies.
+
+### Seguimiento — `admin.js:19`, lectura de `value` sobre `null`
+
+- La línea reportada coincide con la versión antigua (`7eccd29`):
+  `document.getElementById('token').value.trim()`. El selector `#token` devuelve
+  `null` porque el HTML actual utiliza `#usuario` y `#password`.
+  En el archivo actual, la línea 19 no lee `value`: la traza indica una versión
+  de JavaScript distinta de la revisada, compatible con caché o archivos antiguos
+  servidos. No se ha inspeccionado la respuesta del navegador afectado.
+- Corrección mínima: versionar la URL de `admin.js` en `admin.html` y la importación
+  de `api.js` para solicitar los módulos actuales, sin restaurar el login por token.
+- Revisados `#form-login`, `#usuario`, `#password`, `#login-error` y el botón
+  `type="submit"`: coinciden con el HTML actual. Se conservan los mensajes de error,
+  la validación, el marcado y el foco del primer campo vacío.
+- Archivos de esta corrección: `public/admin.html`, `public/js/admin.js` y este
+  documento. Sin cambios de backend, base de datos, diseño o autenticación.
+  No se crearon ni ejecutaron pruebas automatizadas; validación funcional manual.
+- Para comprobarlo manualmente, recargar la página sin caché (`Ctrl+Shift+R`):
+  el HTML también podría estar almacenado. En Red debe aparecer
+  `admin.js?v=qente-003-fix-01`. Si aún aparece `#token` en el script recibido,
+  se está sirviendo una versión antigua y hay que revisar qué archivos se publicaron.

@@ -61,3 +61,32 @@ de productos existente en un nuevo sistema de inventario.
   del propietario, según lo solicitado.
 - Pendientes: desarrollo de los seis módulos nuevos, turnos, notificaciones y
   contraste visual con el prototipo de Figma cuando esté disponible.
+
+## QENTE-003-FIX-01 — Integración del login
+
+- **Incidencia:** se reportó que Entrar no abría el panel ni mostraba errores o
+  validaciones. Se comparó el código con QENTE-002 (`f22141b`).
+- **Diagnóstico:** los IDs, el botón `submit`, el endpoint y las referencias del
+  Dashboard coinciden. Una inspección local de inicialización confirmó un listener
+  `submit`, un botón habilitado y sin superposición, y ningún error de JavaScript.
+  No se reprodujo el bloqueo global reportado ni se demostró un fallo del backend.
+- **Causa comprobada del feedback incompleto:** el manejador terminaba con un
+  `return` ante campos vacíos sin marcarlos ni enfocarlos; la validación nativa
+  podía impedir que se ejecutara ese manejador. Además, la limpieza de
+  `localStorage`, anterior al registro del evento, podía abortar la inicialización
+  si el navegador rechazaba el acceso. Esto último es un riesgo identificado,
+  no una causa confirmada del bloqueo observado por el propietario.
+- **Corrección:** validación explícita con mensajes por campo, marcado accesible
+  y foco en el primer campo vacío; mensaje visible para rechazos del servidor y
+  otro para errores de conexión; bloqueo de solicitudes duplicadas y restitución
+  del botón al terminar. La limpieza del token antiguo ya no puede interrumpir el
+  login. Se mantiene el paso de la sesión recibida a `mostrarPanel(admin)` y se
+  separan los errores de presentación del Dashboard de los de autenticación.
+- **Archivos:** `public/admin.html`, `public/js/admin.js`,
+  `public/css/admin.css` y este documento. `public/js/api.js` no necesitó cambios.
+- **Verificación:** inspección técnica de inicialización sin servidor ni envío de
+  credenciales, revisión de referencias y comprobación de sintaxis. Sin nuevas
+  pruebas automatizadas, suites, cambios de backend, base de datos o credenciales.
+  La validación funcional queda a cargo del propietario. Si persiste el bloqueo
+  global, se necesitan los errores de Consola y la respuesta de `/api/auth/login`
+  en Red del navegador afectado, sin compartir contraseña ni cookies.

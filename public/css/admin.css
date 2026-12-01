@@ -5,6 +5,7 @@
 }
 
 .admin-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+#login-error { color: var(--peligro); }
 .admin-icon {
   width: 20px;
   height: 20px;

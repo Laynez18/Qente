@@ -5,40 +5,76 @@ import { apiAdmin, apiProductos, apiAuth } from './api.js';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
-localStorage.removeItem('qente_token');
+try {
+  localStorage.removeItem('qente_token');
+} catch {
+  // Si el navegador bloquea el almacenamiento, la sesión por cookie sigue siendo válida.
+}
 
 const vistaLogin = document.getElementById('vista-login');
 const vistaPanel = document.getElementById('vista-panel');
 const formLogin = document.getElementById('form-login');
+const inputUsuario = document.getElementById('usuario');
+const inputPassword = document.getElementById('password');
+const errorLogin = document.getElementById('login-error');
+const botonLogin = formLogin.querySelector('button[type="submit"]');
+let loginEnCurso = false;
 
 const ESTADOS = ['pendiente', 'preparando', 'listo', 'entregado', 'cancelado'];
 
 // ---------------------------------------------------------------- Login ---
 formLogin?.addEventListener('submit', async (evento) => {
   evento.preventDefault();
+  if (loginEnCurso) return;
 
-  const usuario = document.getElementById('usuario').value.trim();
-  const password = document.getElementById('password').value;
-  const errorLogin = document.getElementById('login-error');
-  const boton = formLogin.querySelector('button[type="submit"]');
+  const usuario = inputUsuario.value.trim();
+  const password = inputPassword.value;
 
+  errorLogin.textContent = '';
   errorLogin.classList.add('oculto');
-  if (!usuario || !password) return;
-
-  boton.disabled = true;
-  boton.textContent = 'Verificando…';
-
-  try {
-    const admin = await apiAuth.login(usuario, password);
-    formLogin.reset();
-    mostrarPanel(admin);
-  } catch (error) {
-    errorLogin.textContent = error.message;
-    errorLogin.classList.remove('oculto');
-  } finally {
-    boton.disabled = false;
-    boton.textContent = 'Entrar';
+  [inputUsuario, inputPassword].forEach((input) => {
+    const vacio = input === inputUsuario ? !usuario : !password;
+    input.closest('.campo').classList.toggle('invalido', vacio);
+    input.setAttribute('aria-invalid', String(vacio));
+  });
+  if (!usuario || !password) {
+    (!usuario ? inputUsuario : inputPassword).focus();
+    return;
   }
+
+  loginEnCurso = true;
+  botonLogin.disabled = true;
+  botonLogin.textContent = 'Verificando…';
+  formLogin.setAttribute('aria-busy', 'true');
+
+  let admin;
+  try {
+    admin = await apiAuth.login(usuario, password);
+  } catch (error) {
+    errorLogin.textContent = error.status
+      ? error.message
+      : 'No se pudo conectar con el servidor. Revisa tu conexión e intenta nuevamente.';
+    errorLogin.classList.remove('oculto');
+    return;
+  } finally {
+    loginEnCurso = false;
+    botonLogin.disabled = false;
+    botonLogin.textContent = 'Entrar';
+    formLogin.removeAttribute('aria-busy');
+  }
+
+  // Los errores de presentación del panel no son errores de credenciales o conexión.
+  formLogin.reset();
+  mostrarPanel(admin);
+});
+
+// Validación propia con mensajes y foco; si el script no carga, permanece la nativa.
+formLogin.noValidate = true;
+[inputUsuario, inputPassword].forEach((input) => {
+  input.addEventListener('input', () => {
+    input.closest('.campo').classList.remove('invalido');
+    input.removeAttribute('aria-invalid');
+  });
 });
 
 function mostrarPanel(admin) {

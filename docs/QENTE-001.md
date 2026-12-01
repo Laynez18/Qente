@@ -1,5 +1,10 @@
 # QENTE-001 — Vitrina y acceso administrativo
 
+> **Actualización:** el login del navegador por token descrito aquí fue reemplazado
+> por usuario, contraseña y sesiones. Consulta [QENTE-002 — Login del
+> superadministrador](QENTE-002.md) para la operación actual. Este documento conserva
+> el diagnóstico y las decisiones de la etapa de vitrina.
+
 ## Diagnóstico y decisión de alcance
 
 - Frontend estático con módulos ES en `public/`; Express CommonJS en `server/`.

@@ -12,9 +12,23 @@
 
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/menu.css">
+  <link rel="stylesheet" href="/css/admin.css">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
+  <svg class="admin-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-inventario" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 10v9M3 8l9 5 9-5M7.5 5.5l9 5"/></symbol>
+    <symbol id="icon-proveedores" viewBox="0 0 24 24"><path d="M3 17V5h11v12M14 9h4l3 5v3h-3M7 17h7"/><circle cx="5" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="icon-compras" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7ZM8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="icon-usuarios" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v3"/></symbol>
+    <symbol id="icon-reportes" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/></symbol>
+    <symbol id="icon-configuracion" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></symbol>
+    <symbol id="icon-salir" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-notificaciones" viewBox="0 0 24 24"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5l-2 3ZM10 21h4"/></symbol>
+    <symbol id="icon-cuenta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="icon-turno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
 
   <!-- ====================================================== Login -->
   <div id="vista-login">
@@ -46,23 +60,74 @@
 
   <!-- ====================================================== Panel -->
   <div id="vista-panel" class="oculto">
-    <header class="admin-header">
-      <div class="contenedor">
-        <h1>☕ Qente — Administración</h1>
-        <p>Gestiona el menú, los pedidos y los mensajes de contacto.</p>
-
-        <nav class="admin-nav" id="admin-nav">
-          <button class="activo" data-vista="resumen">Resumen</button>
-          <button data-vista="productos">Productos</button>
-          <button data-vista="pedidos">Pedidos</button>
-          <button data-vista="mensajes">Mensajes</button>
-          <button data-vista="salir">Salir</button>
-        </nav>
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <img src="/img/favicon.svg" width="40" height="40" alt="">
+        <div><strong>QENTE</strong><span>Administración</span></div>
+      </div>
+      <div class="admin-topbar__actions">
+        <span class="admin-turno" title="La gestión de turnos está pendiente de desarrollo">
+          <svg class="admin-icon" aria-hidden="true"><use href="#icon-turno"></use></svg>
+          Turno: sin definir
+        </span>
+        <span class="admin-notificaciones" role="img" aria-label="Notificaciones: no disponibles" title="Notificaciones no disponibles">
+          <svg class="admin-icon" aria-hidden="true"><use href="#icon-notificaciones"></use></svg>
+        </span>
+        <div class="admin-account">
+          <span class="admin-account__icon">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-cuenta"></use></svg>
+          </span>
+          <div><strong id="admin-usuario"></strong><span id="admin-rol"></span></div>
+        </div>
       </div>
     </header>
 
-    <main class="admin-main">
-      <div class="contenedor">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <nav class="admin-module-nav" id="admin-nav" aria-label="Módulos administrativos">
+          <button type="button" class="activo" data-modulo="dashboard" aria-current="page">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>Dashboard
+          </button>
+          <button type="button" data-modulo="inventario">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg>Inventario
+          </button>
+          <button type="button" data-modulo="proveedores">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>Proveedores
+          </button>
+          <button type="button" data-modulo="compras">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-compras"></use></svg>Compras
+          </button>
+          <button type="button" data-modulo="usuarios">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-usuarios"></use></svg>Usuarios y roles
+          </button>
+          <button type="button" data-modulo="reportes">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-reportes"></use></svg>Reportes
+          </button>
+          <button type="button" data-modulo="configuracion">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-configuracion"></use></svg>Configuración
+          </button>
+        </nav>
+        <button type="button" class="admin-logout" id="admin-salir" data-vista="salir">
+          <svg class="admin-icon" aria-hidden="true"><use href="#icon-salir"></use></svg>Cerrar sesión
+        </button>
+      </aside>
+
+      <main class="admin-content" aria-labelledby="admin-titulo">
+        <div class="admin-content__heading">
+          <p>Panel administrativo</p>
+          <h1 id="admin-titulo">Dashboard</h1>
+        </div>
+
+        <div id="modulo-dashboard" data-admin-modulo>
+          <div class="admin-tools">
+            <p>Herramientas existentes</p>
+            <nav class="admin-tools-nav" id="admin-herramientas" aria-label="Herramientas del dashboard">
+              <button type="button" class="activo" data-vista="resumen" aria-pressed="true">Resumen</button>
+              <button type="button" data-vista="productos" aria-pressed="false">Productos</button>
+              <button type="button" data-vista="pedidos" aria-pressed="false">Pedidos</button>
+              <button type="button" data-vista="mensajes" aria-pressed="false">Mensajes</button>
+            </nav>
+          </div>
 
         <!-- ---------------------------------------------------- Resumen -->
         <section id="vista-resumen">
@@ -110,8 +175,35 @@
           </div>
         </section>
 
-      </div>
-    </main>
+        </div>
+
+        <section id="modulo-inventario" class="admin-placeholder oculto" data-admin-modulo aria-label="Inventario">
+          <h2>Inventario</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+          <p class="admin-placeholder__note">La gestión actual de productos sigue disponible en Dashboard → Productos.</p>
+        </section>
+        <section id="modulo-proveedores" class="admin-placeholder oculto" data-admin-modulo aria-label="Proveedores">
+          <h2>Proveedores</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+        <section id="modulo-compras" class="admin-placeholder oculto" data-admin-modulo aria-label="Compras">
+          <h2>Compras</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+        <section id="modulo-usuarios" class="admin-placeholder oculto" data-admin-modulo aria-label="Usuarios y roles">
+          <h2>Usuarios y roles</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+        <section id="modulo-reportes" class="admin-placeholder oculto" data-admin-modulo aria-label="Reportes">
+          <h2>Reportes</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+        <section id="modulo-configuracion" class="admin-placeholder oculto" data-admin-modulo aria-label="Configuración">
+          <h2>Configuración</h2>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- ================================================ Modal producto -->

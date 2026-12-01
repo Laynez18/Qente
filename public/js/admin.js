@@ -29,9 +29,9 @@ formLogin?.addEventListener('submit', async (evento) => {
   boton.textContent = 'Verificando…';
 
   try {
-    await apiAuth.login(usuario, password);
+    const admin = await apiAuth.login(usuario, password);
     formLogin.reset();
-    mostrarPanel();
+    mostrarPanel(admin);
   } catch (error) {
     errorLogin.textContent = error.message;
     errorLogin.classList.remove('oculto');
@@ -41,17 +41,21 @@ formLogin?.addEventListener('submit', async (evento) => {
   }
 });
 
-function mostrarPanel() {
+function mostrarPanel(admin) {
+  document.getElementById('admin-usuario').textContent = admin.usuario;
+  document.getElementById('admin-rol').textContent =
+    admin.rol === 'superadmin' ? 'Superadministrador' : admin.rol;
   vistaLogin.classList.add('oculto');
   vistaPanel.classList.remove('oculto');
-  nav.querySelector('[data-vista="resumen"]')?.click();
-  cargarResumen();
+  navegarVista('resumen');
 }
 
 function mostrarLogin() {
   vistaPanel.classList.add('oculto');
   vistaLogin.classList.remove('oculto');
   formLogin.reset();
+  document.getElementById('admin-usuario').textContent = '';
+  document.getElementById('admin-rol').textContent = '';
 }
 
 async function salir() {
@@ -65,38 +69,67 @@ async function salir() {
 
 // ------------------------------------------------------------ Navegación ---
 const nav = document.getElementById('admin-nav');
+const herramientas = document.getElementById('admin-herramientas');
+const MODULOS = {
+  dashboard: 'Dashboard',
+  inventario: 'Inventario',
+  proveedores: 'Proveedores',
+  compras: 'Compras',
+  usuarios: 'Usuarios y roles',
+  reportes: 'Reportes',
+  configuracion: 'Configuración',
+};
+const VISTAS_EXISTENTES = ['resumen', 'productos', 'pedidos', 'mensajes'];
 
-nav?.addEventListener('click', (evento) => {
-  const boton = evento.target.closest('button');
-  if (!boton) return;
-
-  const destino = boton.dataset.vista;
-
-  if (destino === 'salir') {
-    salir();
-    return;
-  }
-
-  nav.querySelectorAll('button').forEach((b) => b.classList.remove('activo'));
-  boton.classList.add('activo');
-
-  ['resumen', 'productos', 'pedidos', 'mensajes'].forEach((v) => {
-    document.getElementById(`vista-${v}`)?.classList.toggle('oculto', v !== destino);
+function navegarModulo(destino) {
+  if (!Object.hasOwn(MODULOS, destino)) return;
+  nav.querySelectorAll('[data-modulo]').forEach((boton) => {
+    const activo = boton.dataset.modulo === destino;
+    boton.classList.toggle('activo', activo);
+    if (activo) boton.setAttribute('aria-current', 'page');
+    else boton.removeAttribute('aria-current');
   });
+  document.querySelectorAll('[data-admin-modulo]').forEach((modulo) => {
+    modulo.classList.toggle('oculto', modulo.id !== `modulo-${destino}`);
+  });
+  document.getElementById('admin-titulo').textContent = MODULOS[destino];
+}
 
+function navegarVista(destino) {
+  if (!VISTAS_EXISTENTES.includes(destino)) return;
+  navegarModulo('dashboard');
+  herramientas.querySelectorAll('[data-vista]').forEach((boton) => {
+    const activo = boton.dataset.vista === destino;
+    boton.classList.toggle('activo', activo);
+    boton.setAttribute('aria-pressed', String(activo));
+  });
+  VISTAS_EXISTENTES.forEach((vista) => {
+    document.getElementById(`vista-${vista}`).classList.toggle('oculto', vista !== destino);
+  });
+  if (destino === 'resumen') cargarResumen();
   if (destino === 'productos') cargarProductos();
   if (destino === 'pedidos') cargarPedidos();
   if (destino === 'mensajes') cargarMensajes();
+}
+
+nav?.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-modulo]');
+  if (boton) navegarModulo(boton.dataset.modulo);
 });
 
-// Documento delegation para los botones "Ver todos" dentro del resumen.
+herramientas?.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-vista]');
+  if (boton) navegarVista(boton.dataset.vista);
+});
+
+document.getElementById('admin-salir')?.addEventListener('click', salir);
+
+// Conserva los accesos "Ver todos" dentro del resumen.
 document.addEventListener('click', (evento) => {
   const boton = evento.target.closest('[data-ir]');
   if (!boton) return;
 
-  const destino = boton.dataset.ir;
-  const equivalent = nav.querySelector(`[data-vista="${destino}"]`);
-  equivalent?.click();
+  navegarVista(boton.dataset.ir);
 });
 
 // --------------------------------------------------------------- Resumen ---
@@ -500,7 +533,7 @@ setInterval(() => {
 // --------------------------------------------------------------- Arranque ---
 // Validar la sesión en el servidor antes de mostrar el dashboard.
 apiAuth.sesion()
-  .then((admin) => { if (admin) mostrarPanel(); })
+  .then((admin) => { if (admin) mostrarPanel(admin); })
   .catch((error) => {
     if (error.status !== 401) toast('No se pudo comprobar la sesión.', 'error');
   });

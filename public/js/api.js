@@ -67,6 +67,18 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export function apiCategorias(ambito) {
+  const rutas = { productos: '/admin/categorias-productos', inventario: '/admin/inventario/categorias' };
+  const ruta = rutas[ambito];
+  if (!ruta) throw new Error('Ámbito de categorías inválido.');
+  return {
+    listar: () => peticion(ruta),
+    crear: (nombre) => peticion(ruta, { method: 'POST', body: { nombre } }),
+    editar: (id, nombre) => peticion(`${ruta}/${id}`, { method: 'PUT', body: { nombre } }),
+    estado: (id, estado) => peticion(`${ruta}/${id}/estado`, { method: 'PATCH', body: { estado } }),
+  };
+}
+
 export const apiInventario = {
   catalogos: () => peticion('/admin/inventario/catalogos'),
   resumen: (signal) => peticion('/admin/inventario/resumen', { signal }),
@@ -90,6 +102,10 @@ function tokenAdmin() {
 }
 
 export const apiAdmin = {
+  listarProductos: (params, signal) => peticion(`/admin/productos?${new URLSearchParams(params)}`, { signal }),
+  resumenProductos: (signal) => peticion('/admin/productos/resumen', { signal }),
+  obtenerProducto: (id) => peticion(`/admin/productos/${id}`),
+  estadoProducto: (id, estado) => peticion(`/admin/productos/${id}/estado`, { method: 'PATCH', body: { estado } }),
   resumen: () => peticion('/admin/resumen', { headers: { Authorization: `Bearer ${tokenAdmin()}` } }),
 
   pedidos: () => peticion('/admin/pedidos', { headers: { Authorization: `Bearer ${tokenAdmin()}` } }),

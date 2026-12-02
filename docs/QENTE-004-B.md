@@ -105,3 +105,13 @@ Sin dependencias nuevas, commits o despliegues.
 Pendientes: trazabilidad del stock inicial y movimientos (QENTE-004-C), entradas,
 salidas, mermas, Compras/próximos pedidos, proveedores, recetas, lotes,
 vencimientos y gestión de catálogos. No se desarrolla ninguno en esta entrega.
+
+## Incorporación posterior — QENTE-005-B
+
+La gestión de categorías de inventario ya utiliza la tabla `categorias_insumo`
+existente: listado, creación, renombrado, desactivación y reactivación mediante
+`/api/admin/inventario/categorias`. El modal compartido con Productos mantiene
+ambos catálogos independientes y actualiza selectores sin recargar la página.
+Se rechazan nombres vacíos/duplicados y la desactivación con artículos activos.
+No cambian los IDs ni las asociaciones de los artículos.
+Detalles y migración: [QENTE-005-B](QENTE-005-B.md).

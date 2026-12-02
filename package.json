@@ -16,7 +16,7 @@
     "limpiar": "node test/limpiar.js"
   },
   "engines": {
-    "node": ">=22.5.0"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "express": "^5.1.0"

@@ -14,6 +14,7 @@ const config = require('./config');
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
 const db = new DatabaseSync(config.dbPath);
+const categoriasInventarioExistian = Boolean(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='categorias_insumo'").get());
 
 // WAL mejora la concurrencia entre lecturas y escrituras.
 db.exec('PRAGMA journal_mode = WAL;');
@@ -64,9 +65,6 @@ CREATE TABLE IF NOT EXISTS insumos (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS idx_insumos_activos_categoria ON insumos(estado, categoria_id);
 
-INSERT INTO categorias_insumo (nombre) VALUES
-  ('Café'), ('Lácteos'), ('Endulzantes'), ('Especias'), ('Desechables'), ('Otros')
-ON CONFLICT(nombre) DO NOTHING;
 INSERT INTO unidades_medida (nombre, abreviatura) VALUES
   ('kilogramo', 'kg'), ('gramo', 'g'), ('litro', 'l'), ('mililitro', 'ml'), ('unidad', 'ud')
 ON CONFLICT(nombre) DO NOTHING;
@@ -119,6 +117,12 @@ CREATE INDEX IF NOT EXISTS idx_items_pedido       ON pedido_items(pedido_id);
 `;
 
 db.exec(SCHEMA);
+// Solo inicializar el catálogo de inventario al crear su tabla, no tras renombrar categorías.
+if (!categoriasInventarioExistian) {
+  db.exec(`INSERT INTO categorias_insumo (nombre) VALUES
+    ('Café'), ('Lácteos'), ('Endulzantes'), ('Especias'), ('Desechables'), ('Otros')`);
+}
+require('./migrations/catalogo').migrarCatalogo(db);
 
 /** Devuelve el número de productos registrados. */
 function contarProductos() {

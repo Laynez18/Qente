@@ -8,6 +8,8 @@ const router = express.Router();
 
 // Todas las rutas requieren sesión administrativa o el token privado de integración.
 router.use(requiereAdmin);
+router.use('/productos', require('./productos-admin'));
+router.use('/categorias-productos', require('./categorias').crearRouterCategorias('productos'));
 
 /**
  * GET /api/admin/pedidos — lista todos los pedidos con sus items.
@@ -52,102 +54,12 @@ router.delete('/mensajes/:id', (req, res) => {
 });
 
 /**
- * POST /api/admin/productos — crear producto.
- */
-router.post('/productos', (req, res) => {
-  const { nombre, descripcion, precio, categoria, imagen, disponible, destacado } =
-    req.body || {};
-
-  if (!nombre || !String(nombre).trim()) {
-    return res.status(400).json({ error: 'El nombre es obligatorio.' });
-  }
-
-  const precioNum = Number(precio);
-  if (!Number.isFinite(precioNum) || precioNum < 0) {
-    return res.status(400).json({ error: 'El precio debe ser un número válido.' });
-  }
-
-  if (!categoria || !String(categoria).trim()) {
-    return res.status(400).json({ error: 'La categoría es obligatoria.' });
-  }
-
-  const info = db
-    .prepare(
-      `INSERT INTO productos (nombre, descripcion, precio, categoria, imagen, disponible, destacado)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    )
-    .run(
-      String(nombre).trim(),
-      String(descripcion || '').trim(),
-      precioNum,
-      String(categoria).trim(),
-      String(imagen || '').trim(),
-      disponible === false || disponible === 0 ? 0 : 1,
-      destacado === true || destacado === 1 ? 1 : 0
-    );
-
-  res.status(201).json(db.prepare('SELECT * FROM productos WHERE id = ?').get(info.lastInsertRowid));
-});
-
-/**
- * PUT /api/admin/productos/:id — actualizar producto.
- */
-router.put('/productos/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const actual = db.prepare('SELECT * FROM productos WHERE id = ?').get(id);
-
-  if (!actual) {
-    return res.status(404).json({ error: 'Producto no encontrado.' });
-  }
-
-  const { nombre, descripcion, precio, categoria, imagen, disponible, destacado } =
-    req.body || {};
-
-  const precioNum = precio !== undefined ? Number(precio) : actual.precio;
-  if (!Number.isFinite(precioNum) || precioNum < 0) {
-    return res.status(400).json({ error: 'El precio debe ser un número válido.' });
-  }
-
-  db.prepare(
-    `UPDATE productos
-        SET nombre = ?, descripcion = ?, precio = ?, categoria = ?,
-            imagen = ?, disponible = ?, destacado = ?
-      WHERE id = ?`
-  ).run(
-    nombre !== undefined ? String(nombre).trim() : actual.nombre,
-    descripcion !== undefined ? String(descripcion).trim() : actual.descripcion,
-    precioNum,
-    categoria !== undefined ? String(categoria).trim() : actual.categoria,
-    imagen !== undefined ? String(imagen).trim() : actual.imagen,
-    disponible !== undefined ? (disponible === false || disponible === 0 ? 0 : 1) : actual.disponible,
-    destacado !== undefined ? (destacado === true || destacado === 1 ? 1 : 0) : actual.destacado,
-    id
-  );
-
-  res.json(db.prepare('SELECT * FROM productos WHERE id = ?').get(id));
-});
-
-/**
- * DELETE /api/admin/productos/:id
- */
-router.delete('/productos/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const info = db.prepare('DELETE FROM productos WHERE id = ?').run(id);
-
-  if (info.changes === 0) {
-    return res.status(404).json({ error: 'Producto no encontrado.' });
-  }
-
-  res.json({ ok: true });
-});
-
-/**
  * GET /api/admin/resumen — métricas rápidas del panel.
  */
 router.get('/resumen', (_req, res) => {
   const productos = db.prepare('SELECT COUNT(*) AS total FROM productos').get().total;
   const disponibles = db
-    .prepare('SELECT COUNT(*) AS total FROM productos WHERE disponible = 1')
+    .prepare('SELECT COUNT(*) AS total FROM productos WHERE disponible = 1 AND estado = 1')
     .get().total;
   const pedidos = db.prepare('SELECT COUNT(*) AS total FROM pedidos').get().total;
   const pendientes = db

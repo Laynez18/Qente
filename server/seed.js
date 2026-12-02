@@ -5,6 +5,7 @@
  * Se inserta solo si la tabla de productos está vacía.
  */
 const { db, contarProductos } = require('./db');
+const { claveCategoria } = require('./migrations/catalogo');
 
 const CATEGORIAS = ['Café', 'Bebidas frías', 'Repostería', 'Combos'];
 
@@ -174,19 +175,24 @@ function sembrar() {
   }
 
   const insertar = db.prepare(`
-    INSERT INTO productos (nombre, descripcion, precio, categoria, destacado)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO productos (nombre, descripcion, precio, categoria, destacado, categoria_id)
+    VALUES (?, ?, ?, ?, ?, ?)
   `);
 
   db.exec('BEGIN');
   try {
     for (const p of PRODUCTOS) {
+      let categoria = db.prepare('SELECT id FROM categorias_producto WHERE clave_categoria(nombre)=?').get(claveCategoria(p.categoria));
+      if (!categoria) {
+        categoria = { id: Number(db.prepare('INSERT INTO categorias_producto(nombre) VALUES (?)').run(p.categoria).lastInsertRowid) };
+      }
       insertar.run(
         p.nombre,
         p.descripcion,
         p.precio,
         p.categoria,
-        p.destacado ? 1 : 0
+        p.destacado ? 1 : 0,
+        categoria.id
       );
     }
     db.exec('COMMIT');

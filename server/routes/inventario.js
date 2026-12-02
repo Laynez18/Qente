@@ -6,6 +6,7 @@ const inventario = require('../services/inventario');
 const router = express.Router();
 
 router.use(requiereAdmin);
+router.use('/categorias', require('./categorias').crearRouterCategorias('inventario'));
 
 function responder(operacion, status = 200) {
   return (req, res, next) => {

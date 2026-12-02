@@ -38,7 +38,7 @@ router.post('/', (req, res) => {
 
   // --- Validación y búsqueda de precio de cada item ---
   const consulta = db.prepare(
-    'SELECT id, nombre, precio, disponible FROM productos WHERE id = ?'
+    'SELECT id, nombre, precio, disponible FROM productos WHERE id = ? AND estado = 1'
   );
 
   const itemsValidos = [];

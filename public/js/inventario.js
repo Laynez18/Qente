@@ -1,7 +1,8 @@
 /**
  * QENTE-004-B — Insumos. La API es la única fuente de estados e indicadores.
  */
-import { apiInventario } from './api.js?v=qente-004-b';
+import { apiInventario } from './api.js?v=qente-005-b';
+import { gestionarCategorias } from './categorias.js?v=qente-005-b';
 import { toast } from './util.js';
 
 const porId = (id) => document.getElementById(id);
@@ -46,6 +47,8 @@ function cargarCatalogos() {
   if (!catalogosPendientes) {
     catalogosPendientes = apiInventario.catalogos().then((datos) => {
       const seleccion = categoria.value;
+      const seleccionFormulario = campo('categoria_id').value;
+      const unidadSeleccionada = campo('unidad_medida_id').value;
       categoria.replaceChildren(new Option('Todas las categorías', ''));
       campo('categoria_id').replaceChildren(new Option('Selecciona una categoría', ''));
       campo('unidad_medida_id').replaceChildren(new Option('Selecciona una unidad', ''));
@@ -55,6 +58,8 @@ function cargarCatalogos() {
       });
       datos.unidades.forEach((u) => campo('unidad_medida_id').add(new Option(`${u.nombre} (${u.abreviatura})`, u.id)));
       categoria.value = seleccion;
+      campo('categoria_id').value = seleccionFormulario;
+      campo('unidad_medida_id').value = unidadSeleccionada;
       return datos;
     }).catch((error) => {
       catalogosPendientes = null;
@@ -63,6 +68,16 @@ function cargarCatalogos() {
   }
   return catalogosPendientes;
 }
+porId('inventario-gestionar-categorias').addEventListener('click', () => gestionarCategorias('inventario'));
+document.addEventListener('qente:categorias-actualizadas', async (evento) => {
+  if (evento.detail.ambito !== 'inventario') return;
+  catalogosPendientes = null;
+  try {
+    await cargarCatalogos();
+    pagina = 1;
+    await cargarInventario();
+  } catch (e) { mostrarError(errorVista, mensajeError(e)); }
+});
 
 function mensajeTabla(texto) {
   const fila = document.createElement('tr');

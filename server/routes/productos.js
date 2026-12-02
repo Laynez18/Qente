@@ -12,7 +12,7 @@ const router = express.Router();
 router.get('/', (req, res) => {
   const { categoria, q, destacado } = req.query;
 
-  const condiciones = [];
+  const condiciones = ['estado = 1'];
   const params = [];
 
   if (categoria && categoria !== 'Todas') {
@@ -51,7 +51,8 @@ router.get('/categorias', (_req, res) => {
     .prepare(
       `SELECT categoria, COUNT(*) AS total
          FROM productos
-        GROUP BY categoria
+         WHERE estado = 1
+         GROUP BY categoria
         ORDER BY categoria`
     )
     .all();
@@ -62,7 +63,8 @@ router.get('/categorias', (_req, res) => {
 /** GET /api/productos/:id */
 router.get('/:id', (req, res) => {
   const producto = db
-    .prepare('SELECT * FROM productos WHERE id = ?')
+    .prepare(`SELECT id,nombre,descripcion,precio,categoria,imagen,disponible,destacado,creado_en
+      FROM productos WHERE id = ? AND estado = 1`)
     .get(Number(req.params.id));
 
   if (!producto) {

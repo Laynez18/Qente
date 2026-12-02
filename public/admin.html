@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-004-b">
-  <link rel="stylesheet" href="/css/productos.css?v=qente-005-a">
+  <link rel="stylesheet" href="/css/productos.css?v=qente-005-b">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -213,11 +213,12 @@
           <header class="inventario-header">
             <p>Administra la carta comercial, sus precios, imágenes y disponibilidad.</p>
             <div class="productos-header-actions">
-              <button type="button" class="inventario-secondary" disabled title="Gestión de categorías pendiente" aria-describedby="productos-pendiente">Gestionar categorías</button>
+              <button type="button" class="inventario-secondary" id="productos-gestionar-categorias">Gestionar categorías</button>
               <button type="button" class="inventario-primary" id="btn-nuevo-producto">+ Agregar producto</button>
             </div>
           </header>
-          <p id="productos-pendiente" class="inventario-note">Gestión de categorías, tipos, presentaciones comerciales y recetas: pendientes de implementación.</p>
+          <p id="productos-pendiente" class="inventario-note">Presentaciones comerciales y recetas: pendientes de implementación.</p>
+          <p id="productos-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-stats">
             <article class="inventario-stat">
               <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg></span>
@@ -240,15 +241,15 @@
                 <select id="productos-categoria"><option value="">Todas las categorías</option></select>
               </div>
               <div>
-                <label for="productos-estado">Estado comercial</label>
+                <label for="productos-estado">Estado</label>
                 <select id="productos-estado">
-                  <option value="">Todos</option><option value="1">Disponible</option><option value="0">No disponible</option>
+                  <option value="">Todos</option><option value="1">Activo</option><option value="0">Inactivo</option>
                 </select>
               </div>
               <div>
-                <label for="productos-tipo">Tipo · pendiente</label>
-                <select id="productos-tipo" disabled aria-describedby="productos-pendiente">
-                  <option value="">Sin clasificación disponible</option><option>Directo</option><option>Preparado</option>
+                <label for="productos-tipo">Tipo</label>
+                <select id="productos-tipo">
+                  <option value="">Todos</option><option value="directo">Venta directa</option><option value="preparado">Preparado</option><option value="sin_clasificar">Sin clasificar</option>
                 </select>
               </div>
               <div>
@@ -290,7 +291,10 @@
         <section id="modulo-inventario" class="inventario oculto" data-admin-modulo aria-label="Inventario">
           <header class="inventario-header">
             <p>Administra los artículos físicos y existencias de la cafetería.</p>
-            <button type="button" class="inventario-primary" id="inventario-agregar">+ Agregar artículo</button>
+            <div class="productos-header-actions">
+              <button type="button" class="inventario-secondary" id="inventario-gestionar-categorias">Gestionar categorías</button>
+              <button type="button" class="inventario-primary" id="inventario-agregar">+ Agregar artículo</button>
+            </div>
           </header>
           <p class="inventario-note">Los artículos de inventario y la carta comercial tienen responsabilidades distintas. Su vinculación está pendiente.</p>
           <p id="inventario-error" role="alert" class="inventario-error oculto"></p>
@@ -492,34 +496,42 @@
 
           <div class="campo">
             <label for="p-nombre">Nombre *</label>
-            <input type="text" id="p-nombre" required>
+            <input type="text" id="p-nombre" maxlength="150" required>
             <div class="campo__error">El nombre es obligatorio.</div>
           </div>
 
           <div class="campo">
             <label for="p-descripcion">Descripción</label>
-            <textarea id="p-descripcion" rows="3"></textarea>
+            <textarea id="p-descripcion" rows="3" maxlength="2000"></textarea>
           </div>
           <div class="campo">
             <label for="p-imagen">URL de imagen</label>
-            <input type="text" id="p-imagen" placeholder="https://… o /img/…" aria-describedby="p-imagen-nota">
-            <small id="p-imagen-nota">Imagen comercial opcional. No se admiten imágenes Base64.</small>
-            <div class="campo__error">Utiliza una URL HTTP/HTTPS o una ruta local válida.</div>
+            <input type="text" id="p-imagen" maxlength="2048" placeholder="https://…" aria-describedby="p-imagen-nota">
+            <small id="p-imagen-nota">URL HTTP/HTTPS opcional. Se conservan rutas locales legadas sin cambios.</small>
+            <div class="campo__error">Utiliza una URL absoluta HTTP/HTTPS válida.</div>
           </div>
 
           <div class="form-grilla">
             <div class="campo">
               <label for="p-precio">Precio (S/) *</label>
-              <input type="number" id="p-precio" step="0.01" min="0" required>
+              <input type="number" id="p-precio" step="0.01" min="0" max="1000000000" required>
               <div class="campo__error">Ingresa un precio válido.</div>
             </div>
             <div class="campo">
               <label for="p-categoria">Categoría *</label>
-              <input type="text" id="p-categoria" list="lista-categorias" required>
-              <datalist id="lista-categorias"></datalist>
+              <select id="p-categoria" required><option value="">Selecciona una categoría</option></select>
               <div class="campo__error">La categoría es obligatoria.</div>
             </div>
+            <div class="campo">
+              <label for="p-tipo">Tipo de producto</label>
+              <select id="p-tipo"><option value="">Sin clasificar</option><option value="directo">Venta directa</option><option value="preparado">Preparado</option></select>
+            </div>
+            <div class="campo">
+              <label for="p-estado">Estado</label>
+              <select id="p-estado"><option value="1">Activo</option><option value="0">Inactivo</option></select>
+            </div>
           </div>
+          <p id="producto-form-error" class="oculto" role="alert"></p>
 
           <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:22px">
             <label style="display:flex;align-items:center;gap:9px;cursor:pointer">
@@ -541,6 +553,31 @@
     </div>
   </div>
 
-  <script type="module" src="/js/admin.js?v=qente-005-a"></script>
+  <div class="inventario">
+    <dialog id="categorias-modal" class="inventario-modal" aria-labelledby="categorias-titulo">
+      <div class="inventario-modal__header">
+        <h2 id="categorias-titulo">Gestionar categorías</h2>
+        <button type="button" id="categorias-cerrar" aria-label="Cerrar categorías">✕</button>
+      </div>
+      <p id="categorias-error" class="inventario-error oculto" role="alert"></p>
+      <form id="categorias-form">
+        <div class="campo">
+          <label for="categorias-nombre">Nombre de categoría</label>
+          <input id="categorias-nombre" maxlength="100" required autocomplete="off">
+        </div>
+        <div class="inventario-modal__footer">
+          <button type="button" class="inventario-secondary" id="categorias-cancelar-edicion">Cancelar edición</button>
+          <button type="submit" class="inventario-primary" id="categorias-guardar">Crear categoría</button>
+        </div>
+      </form>
+      <div class="inventario-table-wrap">
+        <table class="inventario-table categorias-table">
+          <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Asociados activos</th><th scope="col">Acciones</th></tr></thead>
+          <tbody id="categorias-filas"></tbody>
+        </table>
+      </div>
+    </dialog>
+  </div>
+  <script type="module" src="/js/admin.js?v=qente-005-b"></script>
 </body>
 </html>

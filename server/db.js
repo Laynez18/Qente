@@ -36,6 +36,41 @@ CREATE TABLE IF NOT EXISTS sesiones_admin (
 );
 CREATE INDEX IF NOT EXISTS idx_sesiones_admin_expira ON sesiones_admin(expira_en);
 
+CREATE TABLE IF NOT EXISTS categorias_insumo (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(trim(nombre)) BETWEEN 1 AND 100),
+  estado INTEGER NOT NULL DEFAULT 1 CHECK (estado IN (0, 1))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS unidades_medida (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(trim(nombre)) BETWEEN 1 AND 100),
+  abreviatura TEXT NOT NULL UNIQUE CHECK (length(trim(abreviatura)) BETWEEN 1 AND 10)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS insumos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL CHECK (length(trim(nombre)) BETWEEN 1 AND 150),
+  categoria_id INTEGER NOT NULL REFERENCES categorias_insumo(id) ON DELETE RESTRICT,
+  unidad_medida_id INTEGER NOT NULL REFERENCES unidades_medida(id) ON DELETE RESTRICT,
+  stock_actual REAL NOT NULL CHECK (stock_actual BETWEEN 0 AND 1000000000000),
+  stock_minimo REAL NOT NULL CHECK (stock_minimo BETWEEN 0 AND 1000000000000),
+  costo_unitario REAL CHECK (costo_unitario BETWEEN 0 AND 1000000000000),
+  imagen_url TEXT NOT NULL DEFAULT '' CHECK (length(imagen_url) <= 2048),
+  descripcion TEXT NOT NULL DEFAULT '' CHECK (length(descripcion) <= 2000),
+  estado INTEGER NOT NULL DEFAULT 1 CHECK (estado IN (0, 1)),
+  creado_en TEXT NOT NULL DEFAULT (datetime('now')),
+  actualizado_en TEXT NOT NULL DEFAULT (datetime('now'))
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_insumos_activos_categoria ON insumos(estado, categoria_id);
+
+INSERT INTO categorias_insumo (nombre) VALUES
+  ('Café'), ('Lácteos'), ('Endulzantes'), ('Especias'), ('Desechables'), ('Otros')
+ON CONFLICT(nombre) DO NOTHING;
+INSERT INTO unidades_medida (nombre, abreviatura) VALUES
+  ('kilogramo', 'kg'), ('gramo', 'g'), ('litro', 'l'), ('mililitro', 'ml'), ('unidad', 'ud')
+ON CONFLICT(nombre) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS productos (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   nombre       TEXT    NOT NULL,

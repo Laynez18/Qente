@@ -67,6 +67,16 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiInventario = {
+  catalogos: () => peticion('/admin/inventario/catalogos'),
+  resumen: (signal) => peticion('/admin/inventario/resumen', { signal }),
+  listar: (params, signal) => peticion(`/admin/inventario/insumos?${new URLSearchParams(params)}`, { signal }),
+  obtener: (id) => peticion(`/admin/inventario/insumos/${id}`),
+  crear: (datos) => peticion('/admin/inventario/insumos', { method: 'POST', body: datos }),
+  editar: (id, datos) => peticion(`/admin/inventario/insumos/${id}`, { method: 'PUT', body: datos }),
+  desactivar: (id) => peticion(`/admin/inventario/insumos/${id}/desactivar`, { method: 'PATCH', body: {} }),
+};
+
 export const apiAuth = {
   login: (usuario, password) => peticion('/auth/login', {
     method: 'POST', body: { usuario, password },

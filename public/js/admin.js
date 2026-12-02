@@ -1,7 +1,8 @@
 /**
  * Qente — Panel de administración.
  */
-import { apiAdmin, apiProductos, apiAuth } from './api.js?v=qente-003-fix-01';
+import { apiAdmin, apiProductos, apiAuth } from './api.js?v=qente-004-b';
+import { cargarInventario } from './inventario.js?v=qente-004-b';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
@@ -130,6 +131,7 @@ function navegarModulo(destino) {
     modulo.classList.toggle('oculto', modulo.id !== `modulo-${destino}`);
   });
   document.getElementById('admin-titulo').textContent = MODULOS[destino];
+  if (destino === 'inventario') cargarInventario();
 }
 
 function navegarVista(destino) {

@@ -38,6 +38,7 @@ app.use('/api/mensajes', require('./routes/mensajes'));
 
 // ---------------------------------------------------------------- API admin
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin/inventario', require('./routes/inventario'));
 app.use('/api/admin', require('./routes/admin'));
 
 // ---------------------------------------------------------------- Frontend

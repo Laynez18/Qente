@@ -1,12 +1,22 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-006-A**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-006-FIX-01**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
-**Última intervención:** [QENTE-006-A](QENTE-006-A.md), UX de «Recetas y composición
+**Última intervención:** QENTE-006-FIX-01, cancelación de composiciones,
+documentada en [QENTE-006](QENTE-006.md#qente-006-fix-01--cancelación-de-composiciones).
+Cancelar junto a Guardar, confirmación solo ante diferencias del borrador completo,
+cierre común con X/Escape y limpieza temporal sin recargar listado ni perder sus
+filtros/búsqueda/página. Reabrir carga datos guardados. Solo frontend del editor,
+versiones de carga y documentación; backend/BD/reglas intactos. Agua: artículo
+normal de Inventario, sin clasificaciones nuevas. Implementado localmente; pendiente
+de validación manual/aceptación. Sintaxis y revisión estática, sin pruebas
+funcionales/UI/E2E, servidor, bases, commits, push o despliegues.
+
+**Intervención previa:** [QENTE-006-A](QENTE-006-A.md), UX de «Recetas y composición
 comercial», implementada localmente; pendiente de validación manual/aceptación.
 Semántica visual, limpieza de filtros, ambas modalidades en listado de presentaciones
 activas, 10 registros principales y 5 ingredientes/artículos visibles. Borrador
@@ -77,6 +87,7 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-004-C](QENTE-004-C.md) | Consolidación Inventario, migración y comprobación mínima de integridad aislada | Local; validación funcional/visual y aceptación pendientes |
 | [QENTE-006](QENTE-006.md) | Recetas/vínculos por presentación, costos vigentes e integridad aislada | Local sin publicación en esta intervención; aceptación manual pendiente |
 | [QENTE-006-A](QENTE-006-A.md) | Jerarquía visual, modalidades unificadas, filtros y paginación visual 5/10 | Local; comprobación estática, validación funcional/visual pendiente |
+| QENTE-006-FIX-01 (en QENTE-006) | Cancelar, detección de cambios y limpieza del editor compartido | Local; validación manual pendiente |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -126,6 +137,10 @@ persistencia. No se conoce aquí la configuración remota exacta ni se presume q
 el diagnóstico anterior describa el entorno actual. No ejecutar inicialización.
 
 ## 5. Git y cambios locales que deben conservarse
+
+Inicio de FIX-01: Git limpio. Cambios: `public/admin.html`, `public/js/recetas.js`,
+`public/js/admin.js` (versión importada), `docs/QENTE-006.md` y este estado.
+Sin cambios backend ni otros módulos; sin commits/push/despliegues.
 
 Inicio de 006-A: Git limpio. Cambios nuevos restringidos al módulo/editor Recetas,
 consultas de lectura, versiones de carga y documentación; lista en su informe.
@@ -190,7 +205,7 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-006-A con el propietario y
+**Próxima acción:** validación manual de QENTE-006-FIX-01 y QENTE-006-A con el propietario y
 confirmación de aceptación; guía en su informe. No implementar Ventas ni
 publicar/migrar bases operativas automáticamente. Persistencia confirmada por el
 propietario; no iniciar nueva base ni ejecutar pendientes de infraestructura.

@@ -4,6 +4,42 @@
 > en Recetas, muestra presentaciones activas y añade paginación visual de 5
 > ingredientes/artículos. Se conservan las reglas/modelo y contratos de esta entrega.
 
+## QENTE-006-FIX-01 — Cancelación de composiciones
+
+2026-12-02. Implementado localmente; pendiente de validación manual y aceptación.
+
+- Botón **Cancelar** junto a Guardar en el editor compartido de creación/edición,
+  tanto para recetas como para vinculaciones directas.
+- Cancelar, X y Escape utilizan el mismo cierre. Comparan la composición completa
+  con la cargada: artículos, cantidades (incluidas vacías) y unidades de todas las
+  páginas. Confirman únicamente si difiere; revertir los valores elimina el aviso.
+  Buscar, paginar, consultar costos o seleccionar origen sin copiar no son cambios
+  de composición. Copiar una composición diferente sí deja cambios pendientes.
+- Aceptar descarta el borrador; rechazar mantiene formulario/cálculos. Se limpian
+  estado, controles, errores, resultados, paginación interna y resumen; se cancelan
+  búsquedas y se invalidan respuestas pendientes. El guardado exitoso reutiliza
+  esta limpieza sin confirmación adicional.
+- Cancelar no guarda, recarga la página/listado ni emite eventos de actualización:
+  conserva búsqueda, filtros y página principal. Reabrir consulta los datos
+  guardados mediante el GET existente. Se conserva el bloqueo de cierre mientras
+  hay carga inicial u operación de guardado/copia/estado en curso.
+- Sin cambios backend, BD, reglas, API ni otras funcionalidades. El agua continúa
+  siendo un artículo normal de Inventario; no se añadieron clasificaciones.
+
+Archivos: `public/js/recetas.js`, `public/admin.html`, `public/js/admin.js` (solo
+versión de importación), este documento y `docs/ESTADO_PROYECTO.md`.
+Comprobaciones: sintaxis JS, revisión estática de referencias DOM y
+`git diff --check`; sin servidor, bases, pruebas funcionales automatizadas, UI,
+E2E ni suites. Sin commits/push/despliegues.
+
+Validación manual pendiente: abrir/cancelar sin cambios (sin aviso); modificar
+cantidad/unidad/artículo o copiar y cancelar (aceptar/rechazar); revertir valores;
+editar ingredientes en otra página; cerrar con X/Escape; cancelar con recálculo
+pendiente y reabrir comprobando datos guardados. Repetir en creación y edición de
+ambas modalidades y desde Productos; comprobar filtros/búsqueda/página conservados.
+
+---
+
 2026-12-02. **Implementado localmente, pendiente de validación manual y aceptación
 del propietario. Sin commits, push ni despliegues en esta intervención.**
 Inicio: Git limpio, HEAD `7571793` («versión 0.7»); se continuó sobre 004-C/005-C.

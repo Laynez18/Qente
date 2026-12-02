@@ -15,6 +15,14 @@ let versionEditor = 0, versionCalculo = 0, timerCalculo;
 let paginaArticulos = 1, versionArticulos = 0, controladorArticulos, timerArticulos;
 const VISIBLES = 5;
 let paginaIngredientes = 1, ultimoCalculo = null;
+let composicionGuardada = '[]';
+function huellaComposicion() {
+  // Solo datos de composición: búsqueda, paginación y recálculos no son cambios
+  // guardables. Incluye ingredientes fuera de la página visible y cantidades vacías.
+  return JSON.stringify(ingredientes.map((i) => [i.insumo_id,
+    i.cantidadTexto === '' ? '' : i.cantidad, i.unidad_medida_id])
+    .sort((a, b) => a[0] - b[0]));
+}
 const tipos = {
   preparado: { texto: 'Preparado', icono: 'icon-recetas', tono: '' },
   directo: { texto: 'Venta directa', icono: 'icon-inventario', tono: 'tono-info' },
@@ -170,6 +178,7 @@ async function abrirEditor(id = null) {
   versionCalculo++; clearTimeout(timerCalculo);
   document.querySelector('label[for="receta-producto"]').textContent = 'Producto comercial *';
   fijo = Boolean(id); configuracion = null; ingredientes = [];
+  composicionGuardada = huellaComposicion();
   paginaArticulos = 1; paginaIngredientes = 1; ultimoCalculo = null;
   error('receta-error'); error('recetas-error');
   $('receta-totales').textContent = ''; $('receta-estado').textContent = 'Cargando…';
@@ -210,6 +219,7 @@ async function abrirEditor(id = null) {
 }
 function mostrarConfiguracion(datos) {
   configuracion = datos; ingredientes = datos.ingredientes.map((i) => ({ ...i }));
+  composicionGuardada = huellaComposicion();
   paginaIngredientes = 1;
   const directo = datos.tipo === 'directo';
   $('receta-titulo').textContent = directo ? 'Vinculación directa con Inventario' : 'Configurar receta';
@@ -406,12 +416,14 @@ $('receta-art-anterior').addEventListener('click', () => { if (paginaArticulos >
 $('receta-art-siguiente').addEventListener('click', () => { paginaArticulos++; buscarArticulos(); });
 $('receta-producto').addEventListener('change', () => {
   configuracion = null; ingredientes = []; versionCalculo++; ultimoCalculo = null; paginaIngredientes = 1;
+  composicionGuardada = huellaComposicion();
   seleccionarPresentaciones($('receta-producto').value);
   renderIngredientes(); resumenPendiente('Selecciona una presentación.'); actualizarSeleccionArticulos(); bloquear(false);
 });
 $('receta-presentacion').addEventListener('change', async () => {
   const id = Number($('receta-presentacion').value), actual = ++versionEditor;
   configuracion = null; ingredientes = []; versionCalculo++; ultimoCalculo = null; paginaIngredientes = 1;
+  composicionGuardada = huellaComposicion();
   renderIngredientes(); resumenPendiente('Consultando presentación…');
   if (!id) { bloquear(false); return; }
   bloquear(true); error('receta-error');
@@ -427,7 +439,7 @@ async function operacion(accion, cerrar = true) {
   try {
     const datos = await accion();
     if (cerrar) {
-      modal.close(); toast('Configuración guardada. No se modificaron existencias.', 'exito');
+      limpiarEditor(); toast('Configuración guardada. No se modificaron existencias.', 'exito');
       document.dispatchEvent(new CustomEvent('qente:composicion-actualizada'));
       if (!$('modulo-recetas').classList.contains('oculto')) cargarRecetas();
     } else {
@@ -467,12 +479,30 @@ $('receta-copiar').addEventListener('click', () => {
 });
 $('receta-calcular').addEventListener('click', calcular);
 $('recetas-crear').addEventListener('click', () => { paginaArticulos = 1; abrirEditor(); });
-function cerrarEditor() {
-  if (ocupado) return;
+function limpiarEditor() {
   versionEditor++; versionCalculo++; versionArticulos++;
   clearTimeout(timerCalculo); clearTimeout(timerArticulos);
-  controladorArticulos?.abort(); modal.close();
+  controladorArticulos?.abort(); controladorArticulos = null;
+  configuracion = null; ingredientes = []; ultimoCalculo = null; fijo = false;
+  composicionGuardada = huellaComposicion();
+  paginaArticulos = 1; paginaIngredientes = 1;
+  form.reset();
+  form.querySelectorAll('input, select').forEach((el) => el.setCustomValidity(''));
+  for (const id of ['receta-producto', 'receta-presentacion', 'receta-origen',
+    'receta-resultados', 'receta-estado', 'receta-totales', 'receta-art-pagina']) $(id).replaceChildren();
+  $('receta-copia').classList.add('oculto');
+  $('receta-art-anterior').disabled = true; $('receta-art-siguiente').disabled = true;
+  error('receta-error'); renderIngredientes(); bloquear(false);
+  modal.close();
 }
+function cerrarEditor() {
+  if (ocupado) return;
+  if (huellaComposicion() !== composicionGuardada &&
+      !confirm('Hay cambios sin guardar. ¿Descartarlos y cerrar la composición?')) return;
+  // No tocar filtros, búsqueda, página ni peticiones del listado principal.
+  limpiarEditor();
+}
+$('receta-cancelar').addEventListener('click', cerrarEditor);
 $('receta-cerrar').addEventListener('click', cerrarEditor);
 modal.addEventListener('cancel', (e) => { e.preventDefault(); cerrarEditor(); });
 document.addEventListener('qente:configurar-presentacion', (e) => {

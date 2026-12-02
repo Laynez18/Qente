@@ -18,6 +18,7 @@ const inputUsuario = document.getElementById('usuario');
 const inputPassword = document.getElementById('password');
 const errorLogin = document.getElementById('login-error');
 const botonLogin = formLogin.querySelector('button[type="submit"]');
+const textoBotonLogin = botonLogin.querySelector('.login-submit__label');
 let loginEnCurso = false;
 
 const ESTADOS = ['pendiente', 'preparando', 'listo', 'entregado', 'cancelado'];
@@ -44,7 +45,7 @@ formLogin?.addEventListener('submit', async (evento) => {
 
   loginEnCurso = true;
   botonLogin.disabled = true;
-  botonLogin.textContent = 'Verificando…';
+  textoBotonLogin.textContent = 'Verificando…';
   formLogin.setAttribute('aria-busy', 'true');
 
   let admin;
@@ -59,7 +60,7 @@ formLogin?.addEventListener('submit', async (evento) => {
   } finally {
     loginEnCurso = false;
     botonLogin.disabled = false;
-    botonLogin.textContent = 'Entrar';
+    textoBotonLogin.textContent = 'Iniciar sesión';
     formLogin.removeAttribute('aria-busy');
   }
 

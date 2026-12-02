@@ -6,6 +6,138 @@
 
 .admin-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 #login-error { color: var(--peligro); }
+
+/* Login: estilos limitados a su vista, sin afectar al dashboard. */
+#vista-login.login-screen {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  min-height: 100dvh;
+}
+#vista-login .login-info {
+  padding: clamp(64px, 14vh, 140px) clamp(28px, 4vw, 72px) 48px;
+  background-color: var(--cafe-oscuro);
+  background-image: linear-gradient(rgba(20, 13, 10, 0.65), rgba(20, 13, 10, 0.58)), url('/img/login-cafe.jpg');
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+}
+#vista-login .login-info__content { max-width: 560px; margin-inline: auto; }
+#vista-login .login-info p { color: var(--blanco); }
+#vista-login .login-info__name {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(3rem, 5vw, 5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+#vista-login .login-info__subtitle { font-size: clamp(1.2rem, 2vw, 1.7rem); margin-top: 8px; }
+#vista-login .login-info__description { max-width: 400px; margin: 32px auto 0; font-size: 1.05rem; }
+#vista-login .login-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+#vista-login .login-features li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--blanco);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+#vista-login .login-features__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #b27c70;
+  color: #000;
+}
+#vista-login .login-features__icon svg { width: 28px; height: 28px; }
+#vista-login .login-access {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 32px;
+  min-width: 0;
+  padding: 28px clamp(24px, 4vw, 64px);
+  background: #d7d7d7;
+}
+#vista-login .login-access__brand {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  color: var(--cafe-oscuro);
+  font-size: 0.75rem;
+}
+#vista-login .login-access__brand img { flex-shrink: 0; }
+#vista-login .login-card {
+  align-self: start;
+  width: 100%;
+  max-width: 400px;
+  margin: clamp(16px, 5vh, 56px) auto 32px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+#vista-login .login-card h1 {
+  margin-bottom: 12px;
+  font-family: var(--fuente-cuerpo);
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 700;
+  color: var(--negro);
+}
+#vista-login .login-card__subtitle { margin-bottom: 32px; color: #514b47; }
+#vista-login .campo { margin-bottom: 26px; }
+#vista-login .login-password { margin-bottom: 0; }
+#vista-login .campo label { font-size: 0.9rem; }
+#vista-login .login-input { position: relative; }
+#vista-login .login-input > svg {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  color: var(--gris);
+  pointer-events: none;
+}
+#vista-login .login-input input {
+  height: 52px;
+  padding: 12px 16px 12px 48px;
+  border-radius: 7px;
+  background: var(--blanco);
+}
+#vista-login .login-feedback { min-height: 28px; }
+#vista-login #login-error { margin: 0 0 12px; font-size: 0.82rem; }
+#vista-login .login-submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  border-radius: 7px;
+  background: #753c3c;
+  color: var(--blanco);
+}
+#vista-login .login-submit:hover { background: #653232; }
+#vista-login .login-access__security {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #514b47;
+  font-size: 0.75rem;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  #vista-login.login-screen { grid-template-columns: minmax(0, 1fr); }
+  #vista-login .login-info { display: none; }
+  #vista-login .login-access { padding: 24px; }
+}
+
 .admin-icon {
   width: 20px;
   height: 20px;

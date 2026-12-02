@@ -111,3 +111,26 @@ de productos existente en un nuevo sistema de inventario.
   el HTML también podría estar almacenado. En Red debe aparecer
   `admin.js?v=qente-003-fix-01`. Si aún aparece `#token` en el script recibido,
   se está sirviendo una versión antigua y hay que revisar qué archivos se publicaron.
+
+## Adecuación visual del login
+
+- Vista a altura completa con columnas 52% / 48%: fotografía de café con capa
+  oscura, marca, descripción y tres elementos informativos a la izquierda;
+  formulario sobre gris `#D7D7D7` a la derecha.
+- Se reutiliza el logotipo existente. No había fotografías locales; se agregó
+  `public/img/login-cafe.jpg`, descargada de
+  [Unsplash (archivo de origen)](https://images.unsplash.com/photo-1495474472287-4d71bcdd2085)
+  ([licencia](https://unsplash.com/license)). Se sirve localmente, sin consultas
+  a Unsplash al abrir el login.
+- Campos con iconos, botón `#753C3C` con flecha, espacio para errores y leyenda
+  de seguridad inferior. En móvil se oculta la columna informativa.
+- Se conservan IDs, submit, validaciones, mensajes, bloqueo de envíos duplicados
+  y transición al Dashboard. El único ajuste de JavaScript es actualizar el
+  texto dentro de un span del botón para conservar la flecha durante y después
+  del estado de carga.
+- Archivos: `public/admin.html`, `public/css/admin.css`, `public/js/admin.js`,
+  `public/img/login-cafe.jpg` y este documento. URLs de CSS y script versionadas
+  para evitar recursos antiguos en caché.
+- Sin cambios de dashboard, sidebar, autenticación, backend, base de datos o
+  vitrina. Sin dependencias, pruebas automatizadas, suites, commits ni despliegues.
+  Las comprobaciones visuales y funcionales quedan a cargo del propietario.

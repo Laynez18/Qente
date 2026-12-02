@@ -1,5 +1,12 @@
 # QENTE-005-INC-01 — Persistencia reportada antes de presentaciones
 
+> Informe inicial conservado. [QENTE-INC-002](QENTE-INC-002.md) amplía la
+> investigación e identifica SQLite remoto en almacenamiento efímero;
+> [FIX-01](QENTE-INC-002-FIX-01.md) prepara protecciones locales.
+> No se recuperaron aquí las imágenes/artículos operativos. La incidencia general
+> sigue abierta hasta verificar persistencia real. Estado y autorización posterior
+> de base nueva de prueba: [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
+
 ## Reporte y alcance
 
 El propietario reportó una posible desaparición anterior de imágenes y artículos,

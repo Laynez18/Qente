@@ -5,6 +5,9 @@
  */
 import assert from 'node:assert/strict';
 import config from '../server/config.js';
+import seguridad from '../server/seguridad-pruebas.js';
+
+const basePruebas = seguridad.validarBasePruebas(config);
 
 if (!config.adminToken) throw new Error('Configura ADMIN_TOKEN para probar el acceso administrativo.');
 
@@ -43,7 +46,10 @@ function prueba(nombre, fn) {
   pruebas.push({ nombre, fn });
 }
 
-const { pedidosPublicos } = await (await fetch(`${BASE}/api/configuracion`)).json();
+const configuracionRespuesta = await fetch(`${BASE}/api/configuracion`);
+assert.equal(configuracionRespuesta.headers.get('X-Qente-Test-DB'), basePruebas,
+  'El servidor no utiliza la misma base temporal de pruebas. No se enviarán escrituras.');
+const { pedidosPublicos } = await configuracionRespuesta.json();
 function pruebaPedido(nombre, fn) {
   if (pedidosPublicos) prueba(nombre, fn);
 }

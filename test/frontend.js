@@ -6,11 +6,18 @@
 import puppeteer from 'puppeteer-core';
 import { mkdir } from 'node:fs/promises';
 import config from '../server/config.js';
+import seguridad from '../server/seguridad-pruebas.js';
+
+const basePruebas = seguridad.validarBasePruebas(config);
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = `http://localhost:${config.port}`;
 const CAPTURAS = 'test/capturas';
-const { pedidosPublicos } = await (await fetch(`${BASE}/api/configuracion`)).json();
+const configuracionRespuesta = await fetch(`${BASE}/api/configuracion`);
+if (configuracionRespuesta.headers.get('X-Qente-Test-DB') !== basePruebas) {
+  throw new Error('El servidor no utiliza la misma base temporal de pruebas. No se enviarán escrituras.');
+}
+const { pedidosPublicos } = await configuracionRespuesta.json();
 
 await mkdir(CAPTURAS, { recursive: true });
 

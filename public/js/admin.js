@@ -2,7 +2,7 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-005-b';
+import { cargarInventario } from './inventario.js?v=qente-004-c';
 import { gestionarCategorias } from './categorias.js?v=qente-005-b';
 import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-005-c';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
@@ -179,6 +179,8 @@ document.getElementById('admin-salir')?.addEventListener('click', salir);
 document.getElementById('inventario-proveedores')?.addEventListener('click', () => {
   navegarModulo('proveedores');
 });
+document.getElementById('inventario-entradas').addEventListener('click', () => navegarModulo('compras'));
+document.getElementById('inventario-consultar-mermas').addEventListener('click', () => navegarModulo('reportes'));
 
 // Conserva los accesos "Ver todos" dentro del resumen.
 document.addEventListener('click', (evento) => {

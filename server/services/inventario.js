@@ -1,6 +1,8 @@
 'use strict';
 
 const { db } = require('../db');
+const { convertir, multiplicar } = require('./conversiones');
+const movimientos = require('./movimientos');
 
 // Única definición del estado operativo: reutilizable por futuros módulos.
 const ESTADO_STOCK_SQL = `CASE
@@ -36,18 +38,29 @@ function catalogos() {
   };
 }
 
-function obtener(id) {
+function obtener(id, soloActivo = false) {
   if (!idValido(id)) fallo('ID de insumo inválido.');
-  const insumo = db.prepare(`${CONSULTA_BASE} WHERE i.id = ? AND i.estado = 1`).get(id);
-  if (!insumo) fallo('Insumo activo no encontrado.', {}, 404);
-  return insumo;
+  const insumo = db.prepare(`${CONSULTA_BASE} WHERE i.id = ? ${soloActivo ? 'AND i.estado = 1' : ''}`).get(id);
+  if (!insumo) fallo('Artículo no encontrado.', {}, 404);
+  return conValor(insumo);
+}
+
+function conValor(i) {
+  // Valor orientativo; nunca sustituye un costo desconocido por cero.
+  return { ...i, valor_existencias: i.costo_unitario === null ? null : multiplicar(i.stock_actual, i.costo_unitario, false) };
 }
 
 function listar(query) {
   const paginaSolicitada = enteroConsulta(query.pagina, 1);
   const limite = enteroConsulta(query.limite, 10, 50);
-  const condiciones = ['estado = 1'];
+  const condiciones = ['1=1'];
   const params = [];
+  const actividad = query.estado ?? 'todos';
+  if (!['todos', 'activos', 'inactivos'].includes(actividad)) fallo('Estado inválido.');
+  if (actividad !== 'todos') {
+    condiciones.push('estado = ?');
+    params.push(actividad === 'activos' ? 1 : 0);
+  }
   if (query.q !== undefined) {
     if (typeof query.q !== 'string' || query.q.length > 150) fallo('Búsqueda inválida.');
     // instr trata %, _ y comillas como texto, no como comodines SQL.
@@ -70,7 +83,7 @@ function listar(query) {
   const pagina = Math.min(paginaSolicitada, paginas);
   const datos = db.prepare(`${base} SELECT * FROM inventario WHERE ${where}
     ORDER BY nombre COLLATE NOCASE, id LIMIT ? OFFSET ?`).all(...params, limite, (pagina - 1) * limite);
-  return { datos, total, pagina, limite, paginas };
+  return { datos: datos.map(conValor), total, pagina, limite, paginas };
 }
 
 function resumen() {
@@ -135,24 +148,56 @@ function validar(datos, edicion = false) {
   return { nombre, categoria_id, unidad_medida_id, stock_minimo, costo_unitario, imagen_url, descripcion, stock_inicial };
 }
 
-function crear(datos) {
+function crear(datos, responsable) {
   const d = validar(datos);
-  const resultado = db.prepare(`INSERT INTO insumos
-    (nombre, categoria_id, unidad_medida_id, stock_actual, stock_minimo, costo_unitario, imagen_url, descripcion)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(d.nombre, d.categoria_id, d.unidad_medida_id,
-    d.stock_inicial, d.stock_minimo, d.costo_unitario, d.imagen_url, d.descripcion);
-  return obtener(Number(resultado.lastInsertRowid));
+  // El alta completa también es idempotente para no duplicar artículos al reintentar.
+  if (typeof datos.clave_operacion !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(datos.clave_operacion)) fallo('Se requiere una clave de operación válida.');
+  return movimientos.transaccion(db, () => {
+    const solicitud = JSON.stringify([d, responsable]);
+    const previo = db.prepare('SELECT * FROM operaciones_alta_inventario WHERE clave=?').get(datos.clave_operacion);
+    if (previo) {
+      if (previo.solicitud !== solicitud) fallo('La clave ya se usó con otros datos.', {}, 409);
+      return obtener(previo.insumo_id);
+    }
+    const resultado = db.prepare(`INSERT INTO insumos
+      (nombre, categoria_id, unidad_medida_id, stock_actual, stock_minimo, costo_unitario, imagen_url, descripcion)
+      VALUES (?, ?, ?, 0, ?, ?, ?, ?)`).run(d.nombre, d.categoria_id, d.unidad_medida_id,
+      d.stock_minimo, d.costo_unitario, d.imagen_url, d.descripcion);
+    const id = Number(resultado.lastInsertRowid);
+    movimientos.registrarDentro(db, { insumo_id: id, tipo: 'stock_inicial', cantidad: d.stock_inicial,
+      unidad_medida_id: d.unidad_medida_id, motivo: 'Stock inicial',
+      clave_operacion: datos.clave_operacion }, responsable, 'inventario', { inicial: true });
+    db.prepare('INSERT INTO operaciones_alta_inventario(clave,solicitud,insumo_id) VALUES (?,?,?)').run(datos.clave_operacion, solicitud, id);
+    return obtener(id);
+  });
 }
 
 function editar(id, datos) {
-  obtener(id);
-  const d = validar(datos, true);
-  db.prepare(`UPDATE insumos SET nombre = ?, categoria_id = ?, unidad_medida_id = ?,
-    stock_minimo = ?, costo_unitario = ?, imagen_url = ?, descripcion = ?,
-    actualizado_en = datetime('now') WHERE id = ? AND estado = 1`)
-    .run(d.nombre, d.categoria_id, d.unidad_medida_id, d.stock_minimo, d.costo_unitario,
-      d.imagen_url, d.descripcion, id);
-  return obtener(id);
+  return movimientos.transaccion(db, () => {
+    const actual = obtener(id, true);
+    const d = validar(datos, true);
+    let stock = actual.stock_actual;
+    if (actual.unidad_medida_id !== d.unidad_medida_id) {
+      // En un cambio de base, mínimo/costo enviados deben seguir expresados en la
+      // unidad anterior. Separar cambio de unidad de otras correcciones económicas.
+      if (d.stock_minimo !== actual.stock_minimo || d.costo_unitario !== actual.costo_unitario) {
+        fallo('Cambia la unidad por separado, sin modificar simultáneamente mínimo o costo.');
+      }
+      const anterior = movimientos.unidad(db, actual.unidad_medida_id);
+      const nueva = movimientos.unidad(db, d.unidad_medida_id);
+      stock = movimientos.calcular(() => convertir(stock, anterior, nueva));
+      d.stock_minimo = movimientos.calcular(() => convertir(actual.stock_minimo, anterior, nueva));
+      d.costo_unitario = actual.costo_unitario === null ? null :
+        movimientos.calcular(() => convertir(actual.costo_unitario, nueva, anterior));
+      if ([stock, d.stock_minimo, d.costo_unitario ?? 0].some((v) => v > 1e12)) fallo('El cambio de unidad supera los límites permitidos.');
+    }
+    db.prepare(`UPDATE insumos SET nombre=?, categoria_id=?, unidad_medida_id=?,
+      stock_actual=?, stock_minimo=?, costo_unitario=?, imagen_url=?, descripcion=?,
+      actualizado_en=datetime('now') WHERE id=?`)
+      .run(d.nombre, d.categoria_id, d.unidad_medida_id, stock, d.stock_minimo, d.costo_unitario,
+        d.imagen_url, d.descripcion, id);
+    return obtener(id);
+  });
 }
 
 function desactivar(id) {
@@ -161,4 +206,40 @@ function desactivar(id) {
   return { ok: true };
 }
 
-module.exports = { ESTADO_STOCK_SQL, catalogos, listar, obtener, resumen, crear, editar, desactivar };
+function reactivar(id) {
+  const i = obtener(id);
+  if (!db.prepare('SELECT id FROM categorias_insumo WHERE id=? AND estado=1').get(i.categoria_id)) fallo('Reactiva primero la categoría del artículo.', {}, 409);
+  db.prepare("UPDATE insumos SET estado=1, actualizado_en=datetime('now') WHERE id=?").run(id);
+  return obtener(id);
+}
+function registrarMovimiento(datos, responsable) {
+  if (!datos || !['merma', 'ajuste_positivo', 'ajuste_negativo'].includes(datos.tipo)) fallo('Inventario solo permite mermas y ajustes. Las entradas comerciales corresponden a Compras.');
+  return movimientos.registrar(db, datos, responsable, 'inventario');
+}
+function historial(query) {
+  const condiciones = ['1=1'], params = [];
+  if (query.insumo_id !== undefined) { condiciones.push('m.insumo_id=?'); params.push(enteroConsulta(query.insumo_id)); }
+  if (query.tipo !== undefined) {
+    if (![...movimientos.TIPOS, 'saldo_apertura'].includes(query.tipo)) fallo('Tipo inválido.');
+    condiciones.push('m.tipo=?'); params.push(query.tipo);
+  }
+  for (const [clave, operador] of [['desde', '>='], ['hasta', '<=']]) {
+    if (query[clave] === undefined) continue;
+    const valor = query[clave];
+    if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor) ||
+        !Number.isFinite(Date.parse(valor)) || new Date(valor).toISOString().slice(0, 10) !== valor) fallo('Fecha inválida.');
+    condiciones.push(`m.creado_en ${operador} ?`);
+    params.push(`${valor}T${clave === 'desde' ? '00:00:00.000' : '23:59:59.999'}Z`);
+  }
+  if (query.desde && query.hasta && query.desde > query.hasta) fallo('Rango de fechas inválido.');
+  const where = condiciones.join(' AND ');
+  const total = db.prepare(`SELECT COUNT(*) n FROM movimientos_inventario m WHERE ${where}`).get(...params).n;
+  const paginas = Math.max(1, Math.ceil(total / 10)), pagina = Math.min(enteroConsulta(query.pagina, 1), paginas);
+  const datos = db.prepare(`SELECT m.*, i.nombre AS articulo FROM movimientos_inventario m
+    JOIN insumos i ON i.id=m.insumo_id WHERE ${where} ORDER BY m.creado_en DESC,m.id DESC LIMIT 10 OFFSET ?`).all(...params, (pagina - 1) * 10);
+  return { datos, total, pagina, paginas, limite: 10 };
+}
+function selector(operativos = true) {
+  return db.prepare(`${CONSULTA_BASE} ${operativos ? 'WHERE i.estado=1' : ''} ORDER BY i.nombre COLLATE NOCASE,i.id`).all();
+}
+module.exports = { ESTADO_STOCK_SQL, catalogos, listar, obtener, resumen, crear, editar, desactivar, reactivar, registrarMovimiento, historial, selector };

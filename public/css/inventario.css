@@ -140,3 +140,8 @@
   .inventario .inventario-header { align-items: stretch; flex-direction: column; }
   .inventario .inventario-toolbar > div { width: 100%; }
 }
+.inventario-inactivo { color: #737373; background: #f1f1f1; }
+.inventario-inactivo .inventario-status { color: #666; background: #ddd; }
+.inventario .historial-modal { width: min(1200px, 96vw); max-width: 96vw; }
+#historial-filtros { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+#movimiento-form .campo { margin-bottom: 12px; }

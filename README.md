@@ -1,5 +1,14 @@
 # ☕ Qente — Prototipo web de cafetería
 
+> **Continuidad y operación vigente:** leer [AGENTS.md](AGENTS.md),
+> [Estado del proyecto](docs/ESTADO_PROYECTO.md),
+> [Reglas de negocio](docs/REGLAS_NEGOCIO.md) y
+> [Arquitectura](docs/ARQUITECTURA.md). Las secciones históricas de este README
+> no sustituyen las reglas actuales de bajas lógicas, presentaciones,
+> migraciones e inicialización protegida de producción. Node mínimo: **22.13+**.
+> El fix de persistencia está preparado localmente; su configuración en Railway
+> y la supervivencia de datos entre despliegues siguen pendientes de verificar.
+
 Cafetería de especialidad en **Nasca, Perú**. Prototipo funcional con frontend
 en HTML/CSS/JS puro y backend Node.js + Express + SQLite.
 

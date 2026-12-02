@@ -167,6 +167,10 @@ const PRODUCTOS = [
 ];
 
 function sembrar() {
+  if (require('./config').produccion) {
+    console.log('Producción: seed comercial automático deshabilitado.');
+    return;
+  }
   const total = contarProductos();
 
   if (total > 0) {

@@ -1,0 +1,246 @@
+# QENTE — Arquitectura y persistencia
+
+Referencia vigente del **código local** al 2026-12-02. Estado operativo y
+autorizaciones: [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md).
+Reglas funcionales: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
+
+## 1. Arquitectura actual
+
+```text
+Navegador
+  ├─ Vitrina: index.html / menu.html + módulos ES
+  └─ Administración: admin.html + gestores ES
+           │ mismo origen, HTTP JSON y cookie de sesión
+           ▼
+Node.js / Express (CommonJS)
+  ├─ routes/ → services/ → SQLite nativo
+  ├─ auth.js + middleware administrativo
+  └─ sirve public/
+           │
+           ▼
+server/db.js → almacenamiento.js
+  ├─ config.js y comprobación de ruta/producción
+  ├─ respaldo consistente antes de migraciones pendientes
+  └─ migrations/ y validación de integridad
+```
+
+Frontend sin bundler/build, HTML/CSS/JavaScript directo. Backend CommonJS.
+`test/package.json` permite tests ES modules sin convertir el backend.
+Node mínimo **22.13+**, Express 5 y `node:sqlite`; no driver SQLite npm.
+`package.json` es la referencia del runtime, no los mínimos antiguos de informes.
+Railway despliega; GitHub `Laynez18/Qente` guarda código, nunca datos operativos.
+PostgreSQL es una posible evolución futura, **no el motor de esta etapa**.
+
+## 2. Responsabilidades y contratos
+
+- `server/index.js` registra rutas públicas/admin/auth y sirve `public/`.
+  Importarlo abre/migra base y termina iniciando Express.
+- `server/config.js` carga `.env` raíz si existe. DB_PATH relativa se resuelve
+  contra raíz, no cwd; la absoluta se respeta.
+- `server/services/` concentra reglas y consultas parametrizadas. El frontend
+  comparte llamadas en `public/js/api.js`, no implementa una segunda autoridad.
+- Autenticación por cookie/session SQLite, con Bearer opcional de integración.
+  HTML administrativo público no implica acceso a registros: protege la API.
+- El catálogo público conserva sus arrays/parámetros; administración usa listados
+  paginados. Mantener contratos, validación de precios en backend y transacciones.
+- `productos.categoria` y `productos.precio` son espejos de compatibilidad,
+  protegidos por triggers. No tratarlos como fuentes independientes de edición.
+- Navegación administrativa de diez módulos en la misma página. Inventario físico
+  separado de catálogo comercial. Sin vínculos de consumo implementados.
+
+### Tablas principales
+
+| Dominio | Tablas |
+|---|---|
+| Comercial | `productos`, `categorias_producto`, `presentaciones_producto` |
+| Inventario | `insumos`, `categorias_insumo`, `unidades_medida`, `movimientos_inventario`, `operaciones_alta_inventario` |
+| Herramientas históricas | `pedidos`, `pedido_items`, `mensajes` |
+| Seguridad | `administradores`, `sesiones_admin` |
+| Evolución | `migraciones_qente` |
+
+Ver 005-B/005-C para columnas, restricciones y endpoints. La presencia de
+`tipo` directo/preparado no implementa relaciones artículo/receta.
+
+## 3. Persistencia: decisión, evidencia y objetivo
+
+**Decisión aprobada:** conservar SQLite e independizar sus archivos del ciclo de
+despliegue mediante volumen persistente; PostgreSQL pospuesto.
+
+**Última evidencia remota**, del diagnóstico INC-002 y seguimiento FIX-01:
+base `/app/data/qente.db`, DB_PATH no definida, sin volumen. Logs muestran
+reinserciones de los 21 productos iniciales tras reemplazos de despliegue.
+Las escrituras previas tienen respuestas exitosas en logs, pero los cuerpos de
+registros no se recuperaron. La causa de infraestructura está identificada;
+no se declaró pérdida física definitiva de toda copia posible.
+
+No se consultó Railway ni se abrió SQLite durante la consolidación documental.
+No suponer que el despliegue ya utiliza las protecciones locales del fix.
+
+### Configuración objetivo aprobada, pendiente de verificar
+
+```text
+Servicio: Qente
+Entorno: production
+Volumen persistente asociado al servicio
+Mount Path: /data
+DB_PATH=/data/qente.db
+NODE_ENV=production
+RAILWAY_VOLUME_MOUNT_PATH=/data  (proporcionada por Railway)
+Réplicas: 1
+
+/data/
+├── qente.db
+├── qente.db-wal
+├── qente.db-shm
+└── backups/
+```
+
+El propietario **autorizó descartar los datos actuales de prueba e inicializar
+una base nueva** en QENTE-DOC-001. Es una autorización de estrategia, no constancia
+de ejecución. Esta intervención documental no monta, inicializa, borra archivos,
+publica código ni despliega. No extenderla a nuevos datos operativos.
+
+La base local `data/qente.db` y su respaldo anterior a C son un legado antiguo,
+no una copia del negocio remoto. Los fixtures de pruebas no son recuperación.
+
+## 4. Protección de almacenamiento implementada localmente
+
+`server/almacenamiento.js` centraliza apertura:
+
+1. Detecta producción por NODE_ENV o identificadores Railway.
+2. Exige DB_PATH explícita absoluta en producción.
+3. En Railway exige la variable de montaje y comprueba destino/rutas reales
+   dentro de él. Esta validación no sustituye revisar el volumen real del proveedor.
+4. Arranque normal en producción exige archivo existente, catálogo reconocible,
+   integridad y claves foráneas válidas antes de cambios de esquema.
+5. Determina versiones pendientes sin escribir el diario.
+6. Sobre una base existente con tablas, respalda antes de ejecutar pendientes;
+   si falla el respaldo, no migra.
+7. Habilita FK/WAL, ejecuta pendientes y verifica integridad final.
+8. Registra ruta efectiva y resultado de migraciones, sin credenciales.
+
+Archivo inexistente, vacío, ajeno, inválido o inaccesible: error, no nueva
+inicialización silenciosa. El backend local puede fallar cerrado si se publica
+antes de preparar volumen/base; coordinar mantenimiento.
+
+`server/seed.js` no carga productos de ejemplo en producción. Desarrollo mantiene
+seed solo si el catálogo está vacío; nunca actualiza productos existentes por seed.
+La creación inicial de administrador conserva el mecanismo de QENTE-002 y exige
+credenciales privadas fuertes antes de exposición pública.
+
+Efectos existentes de NODE_ENV=production: proxy HTTPS confiable de un salto,
+cookie Secure y caché de estáticos de una hora. No cambian roles ni contratos.
+
+## 5. Primera inicialización explícita
+
+Existe `scripts/inicializar-db.js`, sin importar `server/db.js` ni arrancar Express.
+Con volumen/variables ya preparados y confirmación operativa del propietario:
+
+```sh
+node scripts/inicializar-db.js --confirmar-base-nueva /data/qente.db
+```
+
+La ruta confirmada debe ser absoluta e idéntica a DB_PATH. Creación exclusiva
+`wx`: no acepta archivo existente, ni siquiera vacío. Ejecuta esquema/migraciones,
+sin productos comerciales de ejemplo ni servidor escuchando.
+No deja una variable permanente de permiso. El arranque posterior crea la cuenta
+si falta con el mecanismo existente.
+
+**Es referencia de procedimiento, no una orden al agente que lee este archivo.**
+Si el destino existe, detenerse y consultar; no borrarlo para forzar el comando.
+Si falla parcialmente, conservar e investigar el archivo.
+
+## 6. Migraciones y evolución progresiva
+
+Registro ordenado actual en `server/almacenamiento.js`:
+
+| Versión | Archivo | Función |
+|---|---|---|
+| `QENTE-BASE-001` | `server/migrations/base.js` | Esquema histórico extraído y versionado por FIX-01 |
+| `QENTE-005-B` | `server/migrations/catalogo.js` | Categorías relacionales, actividad y tipos comerciales |
+| `QENTE-005-C` | `server/migrations/presentaciones.js` | Presentaciones, predeterminada y precio espejo |
+| `QENTE-004-C` | `server/migrations/inventario.js` | Movimientos inmutables, apertura conservadora e idempotencia de altas |
+
+Versiones con fecha en `migraciones_qente`; sin pendientes no repetir DDL ni
+inserciones base. Bases que ya tienen B/C pueden necesitar adoptar BASE-001;
+esto recibe respaldo previo, no significa que se hayan perdido B/C.
+
+Toda nueva estructura debe añadirse mediante versión nueva y registro explícito
+en el orden del runner. No basta modificar un CREATE IF NOT EXISTS.
+Se permiten nuevas tablas, columnas, relaciones, índices, restricciones y
+migraciones de datos, preservando IDs, filas y relaciones.
+
+Cada migración es idempotente y transaccional donde corresponde; marcador después
+del éxito, rollback ante fallo. La cadena **no es una transacción global**:
+versiones anteriores confirmadas pueden quedar aplicadas si falla otra posterior.
+No editar innecesariamente una ya aplicada; corregir con otra versión.
+
+Las funciones SQL de índices/restricciones (`clave_categoria`, `unidad_conteo`)
+deben registrarse al abrir/validar/respaldar con herramientas externas.
+Probar conservación e integridad en bases aisladas antes de publicar.
+
+### Inventario consolidado — QENTE-004-C
+
+`services/conversiones.js` es independiente de SQLite: dimensiones, factores y
+aritmética decimal BigInt intermedia, conservando REAL con guardas de precisión.
+Cada artículo tiene su propia base; no se normaliza universalmente a g/ml.
+`services/movimientos.js` recibe conexión/responsable/origen; transacción inmediata
+para stock + snapshot histórico, clave única y huella para reintentos. El alta
+comparte esa transacción y añade registro idempotente de creación. El cambio de
+base transaccional convierte saldo/mínimo/costo sin modificar snapshots antiguos.
+
+Rutas administrativas de inventario mantienen middleware de autenticación/origen;
+exponen mermas/ajustes, reactivación y consulta paginada del historial, no recepción
+comercial ni análisis. `public/js/movimientos.js` maneja formularios e historial;
+los enlaces a destinos pendientes reutilizan `navegarModulo` de `admin.js`.
+Contratos/migración y límites en [QENTE-004-C](QENTE-004-C.md).
+Migración verificada solo en temporal; no aplicada sobre base operativa.
+
+## 7. Respaldos, WAL y recuperación
+
+- `qente.db` es principal; WAL puede contener cambios confirmados aún no
+  incorporados al principal; SHM coordina accesos. SQLite los gestiona.
+- No copiar solo el principal activo, eliminar auxiliares ni mezclar archivos
+  de estados diferentes. Una apertura readOnly puede actualizar SHM; tenerlo
+  presente en pericias que exijan inmutabilidad byte a byte.
+- `server/respaldo.js`: VACUUM INTO a archivo de nombre único, incorpora cambios
+  confirmados del WAL; verifica integridad/FK y manifiesto con conteos/SHA-256.
+- Respaldo antes de migraciones pendientes y manual mediante:
+
+  ```sh
+  node scripts/respaldar-db.js /data/qente.db /data/backups
+  ```
+
+  Abre origen readOnly, sin app/seed/migraciones. El argumento describe un destino
+  de copias, nunca el archivo operativo.
+- Conservar copia **fuera del volumen**, verificar hash/integridad y ensayar
+  recuperación aislada. Copias solo en `/data/backups` no protegen la pérdida
+  de todo el volumen. No hay automatización externa compleja implementada.
+- Recuperar solo con autorización y aplicación sin conexiones: preservar estado
+  actual, validar copia separada, resolver destino/conflictos y verificar antes
+  de habilitar escrituras. No hay restauración automática.
+- Separar desarrollo, pruebas y producción; no versionar bases, WAL/SHM,
+  respaldos o secretos. `.gitignore` ya cubre esos archivos/carpetas.
+
+## 8. Pruebas, despliegue y límites de evidencia
+
+El fix incorpora `server/seguridad-pruebas.js`: NODE_ENV=test, DB_PATH absoluta
+temporal y rutas reales; API/UI destructivas además comparan marca del servidor.
+`test/limpiar.js` sigue siendo destructivo aunque ahora rechace base operativa.
+No convertir autorización de datos de prueba remotos en permiso para usar
+producción como fixture.
+
+Pruebas reportadas en FIX-01: persistencia entre procesos, rechazos, integridad,
+WAL/respaldos, conservación e idempotencia; comprobación focalizada de C.
+No se ejecutaron pruebas nuevas durante DOC-001. Linux/permisos/montaje reales
+y persistencia entre despliegues siguen pendientes; lectura de un informe
+no sustituye su comprobación.
+
+Procedimiento exacto de Railway (mantenimiento, variables con skip-deploys,
+volumen, traslado o base nueva y arranque): [FIX-01](incidencias/QENTE-INC-002-FIX-01.md).
+Cambios de volumen, variables, start command y push pueden disparar despliegues.
+No aplicarlos automáticamente por leer esta guía.
+
+**INC-002 permanece abierta** hasta demostrar con el propietario que un dato
+autorizado sobrevive a un despliegue real. `/clean`, recarga de navegador,
+aprobación del diseño o pruebas temporales locales no demuestran ese resultado.

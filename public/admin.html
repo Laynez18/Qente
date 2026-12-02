@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
-  <link rel="stylesheet" href="/css/inventario.css?v=qente-004-b">
+  <link rel="stylesheet" href="/css/inventario.css?v=qente-004-c">
   <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
@@ -334,6 +334,8 @@
                 </button>
               </div>
               <div id="inventario-filtros" class="inventario-filter-panel oculto">
+                <label for="inventario-actividad">Actividad</label>
+                <select id="inventario-actividad"><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select>
                 <label for="inventario-estado-stock">Estado de stock</label>
                 <select id="inventario-estado-stock">
                   <option value="">Todos los estados</option>
@@ -349,11 +351,13 @@
                     <th scope="col">Categoría</th>
                     <th scope="col">Stock actual</th>
                     <th scope="col">Stock mínimo</th>
+                    <th scope="col">Costo por unidad base</th>
+                    <th scope="col">Valor de existencias</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Acciones</th>
                   </tr></thead>
                   <tbody id="inventario-filas">
-                    <tr><td colspan="6">
+                    <tr><td colspan="8">
                       <div class="inventario-empty">
                         <svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg>
                         <h3>Aún no hay artículos registrados</h3>
@@ -373,13 +377,15 @@
                   <td data-campo="categoria"></td>
                   <td data-campo="stock-actual"></td>
                   <td data-campo="stock-minimo"></td>
+                  <td data-campo="costo"></td>
+                  <td data-campo="valor"></td>
                   <td><span class="inventario-status" data-campo="estado"></span></td>
                   <td><div class="inventario-row-actions">
                     <button type="button" data-accion="editar" aria-label="Editar artículo" title="Editar artículo">
                       <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 15 16 3a2 2 0 0 1 5 5L9 20l-6 1 1-6Z"/></svg>
                     </button>
                     <button type="button" data-accion="desactivar" aria-label="Desactivar artículo" title="Desactivar artículo">
-                      <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+                      Desactivar
                     </button>
                   </div></td>
                 </tr>
@@ -408,8 +414,11 @@
               <section class="inventario-card inventario-side-card">
                 <h2>Acciones rápidas</h2>
                 <div class="inventario-quick-actions">
-                  <button type="button" disabled><span>Ver entrada de artículos<small>Pendiente</small></span></button>
-                  <button type="button" disabled><span>Consultar mermas<small>Pendiente</small></span></button>
+                  <button type="button" id="inventario-entradas"><span>Entrada de artículos<small>Compras · recepción pendiente</small></span></button>
+                  <button type="button" id="inventario-consultar-mermas"><span>Consultar mermas<small>Reportes · análisis pendiente</small></span></button>
+                  <button type="button" id="inventario-merma">Registrar merma</button>
+                  <button type="button" id="inventario-ajuste">Ajustar existencias</button>
+                  <button type="button" id="inventario-historial">Historial de movimientos</button>
                   <button type="button" id="inventario-proveedores">
                     <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
                     <span>Gestionar proveedores<small>Abrir módulo · desarrollo pendiente</small></span>
@@ -430,14 +439,16 @@
                 <div class="campo"><label for="insumo-categoria">Categoría *</label>
                   <select id="insumo-categoria" name="categoria_id" required><option value="">Selecciona una categoría</option></select></div>
                 <div class="campo"><label for="insumo-unidad">Unidad de medida *</label>
-                  <select id="insumo-unidad" name="unidad_medida_id" required><option value="">Selecciona una unidad</option></select></div>
+                  <select id="insumo-unidad" name="unidad_medida_id" required><option value="">Selecciona una unidad</option></select>
+                  <small>Al cambiar la base se convierten automáticamente stock, mínimo y costo. No cambies mínimo o costo a la vez; los campos siguen expresados en la unidad anterior hasta guardar.</small></div>
                 <div class="campo"><label for="insumo-stock" id="insumo-stock-label">Stock inicial *</label>
                   <input id="insumo-stock" name="stock_inicial" type="number" min="0" max="1000000000000" step="any" required>
-                  <small id="insumo-stock-nota">El stock posterior se gestionará mediante movimientos (pendiente).</small></div>
+                  <small id="insumo-stock-nota">El stock posterior solo cambia mediante movimientos.</small></div>
                 <div class="campo"><label for="insumo-minimo">Stock mínimo *</label>
                   <input id="insumo-minimo" name="stock_minimo" type="number" min="0" max="1000000000000" step="any" required></div>
-                <div class="campo"><label for="insumo-costo">Costo unitario (S/)</label>
-                  <input id="insumo-costo" name="costo_unitario" type="number" min="0" max="1000000000000" step="any"></div>
+                <div class="campo"><label for="insumo-costo" id="insumo-costo-label">Costo por unidad base (S/)</label>
+                  <input id="insumo-costo" name="costo_unitario" type="number" min="0" max="1000000000000" step="any">
+                  <small>Vacío: desconocido. Cero: costo informado igual a cero.</small></div>
               </div>
               <div class="campo"><label for="insumo-descripcion">Descripción</label>
                 <textarea id="insumo-descripcion" name="descripcion" maxlength="2000"></textarea></div>
@@ -447,6 +458,34 @@
                 <button type="submit" class="inventario-primary" id="inventario-guardar">Guardar artículo</button>
               </div>
             </form>
+          </dialog>
+          <dialog id="movimiento-modal" class="inventario-modal" aria-labelledby="movimiento-titulo">
+            <h2 id="movimiento-titulo">Registrar movimiento</h2>
+            <form id="movimiento-form">
+              <div class="campo"><label for="mov-articulo">Artículo *</label><select id="mov-articulo" name="insumo_id" required></select></div>
+              <p id="mov-disponible"></p>
+              <div class="campo" id="mov-tipo-campo"><label for="mov-tipo">Tipo de ajuste *</label><select id="mov-tipo" name="tipo"><option value="ajuste_positivo">Ajuste positivo</option><option value="ajuste_negativo">Ajuste negativo</option></select></div>
+              <div class="campo"><label for="mov-cantidad" id="mov-cantidad-label">Cantidad *</label><input id="mov-cantidad" name="cantidad" type="number" min="0" max="1000000000000" step="any" required></div>
+              <div class="campo"><label for="mov-unidad">Unidad compatible *</label><select id="mov-unidad" name="unidad_medida_id" required></select></div>
+              <div class="campo" id="mov-motivo-merma"><label for="mov-motivo">Motivo *</label><select id="mov-motivo" name="motivo_merma"><option>Vencimiento</option><option>Derrame</option><option>Deterioro</option><option>Rotura</option><option>Error de preparación</option><option>Otros</option></select></div>
+              <div class="campo" id="mov-motivo-ajuste"><label for="mov-motivo-texto">Motivo del ajuste *</label><input id="mov-motivo-texto" name="motivo_ajuste" maxlength="500"></div>
+              <div class="campo"><label for="mov-observacion">Observación</label><textarea id="mov-observacion" name="observacion" maxlength="2000"></textarea></div>
+              <p id="mov-costo" class="inventario-note"></p>
+              <p id="mov-error" class="inventario-error oculto" role="alert"></p>
+              <div class="inventario-modal__footer"><button type="button" id="mov-cancelar">Cancelar</button><button type="submit" id="mov-guardar">Confirmar registro</button></div>
+            </form>
+          </dialog>
+          <dialog id="historial-modal" class="inventario-modal historial-modal" aria-labelledby="historial-titulo">
+            <h2 id="historial-titulo">Historial de movimientos</h2>
+            <form id="historial-filtros">
+              <label>Artículo <select name="insumo_id" id="historial-articulo"><option value="">Todos</option></select></label>
+              <label>Tipo <select name="tipo"><option value="">Todos</option><option value="stock_inicial">Stock inicial</option><option value="saldo_apertura">Saldo de apertura</option><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="ajuste_positivo">Ajuste positivo</option><option value="ajuste_negativo">Ajuste negativo</option><option value="merma">Merma</option></select></label>
+              <label>Desde (UTC) <input type="date" name="desde"></label><label>Hasta (UTC) <input type="date" name="hasta"></label>
+              <button type="submit">Filtrar</button>
+            </form>
+            <p id="historial-error" class="inventario-error oculto" role="alert"></p>
+            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Artículo</th><th>Tipo / origen</th><th>Fecha (local)</th><th>Cantidad / conversión</th><th>Stock anterior → resultante</th><th>Costo aplicado / total</th><th>Usuario</th><th>Motivo / observación</th></tr></thead><tbody id="historial-filas"></tbody></table></div>
+            <div class="inventario-modal__footer"><button type="button" id="historial-anterior">Anterior</button><span id="historial-pagina"></span><button type="button" id="historial-siguiente">Siguiente</button><button type="button" id="historial-cerrar">Cerrar</button></div>
           </dialog>
         </section>
         <section id="modulo-proveedores" class="admin-placeholder oculto" data-admin-modulo aria-label="Proveedores">
@@ -604,6 +643,6 @@
       </div>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-005-c"></script>
+  <script type="module" src="/js/admin.js?v=qente-004-c"></script>
 </body>
 </html>

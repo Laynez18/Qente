@@ -14,6 +14,8 @@ if (fs.existsSync(envPath)) {
 }
 
 const config = {
+  produccion: process.env.NODE_ENV === 'production' || Boolean(process.env.RAILWAY_ENVIRONMENT_ID || process.env.RAILWAY_SERVICE_ID),
+  dbPathDeclarado: process.env.DB_PATH || '',
   port: Number(process.env.PORT) || 3000,
   adminToken: process.env.ADMIN_TOKEN || '',
   adminUsuario: process.env.ADMIN_USUARIO || 'admin',

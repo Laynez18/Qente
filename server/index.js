@@ -29,6 +29,12 @@ app.use((req, res, next) => {
 // ---------------------------------------------------------------- API pública
 app.get('/api/configuracion', (_req, res) => {
   res.set('Cache-Control', 'no-store');
+  if (process.env.NODE_ENV === 'test') {
+    // Solo un servidor de pruebas aislado puede habilitar los clientes destructivos.
+    try {
+      res.set('X-Qente-Test-DB', require('./seguridad-pruebas').validarBasePruebas(config));
+    } catch { /* No publicar marca de pruebas sobre una base operativa. */ }
+  }
   res.json({ pedidosPublicos: config.pedidosPublicos });
 });
 

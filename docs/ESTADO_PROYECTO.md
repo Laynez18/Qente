@@ -1,0 +1,184 @@
+# QENTE — Estado y continuidad
+
+Actualizado: **2026-12-02, QENTE-004-C**. Fuente de continuidad, no certificación
+de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
+Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
+
+## 1. Punto exacto de continuidad
+
+**Última intervención:** [QENTE-004-C](QENTE-004-C.md), consolidación funcional
+de Inventario **local, sin commit ni despliegue; pendiente de validación y aceptación**.
+Incluye reactivación/listado de inactivos, conversiones, costos explícitos,
+movimientos atómicos, mermas, ajustes e historial. Migración nueva QENTE-004-C,
+solo ejecutada en bases temporales; no se abrió la base operativa ni Railway.
+No se ejecutaron pruebas funcionales automatizadas, UI/E2E ni suites generales:
+únicamente sintaxis y comprobación mínima aislada de migración/transacciones,
+no negativos, unicidad e inmutabilidad (pasó). Detalle y validación manual en informe.
+**Detenerse y esperar confirmación del propietario; no declarar aprobada la entrega.**
+
+**Implementación técnica previa:** QENTE-INC-002-FIX-01, preparada **localmente,
+sin commit ni despliegue**. Protege apertura de SQLite en producción, primera
+creación explícita, respaldos y migraciones versionadas. Sus pruebas técnicas
+aisladas pasaron según su informe; no se repitieron aquí.
+
+**Decisión nueva del propietario en QENTE-DOC-001:** conservar SQLite,
+descartar los datos actuales de prueba e inicializar una base nueva.
+La autorización de esa estrategia está registrada; **no se ha ejecutado ni
+verificado** inicialización, montaje o persistencia. Esta tarea documental no
+autoriza ejecutar acciones de infraestructura, migraciones o despliegues.
+No extender este permiso a otros registros operativos que aparezcan después.
+
+## 2. Aprobación, implementación y aceptación
+
+«Alcance autorizado» no significa «entrega aceptada». Los informes documentan
+implementación y algunas decisiones aprobadas; no hay constancia suficiente
+para dar aceptación integral por el propietario a todas las entregas.
+
+| Intervención | Implementación/evidencia documentada | Aceptación y continuidad |
+|---|---|---|
+| [QENTE-001](QENTE-001.md) | Vitrina sin pedidos públicos y protección administrativa; pruebas históricas aisladas | Implementada; autenticación de navegador evolucionó en 002. Aceptación integral no registrada |
+| [QENTE-002](QENTE-002.md) | Login usuario/contraseña, sesiones SQLite, superadmin; pruebas históricas de seguridad y UI | Implementada; no equivale a gestión de usuarios/roles. Aceptación integral no registrada |
+| [QENTE-003](QENTE-003.md) | Encabezado/sidebar iniciales y herramientas existentes | Implementada; navegación sustituida por 003-A. Revisión manual final no registrada |
+| QENTE-003-FIX-01 (en QENTE-003) | Feedback/login, protección frente a localStorage y versionado para caché; adecuación visual posterior del login | Correcciones documentadas; no se reprodujo globalmente el bloqueo reportado. Confirmación manual pendiente de constancia |
+| [QENTE-003-A](QENTE-003-A.md) | Diez módulos, Productos y Ventas separados del Dashboard, terminología artículos | Diseño de organización aprobado; implementación descrita. Aceptación visual/funcional final no registrada |
+| [QENTE-004-A](QENTE-004-A.md) | Estructura visual de Inventario | Histórica, evolucionó a 004-B; la distribución figura aprobada en 004-B |
+| [QENTE-004-B](QENTE-004-B.md) | Alta/edición/desactivación de artículos, indicadores, alertas y paginación; integridad técnica aislada | Implementada, conservada en etapas posteriores; revisión manual pendiente de constancia |
+| [QENTE-005-A](QENTE-005-A.md) | Interfaz comercial, imágenes lazy; retiro visual de imágenes de inventario preservando campo | Interfaz descrita como aprobada en 005-B; no prueba aceptación de toda la funcionalidad posterior |
+| [QENTE-005-B](QENTE-005-B.md) | Productos relacionales, tipo/estado, categorías independientes y paginación backend; pruebas técnicas aisladas | Implementada; aceptación final/manual no registrada. Precio/presentaciones evolucionaron en 005-C |
+| [QENTE-005-C](QENTE-005-C.md) | Presentaciones personalizadas, céntimos, predeterminada, filtros/rangos; comprobaciones aisladas aprobadas | Implementada; revisión visual pendiente. El diagnóstico identificó el commit de esta etapa desplegado, no aceptación |
+| [QENTE-005-INC-01](incidencias/QENTE-005-INC-01.md) | Discrepancia de base local, respaldo local antiguo e investigación inicial | Seguimiento integrado en INC-002; no declarar recuperación |
+| [QENTE-INC-002](incidencias/QENTE-INC-002.md) | Diagnóstico de SQLite efímero y reinicializaciones entre despliegues | **Abierta**; causa de infraestructura documentada, recuperación no demostrada |
+| [QENTE-INC-002-FIX-01](incidencias/QENTE-INC-002-FIX-01.md) | Protecciones locales, baseline versionada y CLI; pruebas técnicas aisladas aprobadas | **Local sin publicar**, infraestructura y persistencia real pendientes |
+| QENTE-DOC-001 | Guías permanentes y protocolos de continuidad | Documentación preparada; pendiente revisión del propietario |
+| [QENTE-004-C](QENTE-004-C.md) | Consolidación Inventario, migración y comprobación mínima de integridad aislada | Local; validación funcional/visual y aceptación pendientes |
+
+**Aprobaciones explícitas disponibles:** organización modular y separación
+producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
+almacenamiento independiente en FIX-01; nueva base con descarte de datos de
+prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
+
+## 3. Funcionalidad actual y módulos pendientes
+
+- Vitrina y catálogo públicos conservados, contacto y pedidos públicos deshabilitados.
+- Login y sesión superadmin; Dashboard con resumen/mensajes anteriores.
+- Productos: catálogo único, categorías, tipo clasificatorio, estado,
+  disponibilidad, una imagen y presentaciones propias.
+- Inventario: artículos independientes, estados activo/inactivo y reactivación,
+  unidades base propias, conversiones compatibles y costos explícitos;
+  movimientos transaccionales de stock inicial, saldos de apertura, mermas y
+  ajustes; historial paginado, alertas e indicadores sobre activos.
+- Ventas contiene únicamente la herramienta histórica de pedidos y cambios de
+  estado; **no** POS, caja, pagos o consumo de inventario.
+- Proveedores, Compras, Recetas, Usuarios y roles, Reportes y Configuración
+  siguen como contenedores pendientes. El login no implementa esos módulos.
+- No hay recepción comercial, recetas, enlaces producto-artículo, consumos por
+  venta, lotes ni vencimientos. Movimientos/conversiones/mermas ya implementados
+  localmente en 004-C, sin validación funcional manual todavía.
+
+## 4. Configuración local frente a Railway
+
+| Ámbito | Estado conocido |
+|---|---|
+| Runtime local/código | Node mínimo 22.13+, Express 5, SQLite nativo; CommonJS backend/ES modules frontend |
+| Base local predeterminada | `data/qente.db` contra raíz del repo, distinta de Railway |
+| Última inspección local de datos | 21 productos antiguos sin imágenes; sin Inventario/B/C; ver INC-002. No reabierta aquí |
+| Railway, última evidencia diagnóstica | Qente / production, dominio `qente-production.up.railway.app`, base `/app/data/qente.db`, sin volumen |
+| Respaldo remoto | No obtenido; SSH reportó falta de claves registradas en diagnóstico/fix |
+| Objetivo aprobado, no verificado | Volumen `/data`, `DB_PATH=/data/qente.db`, `NODE_ENV=production`, una réplica; mount path proporcionado por Railway |
+| Inicialización nueva | Autorizada para datos actuales de prueba; **pendiente de ejecución coordinada** |
+| Persistencia tras despliegue | **No comprobada**; INC-002 no puede cerrarse |
+
+No se consultó Railway durante DOC-001: no tratar la evidencia previa como
+una lectura actual. No asumir que la autorización ya aplicó variables o volumen.
+
+## 5. Git y cambios locales que deben conservarse
+
+Git al inicio de DOC-001: HEAD `d6f07de`, «versión 0.7»
+(2026-12-02T00:01:36-05:00). INC-002 registró ese commit en el despliegue
+diagnosticado; no se verificó el remoto de nuevo en esta intervención.
+
+Cambios previos del fix presentes al inicio, **no revertir ni dar por publicados**:
+
+- Modificados: `.env.example`, `.gitignore`, `server/config.js`, `db.js`,
+  `index.js`, `respaldo.js`, `seed.js`, `test/e2e.js`, `frontend.js`, `limpiar.js`.
+- Sin seguimiento: informes INC-002/FIX-01, `scripts/inicializar-db.js`,
+  `scripts/respaldar-db.js`, `server/almacenamiento.js`,
+  `server/migrations/base.js`, `server/seguridad-pruebas.js`, `test/persistencia.js`.
+
+DOC-001 modifica/crea únicamente:
+
+- `AGENTS.md`: entrada breve.
+- `docs/AGENTS.md`: guía detallada trasladada y actualizada.
+- `docs/ESTADO_PROYECTO.md`, `REGLAS_NEGOCIO.md`, `ARQUITECTURA.md`.
+- Notas de continuidad en `docs/incidencias/QENTE-INC-002.md`,
+  `QENTE-INC-002-FIX-01.md`, `QENTE-005-INC-01.md`.
+- Nota de referencias vigentes en `README.md`.
+
+Estas rutas abreviadas dentro de un mismo directorio se refieren a los archivos
+de ese directorio, no a archivos nuevos en la raíz. Sin commits/push/despliegues
+durante DOC-001. Los informes y cambios sin seguimiento también deben conservarse
+antes de cambiar de máquina: no están protegidos por GitHub.
+
+004-C añade/modifica backend de inventario y migración, frontend administrativo,
+`test/integridad-inventario.cjs` y documentación. Lista exacta en su informe.
+`server/almacenamiento.js` conserva el fix previo y añade únicamente el registro de
+la nueva migración. Ningún cambio previo fue descartado.
+
+## 6. Incidencias y diferencias documentales
+
+- **INC-002 abierta:** volumen, montaje, inicialización y persistencia real
+  pendientes. Nueva autorización permite la estrategia de base vacía de prueba,
+  no certifica la desaparición física de bases anteriores.
+- **005-INC-01:** reporte inicial de imágenes/Granos de café; la base local antigua
+  no permitía identificar la remota. INC-002 amplía el diagnóstico; las coincidencias
+  en fixtures no son datos del propietario recuperados.
+- **003-FIX-01:** correcciones de feedback y recursos antiguos de login; el
+  bloqueo global no fue reproducido y no consta confirmación manual final.
+- AGENTS anterior decía Node 22.12, ausencia de runner, seed sin distinción de
+  producción, auth solo por token y limpieza relativa a cwd. La guía nueva
+  corrige esas instrucciones según 005-B/002/FIX-01, sin cambiar código.
+- README e informes antiguos aún describen borrado físico, esquema inicial o
+  presentaciones pendientes: son etapas anteriores. B/C y estas guías describen
+  el estado actual; no borrar el historial.
+- Los informes FIX-01/INC-002 originalmente pedían autorización para descartar
+  datos. DOC-001 registra la autorización posterior y la diferencia de alcance.
+- «Pruebas aprobadas» no significa «aceptado por el propietario», ni publicación
+  de código implica que el archivo SQLite sobrevivió a un despliegue.
+
+## 7. Próxima acción concreta y decisiones pendientes
+
+**Próxima acción:** validación manual de QENTE-004-C con el propietario y
+confirmación de aceptación; guía en su informe. La solicitud de 004-C autorizó
+esta implementación y sustituyó la pausa funcional de DOC-001, no autorizó
+infraestructura ni publicación. No ejecutar pendientes automáticamente.
+
+Para una futura ejecución operativa de FIX-01 usando la autorización de base de
+prueba, mantener estos requisitos, sin ejecutarlos ahora:
+
+1. Confirmar servicio/entorno, estado actual y acceso disponible con autorización.
+2. Revisar el procedimiento de mantenimiento de FIX-01: algunos cambios de
+   volumen/variables/start command pueden disparar despliegues.
+3. Autorizar por separado la publicación del código local y los cambios de
+   infraestructura/despliegues. Ninguna sesión debe ejecutarlos automáticamente.
+4. Preparar volumen y backend en mantenimiento; inicializar explícitamente
+   solo en un destino inexistente, nunca borrar/sobrescribir para forzar el comando.
+5. Verificar con el propietario supervivencia de un dato autorizado entre
+   reinicio y despliegue real, credenciales HTTPS y respaldo externo.
+6. Registrar evidencia y decidir cierre de INC-002 únicamente después.
+
+Pendiente confirmar: aceptación de entregas funcionales/visuales, estado remoto
+actual, acceso SSH/método de inicialización, montaje efectivo, permisos Linux,
+publicación del fix, resultados reales de persistencia y siguiente módulo a
+desarrollar después de estabilizar almacenamiento.
+
+## 8. Registro de comprobaciones de DOC-001
+
+Lectura documental y de estructura, `git status --short`, historial reciente e
+inspección puntual del cableado de almacenamiento. Revisión documental de enlaces
+y consistencia de estados; `git diff --check -- AGENTS.md README.md docs` sin
+errores de espacios (solo avisos LF/CRLF). **No se ejecutaron pruebas automatizadas**, servidores,
+scripts de inicialización/respaldo, migraciones o comandos Railway.
+Los resultados técnicos citados pertenecen a sus informes originales.
+
+Para continuar después de `/clean`, seguir el protocolo de inicio de
+`docs/AGENTS.md`; no depender del historial del chat.

@@ -1,7 +1,8 @@
 /**
  * QENTE-004-B — Insumos. La API es la única fuente de estados e indicadores.
  */
-import { apiInventario } from './api.js?v=qente-005-b';
+import { apiInventario } from './api.js?v=qente-004-c';
+import './movimientos.js?v=qente-004-c';
 import { gestionarCategorias } from './categorias.js?v=qente-005-b';
 import { toast } from './util.js';
 
@@ -17,7 +18,8 @@ const formulario = porId('inventario-form');
 const guardar = porId('inventario-guardar');
 const errorFormulario = porId('inventario-form-error');
 const campo = (nombre) => formulario.elements.namedItem(nombre);
-const cantidades = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 6 });
+const cantidades = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
+const dinero = (v) => v === null ? 'Desconocido' : `S/ ${cantidades.format(v)}`;
 const ESTADOS = {
   en_stock: { texto: 'En stock', clase: 'inventario-tone-green' },
   stock_bajo: { texto: 'Stock bajo', clase: 'inventario-tone-yellow' },
@@ -33,6 +35,9 @@ let idEdicion = null;
 let imagenConservada = '';
 let guardando = false;
 let temporizadorBusqueda;
+let claveAlta, solicitudAlta;
+let unidadOriginal;
+document.addEventListener('qente:inventario-actualizado', () => cargarInventario());
 
 function mensajeError(error) {
   return error.status ? error.message : 'No se pudo conectar con el servidor. Intenta nuevamente.';
@@ -82,7 +87,7 @@ document.addEventListener('qente:categorias-actualizadas', async (evento) => {
 function mensajeTabla(texto) {
   const fila = document.createElement('tr');
   const celda = document.createElement('td');
-  celda.colSpan = 6;
+  celda.colSpan = 8;
   celda.className = 'inventario-empty-cell';
   celda.textContent = texto;
   fila.append(celda);
@@ -91,7 +96,7 @@ function mensajeTabla(texto) {
 
 function renderizarFilas(datos) {
   if (!datos.length) {
-    mensajeTabla('No hay artículos activos para esta búsqueda. Puedes agregar un artículo o cambiar los filtros.');
+    mensajeTabla('No hay artículos para esta búsqueda. Puedes agregar un artículo o cambiar los filtros.');
     return;
   }
   const filas = datos.map((insumo) => {
@@ -101,9 +106,21 @@ function renderizarFilas(datos) {
     dato('categoria').textContent = insumo.categoria;
     dato('stock-actual').textContent = `${cantidades.format(insumo.stock_actual)} ${insumo.unidad_abreviatura}`;
     dato('stock-minimo').textContent = `${cantidades.format(insumo.stock_minimo)} ${insumo.unidad_abreviatura}`;
+    dato('costo').textContent = `${dinero(insumo.costo_unitario)} por ${insumo.unidad_abreviatura}`;
+    dato('valor').textContent = dinero(insumo.valor_existencias);
     const estado = ESTADOS[insumo.estado_stock];
     dato('estado').textContent = estado.texto;
     dato('estado').classList.add(estado.clase);
+    if (!insumo.estado) {
+      fila.classList.add('inventario-inactivo');
+      dato('estado').textContent = 'Inactivo';
+      fila.querySelector('[data-accion="editar"]').disabled = true;
+      const reactivar = fila.querySelector('[data-accion="desactivar"]');
+      reactivar.dataset.accion = 'reactivar';
+      reactivar.textContent = 'Reactivar';
+      reactivar.title = 'Reactivar artículo';
+      reactivar.setAttribute('aria-label', 'Reactivar artículo');
+    }
     fila.querySelectorAll('[data-accion]').forEach((boton) => {
       boton.dataset.id = insumo.id;
       boton.dataset.nombre = insumo.nombre;
@@ -148,6 +165,7 @@ export async function cargarInventario() {
   porId('inventario-anterior').disabled = true;
   porId('inventario-siguiente').disabled = true;
   const params = { pagina, limite: 10 };
+  params.estado = porId('inventario-actividad').value;
   if (busqueda.value.trim()) params.q = busqueda.value.trim();
   if (categoria.value) params.categoria_id = categoria.value;
   if (estadoStock.value) params.estado_stock = estadoStock.value;
@@ -188,6 +206,7 @@ busqueda.addEventListener('input', () => {
 });
 categoria.addEventListener('change', nuevaBusqueda);
 estadoStock.addEventListener('change', nuevaBusqueda);
+porId('inventario-actividad').addEventListener('change', nuevaBusqueda);
 porId('inventario-toggle-filtros').addEventListener('click', (evento) => {
   const oculto = porId('inventario-filtros').classList.toggle('oculto');
   evento.currentTarget.setAttribute('aria-expanded', String(!oculto));
@@ -204,6 +223,9 @@ async function abrirFormulario(id = null) {
   const insumo = id ? await apiInventario.obtener(id) : null;
   if (porId('modulo-inventario').classList.contains('oculto')) return;
   idEdicion = id;
+  claveAlta = null;
+  solicitudAlta = null;
+  unidadOriginal = insumo?.unidad ?? null;
   imagenConservada = insumo?.imagen_url ?? '';
   formulario.reset();
   [...formulario.elements].forEach((elemento) => elemento.setCustomValidity?.(''));
@@ -218,6 +240,7 @@ async function abrirFormulario(id = null) {
       .forEach((nombre) => { campo(nombre).value = insumo[nombre] ?? ''; });
     campo('stock_inicial').value = insumo.stock_actual;
   }
+  actualizarEtiquetaCosto();
   if (!modal.open) modal.showModal();
 }
 
@@ -239,8 +262,10 @@ tabla.addEventListener('click', async (evento) => {
   try {
     if (boton.dataset.accion === 'editar') await abrirFormulario(id);
     else {
-      await apiInventario.desactivar(id);
-      toast('Artículo desactivado.', 'exito');
+      const reactivar = boton.dataset.accion === 'reactivar';
+      if (reactivar) await apiInventario.reactivar(id);
+      else await apiInventario.desactivar(id);
+      toast(reactivar ? 'Artículo reactivado.' : 'Artículo desactivado.', 'exito');
       await cargarInventario();
     }
   } catch (error) { mostrarError(errorVista, mensajeError(error)); }
@@ -271,6 +296,11 @@ formulario.addEventListener('submit', async (evento) => {
     descripcion: campo('descripcion').value.trim(),
   };
   if (!idEdicion) datos.stock_inicial = Number(campo('stock_inicial').value);
+  if (!idEdicion) {
+    const solicitud = JSON.stringify(datos);
+    if (solicitud !== solicitudAlta) { claveAlta = crypto.randomUUID(); solicitudAlta = solicitud; }
+    datos.clave_operacion = claveAlta;
+  }
   guardando = true;
   guardar.disabled = true;
   guardar.textContent = 'Guardando…';
@@ -296,3 +326,9 @@ formulario.addEventListener('submit', async (evento) => {
     formulario.removeAttribute('aria-busy');
   }
 });
+
+function actualizarEtiquetaCosto() {
+  const texto = unidadOriginal || campo('unidad_medida_id').selectedOptions[0]?.textContent || 'unidad base';
+  porId('insumo-costo-label').textContent = `Costo por ${texto} (S/)`;
+}
+campo('unidad_medida_id').addEventListener('change', actualizarEtiquetaCosto);

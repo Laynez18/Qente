@@ -95,6 +95,10 @@ export const apiInventario = {
   crear: (datos) => peticion('/admin/inventario/insumos', { method: 'POST', body: datos }),
   editar: (id, datos) => peticion(`/admin/inventario/insumos/${id}`, { method: 'PUT', body: datos }),
   desactivar: (id) => peticion(`/admin/inventario/insumos/${id}/desactivar`, { method: 'PATCH', body: {} }),
+  reactivar: (id) => peticion(`/admin/inventario/insumos/${id}/reactivar`, { method: 'PATCH', body: {} }),
+  selector: (historial = false) => peticion(`/admin/inventario/selector${historial ? '?ambito=historial' : ''}`),
+  movimientos: (params) => peticion(`/admin/inventario/movimientos?${new URLSearchParams(params)}`),
+  registrarMovimiento: (datos) => peticion('/admin/inventario/movimientos', { method: 'POST', body: datos }),
 };
 
 export const apiAuth = {

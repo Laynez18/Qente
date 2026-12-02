@@ -2,7 +2,7 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiProductos, apiAuth } from './api.js?v=qente-004-b';
-import { cargarInventario } from './inventario.js?v=qente-004-b';
+import { cargarInventario } from './inventario.js?v=qente-003-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
@@ -110,16 +110,25 @@ const nav = document.getElementById('admin-nav');
 const herramientas = document.getElementById('admin-herramientas');
 const MODULOS = {
   dashboard: 'Dashboard',
+  productos: 'Productos',
+  ventas: 'Ventas',
   inventario: 'Inventario',
   proveedores: 'Proveedores',
   compras: 'Compras',
+  recetas: 'Recetas',
   usuarios: 'Usuarios y roles',
   reportes: 'Reportes',
   configuracion: 'Configuración',
 };
-const VISTAS_EXISTENTES = ['resumen', 'productos', 'pedidos', 'mensajes'];
+const VISTAS_DASHBOARD = ['resumen', 'mensajes'];
+const MODULO_POR_VISTA = {
+  resumen: 'dashboard',
+  mensajes: 'dashboard',
+  productos: 'productos',
+  pedidos: 'ventas',
+};
 
-function navegarModulo(destino) {
+function navegarModulo(destino, vistaDashboard = 'resumen') {
   if (!Object.hasOwn(MODULOS, destino)) return;
   nav.querySelectorAll('[data-modulo]').forEach((boton) => {
     const activo = boton.dataset.modulo === destino;
@@ -131,24 +140,27 @@ function navegarModulo(destino) {
     modulo.classList.toggle('oculto', modulo.id !== `modulo-${destino}`);
   });
   document.getElementById('admin-titulo').textContent = MODULOS[destino];
+  if (destino === 'dashboard') {
+    const seleccion = VISTAS_DASHBOARD.includes(vistaDashboard) ? vistaDashboard : 'resumen';
+    herramientas.querySelectorAll('[data-vista]').forEach((boton) => {
+      const activo = boton.dataset.vista === seleccion;
+      boton.classList.toggle('activo', activo);
+      boton.setAttribute('aria-pressed', String(activo));
+    });
+    VISTAS_DASHBOARD.forEach((vista) => {
+      document.getElementById(`vista-${vista}`).classList.toggle('oculto', vista !== seleccion);
+    });
+    if (seleccion === 'resumen') cargarResumen();
+    else cargarMensajes();
+  }
+  if (destino === 'productos') cargarProductos();
+  if (destino === 'ventas') cargarPedidos();
   if (destino === 'inventario') cargarInventario();
 }
 
 function navegarVista(destino) {
-  if (!VISTAS_EXISTENTES.includes(destino)) return;
-  navegarModulo('dashboard');
-  herramientas.querySelectorAll('[data-vista]').forEach((boton) => {
-    const activo = boton.dataset.vista === destino;
-    boton.classList.toggle('activo', activo);
-    boton.setAttribute('aria-pressed', String(activo));
-  });
-  VISTAS_EXISTENTES.forEach((vista) => {
-    document.getElementById(`vista-${vista}`).classList.toggle('oculto', vista !== destino);
-  });
-  if (destino === 'resumen') cargarResumen();
-  if (destino === 'productos') cargarProductos();
-  if (destino === 'pedidos') cargarPedidos();
-  if (destino === 'mensajes') cargarMensajes();
+  if (!Object.hasOwn(MODULO_POR_VISTA, destino)) return;
+  navegarModulo(MODULO_POR_VISTA[destino], destino);
 }
 
 nav?.addEventListener('click', (evento) => {
@@ -207,7 +219,7 @@ async function cargarResumen() {
 
     // Pedidos recientes (máx. 5)
     const pedidos = await apiAdmin.pedidos();
-    document.getElementById('pedidos-recientes').innerHTML = tablaPedidos(pedidos.slice(0, 5));
+    document.getElementById('pedidos-recientes').innerHTML = tablaPedidos(pedidos.slice(0, 5), false);
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
       mostrarLogin();
@@ -397,7 +409,7 @@ formProducto?.addEventListener('submit', async (evento) => {
 });
 
 // -------------------------------------------------------------- Pedidos ---
-function tablaPedidos(pedidos) {
+function tablaPedidos(pedidos, permitirCambios = true) {
   if (!pedidos || pedidos.length === 0) {
     return '<p style="text-align:center;padding:30px">Todavía no hay pedidos.</p>';
   }
@@ -428,11 +440,11 @@ function tablaPedidos(pedidos) {
             <td class="numero">${formatoMoneda.format(p.total)}</td>
             <td style="font-size:0.82rem;color:var(--gris)">${escapar(formatearFecha(p.creado_en))}</td>
             <td>
-              <select class="select-estado" data-estado="${p.id}">
+              ${permitirCambios ? `<select class="select-estado" data-estado="${p.id}">
                 ${ESTADOS.map(
                   (e) => `<option value="${e}" ${e === p.estado ? 'selected' : ''}>${e}</option>`
                 ).join('')}
-              </select>
+              </select>` : `<span class="badge">${escapar(p.estado)}</span>`}
             </td>
           </tr>
           ${

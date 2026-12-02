@@ -74,7 +74,7 @@ function mensajeTabla(texto) {
 
 function renderizarFilas(datos) {
   if (!datos.length) {
-    mensajeTabla('No hay insumos activos para esta búsqueda. Puedes agregar un producto o cambiar los filtros.');
+    mensajeTabla('No hay artículos activos para esta búsqueda. Puedes agregar un artículo o cambiar los filtros.');
     return;
   }
   const filas = datos.map((insumo) => {
@@ -126,7 +126,7 @@ function renderizarResumen(datos) {
   });
   if (!alertas.length) {
     const vacio = document.createElement('li');
-    vacio.textContent = 'Sin alertas de stock en insumos activos.';
+    vacio.textContent = 'Sin alertas de stock en artículos activos.';
     alertas.push(vacio);
   }
   porId('inventario-alertas').replaceChildren(...alertas);
@@ -138,7 +138,7 @@ export async function cargarInventario() {
   peticionActual = new AbortController();
   const { signal } = peticionActual;
   mostrarError(errorVista, '');
-  mensajeTabla('Cargando insumos…');
+  mensajeTabla('Cargando artículos…');
   porId('inventario-anterior').disabled = true;
   porId('inventario-siguiente').disabled = true;
   const params = { pagina, limite: 10 };
@@ -161,7 +161,7 @@ export async function cargarInventario() {
   } catch (error) {
     if (actual !== version || error.name === 'AbortError') return;
     mostrarError(errorVista, mensajeError(error));
-    mensajeTabla('No se pudieron cargar los insumos.');
+    mensajeTabla('No se pudieron cargar los artículos.');
     ['inventario-total', 'inventario-en-stock', 'inventario-stock-bajo'].forEach((id) => { porId(id).textContent = '—'; });
     porId('inventario-registros').textContent = 'Registros: —';
     porId('inventario-pagina').textContent = 'Página —';
@@ -204,8 +204,8 @@ async function abrirFormulario(id = null) {
   campo('stock_inicial').disabled = Boolean(id);
   campo('stock_inicial').required = !id;
   porId('insumo-stock-label').textContent = id ? 'Stock actual (solo lectura)' : 'Stock inicial *';
-  porId('inventario-modal-titulo').textContent = id ? 'Editar producto' : 'Agregar producto';
-  guardar.textContent = id ? 'Guardar cambios' : 'Guardar producto';
+  porId('inventario-modal-titulo').textContent = id ? 'Editar artículo' : 'Agregar artículo';
+  guardar.textContent = id ? 'Guardar cambios' : 'Guardar artículo';
   if (insumo) {
     ['nombre', 'categoria_id', 'unidad_medida_id', 'stock_minimo', 'costo_unitario', 'imagen_url', 'descripcion']
       .forEach((nombre) => { campo(nombre).value = insumo[nombre] ?? ''; });
@@ -233,7 +233,7 @@ tabla.addEventListener('click', async (evento) => {
     if (boton.dataset.accion === 'editar') await abrirFormulario(id);
     else {
       await apiInventario.desactivar(id);
-      toast('Insumo desactivado.', 'exito');
+      toast('Artículo desactivado.', 'exito');
       await cargarInventario();
     }
   } catch (error) { mostrarError(errorVista, mensajeError(error)); }
@@ -252,7 +252,7 @@ formulario.addEventListener('change', (evento) => evento.target.setCustomValidit
 formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   if (guardando) return;
-  campo('nombre').setCustomValidity(campo('nombre').value.trim() ? '' : 'Ingresa el nombre del producto.');
+  campo('nombre').setCustomValidity(campo('nombre').value.trim() ? '' : 'Ingresa el nombre del artículo.');
   if (!formulario.reportValidity()) return;
   const datos = {
     nombre: campo('nombre').value.trim(),
@@ -273,7 +273,7 @@ formulario.addEventListener('submit', async (evento) => {
     if (idEdicion) await apiInventario.editar(idEdicion, datos);
     else await apiInventario.crear(datos);
     modal.close();
-    toast(idEdicion ? 'Insumo actualizado.' : 'Insumo registrado.', 'exito');
+    toast(idEdicion ? 'Artículo actualizado.' : 'Artículo registrado.', 'exito');
     if (!idEdicion) pagina = 1;
     await cargarInventario();
   } catch (error) {
@@ -285,7 +285,7 @@ formulario.addEventListener('submit', async (evento) => {
   } finally {
     guardando = false;
     guardar.disabled = false;
-    guardar.textContent = idEdicion ? 'Guardar cambios' : 'Guardar producto';
+    guardar.textContent = idEdicion ? 'Guardar cambios' : 'Guardar artículo';
     formulario.removeAttribute('aria-busy');
   }
 });

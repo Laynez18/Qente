@@ -1,5 +1,9 @@
 # QENTE-003 — Estructura básica del panel administrativo
 
+> Etapa histórica. La navegación vigente de diez módulos y la reubicación de
+> Productos/Pedidos se describen en [QENTE-003-A](QENTE-003-A.md). El inventario
+> funcional posterior a esta etapa se conserva según [QENTE-004-B](QENTE-004-B.md).
+
 ## Cambios realizados
 
 - Encabezado persistente de ancho completo con logotipo existente, nombre QENTE,

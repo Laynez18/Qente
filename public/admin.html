@@ -12,13 +12,16 @@
 
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/menu.css">
-  <link rel="stylesheet" href="/css/admin.css?v=qente-003-login-visual">
+  <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-004-b">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
   <svg class="admin-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-productos" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h3"/></symbol>
+    <symbol id="icon-ventas" viewBox="0 0 24 24"><path d="M3 3h2l3 12h11l2-9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+    <symbol id="icon-recetas" viewBox="0 0 24 24"><path d="M4 4h6l2 2 2-2h6v16h-6l-2 2-2-2H4V4ZM12 6v16M7 8h2m-2 4h2m6-4h2m-2 4h2"/></symbol>
     <symbol id="icon-inventario" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 10v9M3 8l9 5 9-5M7.5 5.5l9 5"/></symbol>
     <symbol id="icon-proveedores" viewBox="0 0 24 24"><path d="M3 17V5h11v12M14 9h4l3 5v3h-3M7 17h7"/><circle cx="5" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
     <symbol id="icon-compras" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7ZM8 8V6a4 4 0 0 1 8 0v2"/></symbol>
@@ -131,6 +134,12 @@
           <button type="button" class="activo" data-modulo="dashboard" aria-current="page">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>Dashboard
           </button>
+          <button type="button" data-modulo="productos">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg>Productos
+          </button>
+          <button type="button" data-modulo="ventas">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-ventas"></use></svg>Ventas
+          </button>
           <button type="button" data-modulo="inventario">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg>Inventario
           </button>
@@ -139,6 +148,9 @@
           </button>
           <button type="button" data-modulo="compras">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-compras"></use></svg>Compras
+          </button>
+          <button type="button" data-modulo="recetas">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg>Recetas
           </button>
           <button type="button" data-modulo="usuarios">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-usuarios"></use></svg>Usuarios y roles
@@ -166,8 +178,6 @@
             <p>Herramientas existentes</p>
             <nav class="admin-tools-nav" id="admin-herramientas" aria-label="Herramientas del dashboard">
               <button type="button" class="activo" data-vista="resumen" aria-pressed="true">Resumen</button>
-              <button type="button" data-vista="productos" aria-pressed="false">Productos</button>
-              <button type="button" data-vista="pedidos" aria-pressed="false">Pedidos</button>
               <button type="button" data-vista="mensajes" aria-pressed="false">Mensajes</button>
             </nav>
           </div>
@@ -185,29 +195,7 @@
           </div>
         </section>
 
-        <!-- --------------------------------------------------- Productos -->
-        <section id="vista-productos" class="oculto">
-          <div class="panel">
-            <div class="panel__header">
-              <h2>Menú</h2>
-              <button class="btn btn--primario btn--sm" id="btn-nuevo-producto">+ Nuevo producto</button>
-            </div>
-            <div class="panel__body" id="tabla-productos"></div>
-          </div>
-        </section>
-
-        <!-- ---------------------------------------------------- Pedidos -->
-        <section id="vista-pedidos" class="oculto">
-          <div class="panel">
-            <div class="panel__header">
-              <h2>Pedidos</h2>
-              <button class="btn btn--secundario btn--sm" id="btn-recargar-pedidos">Actualizar</button>
-            </div>
-            <div class="panel__body" id="tabla-pedidos"></div>
-          </div>
-        </section>
-
-        <!-- --------------------------------------------------- Mensajes -->
+        <!-- Mensajes: acceso existente conservado dentro de Dashboard. -->
         <section id="vista-mensajes" class="oculto">
           <div class="panel">
             <div class="panel__header">
@@ -217,21 +205,50 @@
             <div class="panel__body" id="tabla-mensajes"></div>
           </div>
         </section>
-
         </div>
+
+        <!-- Catálogo comercial único, reubicado desde Dashboard. -->
+        <section id="modulo-productos" class="oculto" data-admin-modulo aria-label="Productos">
+          <p class="admin-module-description">Administra la carta comercial, sus precios, imágenes y disponibilidad.</p>
+          <p class="admin-module-pending">Presentaciones personalizadas y acceso a recetas: implementación pendiente.</p>
+        <section id="vista-productos">
+          <div class="panel">
+            <div class="panel__header">
+              <h2>Menú</h2>
+              <button class="btn btn--primario btn--sm" id="btn-nuevo-producto">+ Nuevo producto</button>
+            </div>
+            <div class="panel__body" id="tabla-productos"></div>
+          </div>
+        </section>
+        </section>
+
+        <!-- Pedidos forma parte de Ventas, no de una segunda herramienta. -->
+        <section id="modulo-ventas" class="oculto" data-admin-modulo aria-label="Ventas">
+          <p class="admin-module-description">Centraliza la atención comercial y la gestión de pedidos de clientes.</p>
+          <p class="admin-module-pending">Punto de venta, cobros, caja, despacho e historial de ventas: implementación pendiente.</p>
+        <section id="vista-pedidos">
+          <div class="panel">
+            <div class="panel__header">
+              <h2>Pedidos</h2>
+              <button class="btn btn--secundario btn--sm" id="btn-recargar-pedidos">Actualizar</button>
+            </div>
+            <div class="panel__body" id="tabla-pedidos"></div>
+          </div>
+        </section>
+        </section>
 
         <section id="modulo-inventario" class="inventario oculto" data-admin-modulo aria-label="Inventario">
           <header class="inventario-header">
-            <p>Administra los insumos y existencias de la cafetería.</p>
-            <button type="button" class="inventario-primary" id="inventario-agregar">+ Agregar producto</button>
+            <p>Administra los artículos físicos y existencias de la cafetería.</p>
+            <button type="button" class="inventario-primary" id="inventario-agregar">+ Agregar artículo</button>
           </header>
-          <p class="inventario-note">Los insumos son independientes de los productos del menú comercial.</p>
+          <p class="inventario-note">Los artículos de inventario y la carta comercial tienen responsabilidades distintas. Su vinculación está pendiente.</p>
           <p id="inventario-error" role="alert" class="inventario-error oculto"></p>
 
           <div class="inventario-stats" aria-label="Indicadores de inventario">
             <article class="inventario-stat">
               <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
-              <div><h2>Total de insumos activos</h2><strong id="inventario-total">—</strong></div>
+              <div><h2>Total de artículos activos</h2><strong id="inventario-total">—</strong></div>
             </article>
             <article class="inventario-stat">
               <span class="inventario-stat__icon inventario-tone-green"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
@@ -251,7 +268,7 @@
             <div class="inventario-card inventario-list">
               <div class="inventario-toolbar">
                 <div class="inventario-search">
-                  <label for="inventario-busqueda">Buscar insumos</label>
+                  <label for="inventario-busqueda">Buscar artículos</label>
                   <input type="search" id="inventario-busqueda" maxlength="150" placeholder="Buscar por nombre…">
                 </div>
                 <div>
@@ -272,9 +289,9 @@
                 </select>
               </div>
               <div class="inventario-table-wrap">
-                <table class="inventario-table" aria-label="Inventario de insumos">
+                <table class="inventario-table" aria-label="Inventario de artículos">
                   <thead><tr>
-                    <th scope="col">Producto</th>
+                    <th scope="col">Artículo</th>
                     <th scope="col">Categoría</th>
                     <th scope="col">Stock actual</th>
                     <th scope="col">Stock mínimo</th>
@@ -285,9 +302,9 @@
                     <tr><td colspan="6">
                       <div class="inventario-empty">
                         <svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg>
-                        <h3>Aún no hay insumos registrados</h3>
-                        <p>Agrega un producto para comenzar.</p>
-                        <p>Los productos del menú se gestionan por separado en Dashboard → Productos.</p>
+                        <h3>Aún no hay artículos registrados</h3>
+                        <p>Agrega un artículo para comenzar.</p>
+                        <p>La carta comercial se gestiona por separado en Productos.</p>
                       </div>
                     </td></tr>
                   </tbody>
@@ -305,10 +322,10 @@
                   <td data-campo="stock-minimo"></td>
                   <td><span class="inventario-status" data-campo="estado"></span></td>
                   <td><div class="inventario-row-actions">
-                    <button type="button" data-accion="editar" aria-label="Editar insumo" title="Editar insumo">
+                    <button type="button" data-accion="editar" aria-label="Editar artículo" title="Editar artículo">
                       <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 15 16 3a2 2 0 0 1 5 5L9 20l-6 1 1-6Z"/></svg>
                     </button>
-                    <button type="button" data-accion="desactivar" aria-label="Desactivar insumo" title="Desactivar insumo">
+                    <button type="button" data-accion="desactivar" aria-label="Desactivar artículo" title="Desactivar artículo">
                       <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
                     </button>
                   </div></td>
@@ -331,14 +348,14 @@
             <aside class="inventario-aside" aria-label="Alertas y acciones de inventario">
               <section class="inventario-card inventario-side-card">
                 <h2>Alertas recientes</h2>
-                <p class="inventario-note">Hasta 10 insumos activos, por última actualización.</p>
+                <p class="inventario-note">Hasta 10 artículos activos, por última actualización.</p>
                 <ul id="inventario-alertas" class="inventario-alerts"><li>Sin datos cargados.</li></ul>
                 <p class="inventario-note inventario-expiraciones">Próximos vencimientos: pendiente.</p>
               </section>
               <section class="inventario-card inventario-side-card">
                 <h2>Acciones rápidas</h2>
                 <div class="inventario-quick-actions">
-                  <button type="button" disabled><span>Ver entrada de insumos<small>Pendiente</small></span></button>
+                  <button type="button" disabled><span>Ver entrada de artículos<small>Pendiente</small></span></button>
                   <button type="button" disabled><span>Consultar mermas<small>Pendiente</small></span></button>
                   <button type="button" id="inventario-proveedores">
                     <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
@@ -350,12 +367,12 @@
           </div>
           <dialog id="inventario-modal" class="inventario-modal" aria-labelledby="inventario-modal-titulo">
             <div class="inventario-modal__header">
-              <h2 id="inventario-modal-titulo">Agregar producto</h2>
+              <h2 id="inventario-modal-titulo">Agregar artículo</h2>
               <button type="button" id="inventario-cerrar" aria-label="Cerrar formulario">✕</button>
             </div>
             <form id="inventario-form">
               <div class="form-grilla">
-                <div class="campo"><label for="insumo-nombre">Nombre del producto *</label>
+                <div class="campo"><label for="insumo-nombre">Nombre del artículo *</label>
                   <input id="insumo-nombre" name="nombre" maxlength="150" required></div>
                 <div class="campo"><label for="insumo-categoria">Categoría *</label>
                   <select id="insumo-categoria" name="categoria_id" required><option value="">Selecciona una categoría</option></select></div>
@@ -376,29 +393,39 @@
               <p id="inventario-form-error" class="inventario-error oculto" role="alert"></p>
               <div class="inventario-modal__footer">
                 <button type="button" class="inventario-secondary" id="inventario-cancelar">Cancelar</button>
-                <button type="submit" class="inventario-primary" id="inventario-guardar">Guardar producto</button>
+                <button type="submit" class="inventario-primary" id="inventario-guardar">Guardar artículo</button>
               </div>
             </form>
           </dialog>
         </section>
         <section id="modulo-proveedores" class="admin-placeholder oculto" data-admin-modulo aria-label="Proveedores">
           <h2>Proveedores</h2>
+          <p>Administra información comercial, contactos, artículos suministrados e historial de adquisiciones.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-compras" class="admin-placeholder oculto" data-admin-modulo aria-label="Compras">
           <h2>Compras</h2>
+          <p>Gestiona órdenes, adquisiciones, recepción física y reposición de artículos.</p>
+          <p>Módulo pendiente de desarrollo.</p>
+        </section>
+        <section id="modulo-recetas" class="admin-placeholder oculto" data-admin-modulo aria-label="Recetas">
+          <h2>Recetas</h2>
+          <p>Relaciona productos comerciales y sus presentaciones con artículos, cantidades de consumo y costos de preparación.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-usuarios" class="admin-placeholder oculto" data-admin-modulo aria-label="Usuarios y roles">
           <h2>Usuarios y roles</h2>
+          <p>Administra usuarios, roles, permisos y control de accesos.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-reportes" class="admin-placeholder oculto" data-admin-modulo aria-label="Reportes">
           <h2>Reportes</h2>
+          <p>Consulta ventas, compras, inventario, costos, caja, rentabilidad y pérdidas.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-configuracion" class="admin-placeholder oculto" data-admin-modulo aria-label="Configuración">
           <h2>Configuración</h2>
+          <p>Define parámetros del negocio, preferencias administrativas y configuraciones operativas.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
       </main>
@@ -466,6 +493,6 @@
     </div>
   </div>
 
-  <script type="module" src="/js/admin.js?v=qente-004-b"></script>
+  <script type="module" src="/js/admin.js?v=qente-003-a"></script>
 </body>
 </html>

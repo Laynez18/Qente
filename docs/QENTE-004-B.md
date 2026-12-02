@@ -1,5 +1,9 @@
 # QENTE-004-B — Gestión funcional de insumos
 
+> Funcionalidad conservada por [QENTE-003-A](QENTE-003-A.md): la interfaz ahora
+> dice «artículos», sin cambiar tablas, endpoints o reglas de esta entrega.
+> Productos comerciales y pedidos se encuentran en Productos y Ventas.
+
 ## Cambios realizados
 
 - Inventario conectado a SQLite, separado del catálogo comercial.

@@ -216,7 +216,7 @@
   color: var(--blanco);
   overflow-y: auto;
 }
-.admin-module-nav { display: grid; gap: 6px; }
+.admin-module-nav { display: grid; gap: 6px; align-content: start; min-height: 0; overflow-y: auto; flex: 1; }
 .admin-module-nav button, .admin-logout {
   display: flex;
   align-items: center;
@@ -235,13 +235,15 @@
   color: var(--cafe-oscuro);
   font-weight: 600;
 }
-.admin-logout { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0; }
+.admin-logout { flex-shrink: 0; margin-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0; }
 .admin-sidebar :focus-visible { outline-color: var(--cafe-humo); }
 
 .admin-content { min-width: 0; padding: 32px clamp(20px, 3vw, 44px) 48px; }
 .admin-content__heading { margin-bottom: 28px; }
 .admin-content__heading p { font-size: 0.8rem; margin-bottom: 6px; }
 .admin-content__heading h1 { color: var(--cafe-oscuro); font-size: clamp(1.7rem, 3vw, 2.2rem); }
+.admin-module-description { margin-bottom: 12px; }
+.admin-module-pending { font-size: 0.82rem; margin-bottom: 24px; }
 .admin-tools { margin-bottom: 24px; }
 .admin-tools > p { font-size: 0.78rem; margin-bottom: 10px; }
 .admin-tools-nav { display: flex; flex-wrap: wrap; gap: 8px; }

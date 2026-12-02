@@ -3,6 +3,7 @@ const { db } = require('../db');
 const { nombreNormalizado, claveCategoria } = require('../migrations/catalogo');
 const { fallo, idValido, objeto } = require('./catalogo-util');
 const { precioCentimos, unidadConteo } = require('./importes');
+const composiciones = require('./recetas').crearServicioRecetas(db);
 
 const AGREGADO_PRESENTACIONES = `LEFT JOIN (
   SELECT producto_id,COUNT(*) AS activas,MIN(precio_centimos) AS minimo_centimos,
@@ -24,7 +25,10 @@ function obtener(productoId, id) {
     JOIN unidades_medida u ON u.id=pp.unidad_medida_id
     WHERE pp.producto_id=? AND pp.id=?`).get(productoId,id);
   if (!fila) fallo('Presentación no encontrada para este producto.', {}, 404);
-  return { ...fila, predeterminada: Number(Boolean(fila.predeterminada)) };
+  const configuracion = composiciones.obtener(id);
+  return { ...fila, predeterminada: Number(Boolean(fila.predeterminada)),
+    configuracion: { estado: configuracion.estado_configuracion, tipo: configuracion.tipo,
+      costo_estado: configuracion.costo_estado, errores: configuracion.errores } };
 }
 function listar(productoId) {
   const p = producto(productoId);

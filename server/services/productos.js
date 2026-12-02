@@ -128,6 +128,15 @@ function editar(id, datos) {
     fallo('El precio comercial se administra desde la presentación predeterminada.',{},409);
   }
   const d = validar(datos, actual);
+  if (d.tipo !== actual.tipo) {
+    const receta = db.prepare(`SELECT 1 FROM recetas_presentacion r JOIN presentaciones_producto pp ON pp.id=r.presentacion_id
+      WHERE pp.producto_id=? AND r.estado=1 LIMIT 1`).get(id);
+    const vinculacion = db.prepare(`SELECT 1 FROM vinculaciones_directas v JOIN presentaciones_producto pp ON pp.id=v.presentacion_id
+      WHERE pp.producto_id=? AND v.estado=1 LIMIT 1`).get(id);
+    if ((receta && d.tipo !== 'preparado') || (vinculacion && d.tipo !== 'directo')) {
+      fallo('Desactiva primero las recetas o vinculaciones incompatibles desde las presentaciones antes de cambiar el tipo.', {}, 409);
+    }
+  }
   db.prepare(`UPDATE productos SET nombre=?,descripcion=?,imagen=?,precio=?,categoria_id=?,
     categoria=?,tipo=?,estado=?,disponible=?,destacado=? WHERE id=?`)
     .run(d.nombre,d.descripcion,d.imagen,d.precio,d.categoria_id,d.categoria,d.tipo,d.estado,d.disponible,d.destacado,id);

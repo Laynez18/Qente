@@ -1,12 +1,25 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-004-C**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-006**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
-**Última intervención:** [QENTE-004-C](QENTE-004-C.md), consolidación funcional
+**Última intervención:** [QENTE-006](QENTE-006.md), recetas por presentación y
+vinculación de venta directa con Inventario, implementada localmente sin commit,
+push ni despliegue; pendiente de validación manual y aceptación. Incluye revisión
+histórica, costos vigentes, copia de composición y acceso desde Presentaciones.
+Migración QENTE-006 solo ejecutada en temporal; comprobación mínima de integridad,
+transacciones y stock/movimientos intactos pasó. No se implementó Ventas.
+
+**Confirmación nueva del propietario en 006:** los datos se mantienen en el
+almacenamiento persistente de Railway. Se registra su confirmación, sin inspección
+remota de esta sesión. No reinicializar ni descartar bases actuales; la autorización
+histórica de nueva base de prueba no autoriza intervenir sobre los datos actuales.
+No se infiere aceptación funcional de 004-C ni de 006.
+
+**Intervención anterior:** [QENTE-004-C](QENTE-004-C.md), consolidación funcional
 de Inventario **local, sin commit ni despliegue; pendiente de validación y aceptación**.
 Incluye reactivación/listado de inactivos, conversiones, costos explícitos,
 movimientos atómicos, mermas, ajustes e historial. Migración nueva QENTE-004-C,
@@ -14,7 +27,8 @@ solo ejecutada en bases temporales; no se abrió la base operativa ni Railway.
 No se ejecutaron pruebas funcionales automatizadas, UI/E2E ni suites generales:
 únicamente sintaxis y comprobación mínima aislada de migración/transacciones,
 no negativos, unicidad e inmutabilidad (pasó). Detalle y validación manual en informe.
-**Detenerse y esperar confirmación del propietario; no declarar aprobada la entrega.**
+La solicitud de 006 autoriza continuar funcionalmente; la aceptación manual de
+004-C sigue sin constancia. No declarar aprobada ninguna entrega sin confirmación.
 
 **Implementación técnica previa:** QENTE-INC-002-FIX-01, preparada **localmente,
 sin commit ni despliegue**. Protege apertura de SQLite en producción, primera
@@ -51,6 +65,7 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-INC-002-FIX-01](incidencias/QENTE-INC-002-FIX-01.md) | Protecciones locales, baseline versionada y CLI; pruebas técnicas aisladas aprobadas | **Local sin publicar**, infraestructura y persistencia real pendientes |
 | QENTE-DOC-001 | Guías permanentes y protocolos de continuidad | Documentación preparada; pendiente revisión del propietario |
 | [QENTE-004-C](QENTE-004-C.md) | Consolidación Inventario, migración y comprobación mínima de integridad aislada | Local; validación funcional/visual y aceptación pendientes |
+| [QENTE-006](QENTE-006.md) | Recetas/vínculos por presentación, costos vigentes e integridad aislada | Local sin publicación en esta intervención; aceptación manual pendiente |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -61,18 +76,21 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
 
 - Vitrina y catálogo públicos conservados, contacto y pedidos públicos deshabilitados.
 - Login y sesión superadmin; Dashboard con resumen/mensajes anteriores.
-- Productos: catálogo único, categorías, tipo clasificatorio, estado,
-  disponibilidad, una imagen y presentaciones propias.
+- Productos: catálogo único, categorías, tipo, estado, disponibilidad, una imagen,
+  presentaciones propias y acceso a recetas/vínculos con Inventario por presentación.
 - Inventario: artículos independientes, estados activo/inactivo y reactivación,
   unidades base propias, conversiones compatibles y costos explícitos;
   movimientos transaccionales de stock inicial, saldos de apertura, mermas y
   ajustes; historial paginado, alertas e indicadores sobre activos.
 - Ventas contiene únicamente la herramienta histórica de pedidos y cambios de
   estado; **no** POS, caja, pagos o consumo de inventario.
-- Proveedores, Compras, Recetas, Usuarios y roles, Reportes y Configuración
+- Recetas: composición por presentación preparada, costos actuales, copia, estados
+  y revisiones. Venta directa: un artículo/cantidad por presentación desde Productos.
+  No modifican stock; operación interna de consumo preparada, no integrada con Ventas.
+- Proveedores, Compras, Usuarios y roles, Reportes y Configuración
   siguen como contenedores pendientes. El login no implementa esos módulos.
-- No hay recepción comercial, recetas, enlaces producto-artículo, consumos por
-  venta, lotes ni vencimientos. Movimientos/conversiones/mermas ya implementados
+- No hay recepción comercial, consumos por venta, lotes ni vencimientos.
+  Movimientos/conversiones/mermas ya implementados
   localmente en 004-C, sin validación funcional manual todavía.
 
 ## 4. Configuración local frente a Railway
@@ -86,12 +104,20 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
 | Respaldo remoto | No obtenido; SSH reportó falta de claves registradas en diagnóstico/fix |
 | Objetivo aprobado, no verificado | Volumen `/data`, `DB_PATH=/data/qente.db`, `NODE_ENV=production`, una réplica; mount path proporcionado por Railway |
 | Inicialización nueva | Autorizada para datos actuales de prueba; **pendiente de ejecución coordinada** |
-| Persistencia tras despliegue | **No comprobada**; INC-002 no puede cerrarse |
+| Persistencia actual | Propietario confirma en QENTE-006 datos conservados en almacenamiento persistente; no inspeccionado remotamente en esta sesión |
 
 No se consultó Railway durante DOC-001: no tratar la evidencia previa como
 una lectura actual. No asumir que la autorización ya aplicó variables o volumen.
+La confirmación posterior de 006 prevalece sobre la incertidumbre histórica de
+persistencia. No se conoce aquí la configuración remota exacta ni se presume que
+el diagnóstico anterior describa el entorno actual. No ejecutar inicialización.
 
 ## 5. Git y cambios locales que deben conservarse
+
+Inicio de 006: Git limpio, HEAD `7571793`, «versión 0.7». Los cambios anteriores
+ya estaban incorporados localmente; las notas siguientes describen el estado
+histórico de DOC-001/004-C y no prueban su publicación remota. Archivos de 006
+detallados en su informe; sin commits/push/despliegues de esta intervención.
 
 Git al inicio de DOC-001: HEAD `d6f07de`, «versión 0.7»
 (2026-12-02T00:01:36-05:00). INC-002 registró ese commit en el despliegue
@@ -126,9 +152,9 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 6. Incidencias y diferencias documentales
 
-- **INC-002 abierta:** volumen, montaje, inicialización y persistencia real
-  pendientes. Nueva autorización permite la estrategia de base vacía de prueba,
-  no certifica la desaparición física de bases anteriores.
+- **INC-002:** propietario confirma persistencia en 006; anotado en incidencia.
+  Sin verificación técnica remota nueva ni recuperación de archivos antiguos;
+  cierre documental formal pendiente. No repetir inicialización/infraestructura.
 - **005-INC-01:** reporte inicial de imágenes/Granos de café; la base local antigua
   no permitía identificar la remota. INC-002 amplía el diagnóstico; las coincidencias
   en fixtures no son datos del propietario recuperados.
@@ -147,13 +173,13 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-004-C con el propietario y
-confirmación de aceptación; guía en su informe. La solicitud de 004-C autorizó
-esta implementación y sustituyó la pausa funcional de DOC-001, no autorizó
-infraestructura ni publicación. No ejecutar pendientes automáticamente.
+**Próxima acción:** validación manual de QENTE-006 con el propietario y
+confirmación de aceptación; guía en su informe. No implementar Ventas ni
+publicar/migrar bases operativas automáticamente. Persistencia confirmada por el
+propietario; no iniciar nueva base ni ejecutar pendientes de infraestructura.
 
-Para una futura ejecución operativa de FIX-01 usando la autorización de base de
-prueba, mantener estos requisitos, sin ejecutarlos ahora:
+Referencia histórica del procedimiento FIX-01, no pendiente ejecutable sobre los
+datos actuales ni autorización de reinicialización:
 
 1. Confirmar servicio/entorno, estado actual y acceso disponible con autorización.
 2. Revisar el procedimiento de mantenimiento de FIX-01: algunos cambios de
@@ -166,10 +192,10 @@ prueba, mantener estos requisitos, sin ejecutarlos ahora:
    reinicio y despliegue real, credenciales HTTPS y respaldo externo.
 6. Registrar evidencia y decidir cierre de INC-002 únicamente después.
 
-Pendiente confirmar: aceptación de entregas funcionales/visuales, estado remoto
-actual, acceso SSH/método de inicialización, montaje efectivo, permisos Linux,
-publicación del fix, resultados reales de persistencia y siguiente módulo a
-desarrollar después de estabilizar almacenamiento.
+Pendiente: aceptación funcional/visual de 006 y anteriores sin constancia,
+cierre documental de INC-002 tras la confirmación de persistencia, y autorización
+separada de publicación/migración operativa. No solicitar ni ejecutar nueva
+inicialización por las notas históricas. No desarrollar Ventas automáticamente.
 
 ## 8. Registro de comprobaciones de DOC-001
 

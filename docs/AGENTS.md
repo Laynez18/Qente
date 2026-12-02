@@ -36,13 +36,13 @@ irreversible. Las notas de evolución prevalecen sobre instrucciones históricas
 | `public/admin.html` | Login y diez módulos administrativos en la misma página |
 | `public/js/api.js` | Comunicación HTTP compartida |
 | `public/js/admin.js` | Autenticación visual, navegación y catálogo administrativo |
-| `public/js/inventario.js`, `categorias.js`, `presentaciones.js` | Gestores específicos |
+| `public/js/inventario.js`, `categorias.js`, `presentaciones.js`, `recetas.js` | Gestores específicos; composición por presentación desde 006 |
 | `public/js/app.js`, `home.js`, `menu.js`, `carrito.js`, `configuracion.js` | Vitrina y compras conservadas pero deshabilitadas por defecto |
 | `public/css/`, `public/img/` | Estilos e imágenes estáticas |
 | `server/index.js` | Express, rutas y estáticos del mismo origen; arranca al importarse |
 | `server/config.js` | `.env` y configuración |
 | `server/db.js`, `almacenamiento.js` | Apertura protegida de SQLite y migraciones pendientes |
-| `server/migrations/` | Base histórica versionada, categorías B y presentaciones C |
+| `server/migrations/` | Base histórica versionada, categorías B, presentaciones C, inventario 004-C y recetas 006 |
 | `server/respaldo.js` | Instantáneas consistentes y verificación |
 | `server/auth.js`, `middleware/admin.js`, `routes/auth.js` | Cuenta inicial, sesiones y autorización |
 | `server/routes/`, `server/services/` | Contratos HTTP y reglas/consultas de negocio |
@@ -134,6 +134,10 @@ módulos o cambiar el alcance. `/clean` no sustituye este protocolo documental.
   No extender el permiso a futuros datos operativos o a despliegues automáticos.
 
 ## 8. Pruebas
+
+QENTE-006 mantiene validación funcional/visual manual; solo se autorizaron
+comprobaciones técnicas imprescindibles de seguridad, migraciones, integridad y
+ausencia de cambios involuntarios de stock. Ver [QENTE-006](QENTE-006.md).
 
 **Política específica de QENTE-004-C:** no ejecutar pruebas funcionales
 automatizadas, UI, E2E ni suites generales. Solo comprobaciones imprescindibles

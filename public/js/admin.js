@@ -4,7 +4,8 @@
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
 import { cargarInventario } from './inventario.js?v=qente-004-c';
 import { gestionarCategorias } from './categorias.js?v=qente-005-b';
-import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-005-c';
+import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-006';
+import { cargarRecetas } from './recetas.js?v=qente-006';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
@@ -158,6 +159,7 @@ function navegarModulo(destino, vistaDashboard = 'resumen') {
   if (destino === 'productos') cargarProductos();
   if (destino === 'ventas') cargarPedidos();
   if (destino === 'inventario') cargarInventario();
+  if (destino === 'recetas') cargarRecetas();
 }
 
 function navegarVista(destino) {
@@ -181,6 +183,14 @@ document.getElementById('inventario-proveedores')?.addEventListener('click', () 
 });
 document.getElementById('inventario-entradas').addEventListener('click', () => navegarModulo('compras'));
 document.getElementById('inventario-consultar-mermas').addEventListener('click', () => navegarModulo('reportes'));
+document.addEventListener('qente:abrir-producto-receta', async (evento) => {
+  navegarModulo('productos');
+  try {
+    await cargarProductos();
+    const producto = await apiAdmin.obtenerProducto(evento.detail.productoId);
+    abrirModalProducto(producto);
+  } catch (e) { toast(e.message, 'error'); }
+});
 
 // Conserva los accesos "Ver todos" dentro del resumen.
 document.addEventListener('click', (evento) => {

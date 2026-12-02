@@ -46,7 +46,8 @@ PostgreSQL es una posible evolución futura, **no el motor de esta etapa**.
 - `productos.categoria` y `productos.precio` son espejos de compatibilidad,
   protegidos por triggers. No tratarlos como fuentes independientes de edición.
 - Navegación administrativa de diez módulos en la misma página. Inventario físico
-  separado de catálogo comercial. Sin vínculos de consumo implementados.
+  separado de catálogo comercial. QENTE-006 configura consumos por presentación;
+  no ejecuta descuentos ni integra Ventas todavía.
 
 ### Tablas principales
 
@@ -54,14 +55,21 @@ PostgreSQL es una posible evolución futura, **no el motor de esta etapa**.
 |---|---|
 | Comercial | `productos`, `categorias_producto`, `presentaciones_producto` |
 | Inventario | `insumos`, `categorias_insumo`, `unidades_medida`, `movimientos_inventario`, `operaciones_alta_inventario` |
+| Composición comercial | `recetas_presentacion`, `ingredientes_receta`, `vinculaciones_directas` |
 | Herramientas históricas | `pedidos`, `pedido_items`, `mensajes` |
 | Seguridad | `administradores`, `sesiones_admin` |
 | Evolución | `migraciones_qente` |
 
-Ver 005-B/005-C para columnas, restricciones y endpoints. La presencia de
-`tipo` directo/preparado no implementa relaciones artículo/receta.
+Ver 005-B/005-C/006 para columnas, restricciones y endpoints. El tipo
+directo/preparado determina la modalidad de composición por presentación en 006.
 
 ## 3. Persistencia: decisión, evidencia y objetivo
+
+**Actualización QENTE-006:** el propietario confirma datos conservados en
+almacenamiento persistente de Railway. Sin inspección técnica remota nueva ni
+cambios de infraestructura en esta sesión. Las evidencias/objetivos históricos
+siguientes no describen necesariamente el entorno actual. No reinicializar bases
+existentes basándose en permisos anteriores de datos de prueba.
 
 **Decisión aprobada:** conservar SQLite e independizar sus archivos del ciclo de
 despliegue mediante volumen persistente; PostgreSQL pospuesto.
@@ -160,6 +168,7 @@ Registro ordenado actual en `server/almacenamiento.js`:
 | `QENTE-005-B` | `server/migrations/catalogo.js` | Categorías relacionales, actividad y tipos comerciales |
 | `QENTE-005-C` | `server/migrations/presentaciones.js` | Presentaciones, predeterminada y precio espejo |
 | `QENTE-004-C` | `server/migrations/inventario.js` | Movimientos inmutables, apertura conservadora e idempotencia de altas |
+| `QENTE-006` | `server/migrations/recetas.js` | Recetas/ingredientes y vínculos por presentación, revisiones e integridad de tipos |
 
 Versiones con fecha en `migraciones_qente`; sin pendientes no repetir DDL ni
 inserciones base. Bases que ya tienen B/C pueden necesitar adoptar BASE-001;
@@ -195,6 +204,28 @@ comercial ni análisis. `public/js/movimientos.js` maneja formularios e historia
 los enlaces a destinos pendientes reutilizan `navegarModulo` de `admin.js`.
 Contratos/migración y límites en [QENTE-004-C](QENTE-004-C.md).
 Migración verificada solo en temporal; no aplicada sobre base operativa.
+
+### Composición comercial — QENTE-006
+
+`services/recetas.js` recibe conexión mediante `crearServicioRecetas(db)`, sin
+efectos de apertura al importarse. Usa conversiones/aritmética de Inventario y
+conteo de Presentaciones; cantidades y unidades ingresadas persistidas, costos y
+base convertida consultados en tiempo actual, no duplicados en tablas nuevas.
+Guardar usa `BEGIN IMMEDIATE`: desactiva revisión anterior, inserta nueva cabecera/
+detalle y conserva todo el histórico; revisión esperada contra conflictos.
+
+`obtenerConsumoPresentacion(id)` devuelve composición válida y costos para futura
+integración con Ventas, **sin verificar suficiencia ni descontar stock**.
+Las desactivaciones de entidades relacionadas se identifican al leer, no borran
+configuraciones. Trigger y validación de Productos bloquean cambio de tipo con
+composiciones incompatibles activas.
+
+`routes/admin.js` monta `/recetas` tras autenticación; API incluye consulta, cálculo
+de borradores, copia independiente, revisiones y estado. Presentaciones añade
+resumen de configuración. `public/js/recetas.js` maneja módulo y editor compartido;
+eventos integran Presentaciones y navegación de `admin.js`. El frontend no tiene
+otra implementación de conversiones. Filtrado de configuración/costos vivos antes
+de paginar en backend; 10 por página. Contratos completos: [QENTE-006](QENTE-006.md).
 
 ## 7. Respaldos, WAL y recuperación
 
@@ -241,6 +272,8 @@ volumen, traslado o base nueva y arranque): [FIX-01](incidencias/QENTE-INC-002-F
 Cambios de volumen, variables, start command y push pueden disparar despliegues.
 No aplicarlos automáticamente por leer esta guía.
 
-**INC-002 permanece abierta** hasta demostrar con el propietario que un dato
+**Nota histórica de INC-002:** el criterio original era demostrar con el propietario que un dato
 autorizado sobrevive a un despliegue real. `/clean`, recarga de navegador,
 aprobación del diseño o pruebas temporales locales no demuestran ese resultado.
+En 006 el propietario confirma persistencia; no hay inspección remota nueva ni
+constancia adicional de recuperación de bases antiguas. Ver nota vigente de incidencia.

@@ -1,5 +1,13 @@
 # QENTE-INC-002 — Diagnóstico crítico de persistencia
 
+> **Actualización QENTE-006 (2026-12-02):** el propietario confirma que los datos
+> se mantienen en almacenamiento persistente de Railway. Esta confirmación
+> prevalece sobre la incertidumbre operativa histórica; no se inspeccionó Railway
+> ni se cambió infraestructura en 006. No reinicializar/descartar bases actuales
+> basándose en la autorización anterior de datos de prueba. Cierre documental
+> formal pendiente; no se declara recuperación de archivos antiguos ni se infiere
+> aceptación de módulos funcionales. Los pasos siguientes son históricos.
+
 > **Actualización documental QENTE-DOC-001 (2026-12-02):** el propietario autorizó
 > descartar los datos actuales de prueba e inicializar una base nueva. No se
 > ejecutó esa operación en esta intervención; montaje, inicialización,

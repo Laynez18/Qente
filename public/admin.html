@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
-  <link rel="stylesheet" href="/css/inventario.css?v=qente-004-c">
+  <link rel="stylesheet" href="/css/inventario.css?v=qente-006">
   <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
@@ -217,7 +217,7 @@
               <button type="button" class="inventario-primary" id="btn-nuevo-producto">+ Agregar producto</button>
             </div>
           </header>
-          <p id="productos-pendiente" class="inventario-note">Presentaciones personalizadas dentro de cada producto. Recetas: pendientes de implementación.</p>
+          <p id="productos-pendiente" class="inventario-note">Configura las recetas y vinculaciones con Inventario desde cada presentación. No se descuentan existencias.</p>
           <p id="productos-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-stats">
             <article class="inventario-stat">
@@ -498,10 +498,27 @@
           <p>Gestiona órdenes, adquisiciones, recepción física y reposición de artículos.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
-        <section id="modulo-recetas" class="admin-placeholder oculto" data-admin-modulo aria-label="Recetas">
-          <h2>Recetas</h2>
-          <p>Relaciona productos comerciales y sus presentaciones con artículos, cantidades de consumo y costos de preparación.</p>
-          <p>Módulo pendiente de desarrollo.</p>
+        <section id="modulo-recetas" class="inventario oculto" data-admin-modulo aria-label="Recetas">
+          <header class="inventario-header"><div><h2>Recetas</h2><p>Composición por presentación y costos vigentes de Inventario. Configurar no modifica existencias.</p></div><button type="button" class="inventario-primary" id="recetas-crear">+ Crear receta</button></header>
+          <div class="inventario-stats">
+            <article class="inventario-stat"><div><h3>Productos preparados</h3><strong id="recetas-productos">—</strong></div></article>
+            <article class="inventario-stat"><div><h3>Recetas configuradas</h3><strong id="recetas-configuradas">—</strong></div></article>
+            <article class="inventario-stat"><div><h3>Presentaciones sin receta</h3><strong id="recetas-pendientes">—</strong></div></article>
+            <article class="inventario-stat"><div><h3>Vinculaciones directas</h3><strong id="recetas-directas">—</strong></div></article>
+          </div>
+          <p class="inventario-note">Indicadores sobre productos/presentaciones activos y configuraciones activas; una configuración puede requerir revisión si un artículo se desactiva. El listado permite consultar también presentaciones inactivas.</p>
+          <p id="recetas-error" class="inventario-error oculto" role="alert"></p>
+          <div class="inventario-card">
+            <form id="recetas-filtros" class="inventario-toolbar">
+              <label>Buscar <input type="search" name="q" maxlength="150" placeholder="Producto o presentación"></label>
+              <label>Producto <select name="producto_id" id="recetas-producto"><option value="">Todos</option></select></label>
+              <label>Categoría <select name="categoria_id" id="recetas-categoria"><option value="">Todas</option></select></label>
+              <label>Configuración <select name="estado"><option value="">Todas</option><option value="pendiente">Pendiente</option><option value="configurada">Configurada</option><option value="inactiva">Desactivada</option><option value="invalida">Requiere revisión</option></select></label>
+              <button class="inventario-secondary" type="submit">Filtrar</button>
+            </form>
+            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto</th><th>Presentación</th><th>Ingredientes</th><th>Costo estimado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="recetas-filas"></tbody></table></div>
+            <footer class="inventario-list__footer"><span id="recetas-registros"></span><nav class="inventario-pagination" aria-label="Paginación de recetas"><button type="button" id="recetas-anterior">Anterior</button><span id="recetas-pagina"></span><button type="button" id="recetas-siguiente">Siguiente</button></nav></footer>
+          </div>
         </section>
         <section id="modulo-usuarios" class="admin-placeholder oculto" data-admin-modulo aria-label="Usuarios y roles">
           <h2>Usuarios y roles</h2>
@@ -595,7 +612,7 @@
           <p id="presentaciones-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-table-wrap">
             <table class="inventario-table">
-              <thead><tr><th scope="col">Nombre</th><th scope="col">Cantidad/capacidad</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Predeterminada</th><th scope="col">Acciones</th></tr></thead>
+              <thead><tr><th scope="col">Nombre</th><th scope="col">Cantidad/capacidad</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Predeterminada</th><th scope="col">Configuración de Inventario</th><th scope="col">Acciones</th></tr></thead>
               <tbody id="presentaciones-filas"></tbody>
             </table>
           </div>
@@ -643,6 +660,31 @@
       </div>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-004-c"></script>
+  <div class="inventario">
+    <dialog id="receta-modal" class="inventario-modal receta-modal" aria-labelledby="receta-titulo">
+      <div class="inventario-modal__header"><h2 id="receta-titulo">Configurar receta</h2><button type="button" id="receta-cerrar" aria-label="Cerrar composición">✕</button></div>
+      <form id="receta-form">
+        <fieldset id="receta-campos">
+          <div class="form-grilla">
+            <div class="campo"><label for="receta-producto">Producto preparado *</label><select id="receta-producto" required></select></div>
+            <div class="campo"><label for="receta-presentacion">Presentación *</label><select id="receta-presentacion" required></select></div>
+          </div>
+          <p id="receta-estado" class="inventario-note"></p>
+          <div id="receta-copia"><label for="receta-origen">Copiar composición de otra presentación del mismo producto</label><select id="receta-origen"><option value="">Selecciona origen</option></select><button type="button" id="receta-copiar" class="inventario-secondary">Copiar a este borrador</button></div>
+          <div class="campo"><label for="receta-buscar">Buscar artículo activo de Inventario</label><input type="search" id="receta-buscar" maxlength="150" placeholder="Buscar por nombre…"></div>
+          <div id="receta-resultados" aria-live="polite"></div>
+          <nav class="inventario-pagination" aria-label="Búsqueda de artículos"><button type="button" id="receta-art-anterior">Anterior</button><span id="receta-art-pagina"></span><button type="button" id="receta-art-siguiente">Siguiente</button></nav>
+          <p class="inventario-note" id="receta-nota-articulos">Las cantidades representan consumo por una presentación vendida, no su capacidad comercial. Se permite configurar sin stock disponible.</p>
+          <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Artículo</th><th>Cantidad requerida</th><th>Unidad</th><th>Equivalencia / costo unitario / costo calculado</th><th>Acción</th></tr></thead><tbody id="receta-ingredientes"></tbody></table></div>
+          <p id="receta-totales" class="inventario-note" aria-live="polite"></p>
+          <p class="inventario-note">La diferencia y el margen bruto estimados no son utilidad neta: no incluyen mano de obra, servicios ni otros gastos. Precio comercial: se edita exclusivamente en Productos.</p>
+          <button type="button" id="receta-calcular" class="inventario-secondary">Consultar costos vigentes</button>
+          <p id="receta-error" class="inventario-error oculto" role="alert"></p>
+          <div class="inventario-modal__footer"><button type="button" id="receta-desactivar" class="inventario-secondary">Desactivar</button><button type="submit" id="receta-guardar" class="inventario-primary">Guardar composición</button></div>
+        </fieldset>
+      </form>
+    </dialog>
+  </div>
+  <script type="module" src="/js/admin.js?v=qente-006"></script>
 </body>
 </html>

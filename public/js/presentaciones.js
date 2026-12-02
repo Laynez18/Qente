@@ -1,4 +1,4 @@
-import { apiPresentaciones } from './api.js?v=qente-005-c';
+import { apiPresentaciones } from './api.js?v=qente-006';
 import { formatoMoneda, toast } from './util.js';
 
 const porId = (id) => document.getElementById(id);
@@ -39,11 +39,13 @@ function renderizar() {
   registros.forEach((p) => {
     const fila = filas.insertRow();
     [p.nombre, `${cantidades.format(p.cantidad)} ${p.abreviatura}`, formatoMoneda.format(p.precio_centimos / 100),
-      p.estado ? 'Activa' : 'Inactiva', p.predeterminada ? 'Sí' : 'No'].forEach((texto) => {
+      p.estado ? 'Activa' : 'Inactiva', p.predeterminada ? 'Sí' : 'No',
+      `${p.configuracion.estado}${p.configuracion.errores.length ? ` · ${p.configuracion.errores.join('. ')}` : ''}`].forEach((texto) => {
       fila.insertCell().textContent = texto;
     });
     const acciones = fila.insertCell();
     const opciones = [['editar','Editar'],['estado',p.estado ? 'Desactivar' : 'Reactivar']];
+    if (p.configuracion.tipo) opciones.push(['composicion', p.configuracion.tipo === 'directo' ? 'Vincular Inventario' : 'Configurar receta']);
     if (p.estado && !p.predeterminada) opciones.push(['predeterminada','Usar como predeterminada']);
     opciones.forEach(([accion,texto]) => {
       const boton = document.createElement('button');
@@ -57,7 +59,7 @@ function renderizar() {
   });
   if (!registros.length) {
     const celda = filas.insertRow().insertCell();
-    celda.colSpan = 6;
+    celda.colSpan = 7;
     celda.textContent = 'Sin presentaciones registradas.';
   }
 }
@@ -154,10 +156,15 @@ filas.addEventListener('click', (evento) => {
     guardar.textContent = 'Guardar cambios';
     error();
     nombre.focus();
+  } else if (boton.dataset.accion === 'composicion') {
+    document.dispatchEvent(new CustomEvent('qente:configurar-presentacion', { detail: { presentacionId: p.id } }));
   } else if (boton.dataset.accion === 'predeterminada') {
     operar(() => apiPresentaciones.predeterminada(productoActual,p.id));
   } else {
     if (p.estado && !confirm(`¿Desactivar "${p.nombre}"? Si es predeterminada se asignará otra activa, si existe.`)) return;
     operar(() => apiPresentaciones.estado(productoActual,p.id,p.estado ? 0 : 1));
   }
+});
+document.addEventListener('qente:composicion-actualizada', () => {
+  if (productoActual && !ocupado) cargar().catch((e) => error(e.message));
 });

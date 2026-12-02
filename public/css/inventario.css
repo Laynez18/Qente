@@ -145,3 +145,9 @@
 .inventario .historial-modal { width: min(1200px, 96vw); max-width: 96vw; }
 #historial-filtros { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 #movimiento-form .campo { margin-bottom: 12px; }
+.inventario .receta-modal { width: min(1100px, 96vw); max-width: 96vw; }
+#receta-campos { border: 0; padding: 0; min-width: 0; }
+#receta-copia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+#receta-resultados { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+#receta-ingredientes input { width: 140px; }
+#receta-totales { padding: 14px 0; font-weight: 600; }

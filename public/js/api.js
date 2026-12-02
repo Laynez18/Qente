@@ -67,6 +67,17 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiRecetas = {
+  listar: (params, signal) => peticion(`/admin/recetas?${new URLSearchParams(params)}`, { signal }),
+  resumen: () => peticion('/admin/recetas/resumen'),
+  catalogos: () => peticion('/admin/recetas/catalogos'),
+  articulos: (params, signal) => peticion(`/admin/recetas/articulos?${new URLSearchParams(params)}`, { signal }),
+  obtener: (id) => peticion(`/admin/recetas/presentaciones/${id}`),
+  calcular: (id, datos) => peticion(`/admin/recetas/presentaciones/${id}/calcular`, { method: 'POST', body: datos }),
+  copiar: (id, origen_id) => peticion(`/admin/recetas/presentaciones/${id}/copiar`, { method: 'POST', body: { origen_id } }),
+  guardar: (id, datos) => peticion(`/admin/recetas/presentaciones/${id}`, { method: 'PUT', body: datos }),
+  estado: (id, revision_id, estado) => peticion(`/admin/recetas/presentaciones/${id}/estado`, { method: 'PATCH', body: { revision_id, estado } }),
+};
 export const apiPresentaciones = {
   listar: (productoId, signal) => peticion(`/admin/productos/${productoId}/presentaciones`, { signal }),
   crear: (productoId, datos) => peticion(`/admin/productos/${productoId}/presentaciones`, { method: 'POST', body: datos }),

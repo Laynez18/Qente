@@ -29,8 +29,8 @@ Referencias: [005-B](QENTE-005-B.md), [005-C](QENTE-005-C.md).
 - Un catálogo comercial, no una tabla/producto duplicado por tamaño.
 - Nombre y categoría comercial activa obligatorios al registrar.
 - Nuevos productos requieren tipo `directo` o `preparado`; legados sin clasificar
-  mantienen `NULL` hasta clasificación explícita. El tipo ya existe como dato,
-  **no** como vínculo a stock o receta.
+  mantienen `NULL` hasta clasificación explícita.
+  Los vínculos/recetas se configuran por presentación desde QENTE-006.
 - `estado` activo/inactivo es independiente de `disponible`.
   Inactivos no aparecen en la vitrina ni se agregan a pedidos públicos habilitados.
   Disponibilidad comercial no equivale a existencia física.
@@ -219,16 +219,46 @@ su integración completa aún no existe.
 - Consulta pública por ID de pedido conserva un riesgo histórico de enumeración/
   datos personales documentado en 001; no darlo por corregido sin intervención.
 
-## 8. Diseño aprobado futuro — no implementado ni habilitado por este documento
+## 8. Recetas y vinculación comercial — vigente en QENTE-006
+
+Referencia: [QENTE-006](QENTE-006.md), implementación local pendiente de validación
+manual y aceptación del propietario.
+
+- Venta directa: cada presentación vincula exactamente un artículo activo,
+  cantidad consumida y unidad compatible; varias presentaciones pueden compartir
+  artículo con cantidades diferentes. Gestión desde Presentaciones en Productos.
+- Preparado: una receta activa por presentación, al menos un ingrediente (máximo
+  técnico 100), sin duplicar artículos ni productos por tamaños.
+- No se permiten recetas en directo ni vínculos directos en preparado. Cambio de
+  tipo exige desactivar primero composiciones incompatibles; no se borran.
+- Cantidades positivas, finitas, hasta 10^12; conteo entero, también al convertir
+  a base. Artículos/presentaciones activos al guardar/activar, sin exigir stock.
+- Cantidad/unidad ingresadas se conservan. Equivalencias y costos se calculan
+  con el servicio central y base/costo vigentes de Inventario, sin cambiar su base,
+  crear stocks o costos duplicados ni redondear prematuramente.
+- Costo faltante → costo total incompleto/desconocido, no cero. Precio comercial
+  solo se modifica en Productos. Diferencia y margen bruto son estimados, no
+  utilidad neta; precio cero no tiene margen porcentual calculable.
+- Copiar composición entre presentaciones del mismo preparado crea un borrador
+  independiente, no modifica el origen y requiere guardar en destino.
+- Editar conserva revisión anterior e ingredientes; baja/reactivación lógica.
+  Sin DELETE ni sobrescritura de detalles históricos. Control de revisión esperada
+  previene guardado sobre versión obsoleta.
+- Presentaciones/productos/categorías o artículos inactivos invalidan el uso
+  operativo de composición activa. Mostrar pendientes, desactivadas e inválidas,
+  sin reparar/borrar automáticamente relaciones.
+- Crear/editar/copiar/desactivar/reactivar **no modifica existencias ni movimientos**.
+  Operación interna obtiene consumos/costos por presentación para Ventas futura,
+  sin descuento, reserva ni integración comercial ejecutada.
+- Módulo Recetas: búsqueda/filtros producto/categoría/configuración, 10 por página,
+  incluye preparados sin receta. Desde Recetas se abre el producto asociado.
+
+## 9. Diseño aprobado futuro — no implementado ni habilitado por este documento
 
 Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
 
-- **Venta directa:** vincular producto comercial con artículo y cantidad de consumo,
-  sin exigir receta de preparación.
-- **Producto preparado:** receta con artículos, cantidades y unidades; Productos
-  y Recetas deben consultar la misma composición, sin duplicarla.
-- **Receta por presentación comercial:** tamaños propios pueden tener composiciones
-  y precios diferentes. No imponer tamaños universales.
+- **Vinculaciones/recetas:** implementadas por presentación en 006; no implican
+  descuento comercial ni implementación de Ventas.
 - **Existencias únicas:** un artículo puede ser ingrediente y venta directa sin
   crear stocks separados por uso comercial.
 - **Compra/recepción:** presentaciones de compra independientes de venta; una
@@ -241,7 +271,7 @@ Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
   preparación en Recetas, precios en Productos y márgenes/pérdidas en Reportes.
 - Considerar posteriormente envases abiertos/cerrados, lotes y vencimientos.
 
-## 9. Propuestas y decisiones por definir
+## 10. Propuestas y decisiones por definir
 
 004-C aprueba las conversiones iniciales, no redondeo prematuro, mermas, ajustes,
 trazabilidad y prohibición de stock negativo descritas arriba.

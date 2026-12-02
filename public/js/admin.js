@@ -6,7 +6,7 @@ import { cargarInventario } from './inventario.js?v=qente-ui-003';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-ui-003';
 import { cargarRecetas } from './recetas.js?v=qente-ui-003';
-import { cargarProveedores } from './proveedores.js?v=qente-007';
+import { cargarProveedores } from './proveedores.js?v=qente-007-fix-02';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 

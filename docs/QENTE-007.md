@@ -1,5 +1,49 @@
 # QENTE-007 — Proveedores y catálogo de abastecimiento
 
+## QENTE-007-FIX-02 — Cohesión de ficha, formularios y relaciones
+
+Referencia directa: `docs/QENTE-006-A.md` y editor/CSS actuales de Recetas,
+consultados sin modificarlos. El propietario informa que Proveedores funciona;
+esta mejora de experiencia queda **pendiente de validación manual**.
+
+- Ficha con identificación/contacto, notas informativas destacadas y relaciones
+  en el mismo entorno. Formulario del proveedor por secciones, modalidades y
+  contacto compartido; datos ocultos y confirmaciones conservados.
+- Editor único de ofertas más amplio, panel de captura y resumen lateral dinámico
+  (en móvil pasa al flujo). Los equivalentes siguen calculados por el backend.
+  Editar desde la lista inferior reutiliza el mismo dialog, sin superponer otro;
+  cambiar un borrador solicita confirmación. Guardar/Cancelar vuelve a la ficha
+  del proveedor seleccionado, conservando búsquedas, página y posición.
+- Sección **«Artículos relacionados» permanentemente debajo del formulario**:
+  artículo, presentación, cantidad/unidad, precio/equivalente, fecha, estado y
+  edición/baja/reactivación. Buscador independiente y cinco ofertas por página,
+  también en la ficha; los listados generales mantienen diez.
+- Búsqueda dinámica de Inventario con cinco resultados, selección señalada,
+  número real de ofertas por artículo (incluidas inactivas), acciones «Relacionar»
+  o «Nueva presentación». Coincidencias de presentación muestran el registro
+  existente y facilitan editar/reactivar; la unicidad sigue validada en backend.
+- Tras escribir se refrescan relaciones, contadores e indicadores sin recargar
+  la página ni sustituir el formulario durante cálculos/cambios de estado.
+  Se conserva el control de versión: solo se avanza la versión del borrador por
+  un cambio de estado propio que no encubra una edición concurrente.
+
+**Sin contratos nuevos:** se recorren las páginas existentes de diez ofertas del
+proveedor para contar todas sus relaciones y buscar/paginar cinco en memoria.
+Los resultados de Inventario se subdividen en dos páginas visuales de cinco por
+lote existente. Esto puede requerir más lecturas para proveedores con muchas
+ofertas; no se contabiliza solo la página visible. Caché de presentación invalidada
+tras escrituras, solicitudes cancelables y respuestas obsoletas ignoradas.
+No tablas, reglas, conversiones duplicadas, Compras ni cambios en otros gestores.
+
+Archivos: `public/js/proveedores.js`, `public/css/proveedores.css`; únicamente
+versionado en `public/js/admin.js` y `public/admin.html`, este informe y estado.
+Comprobaciones: sintaxis JS, referencias/importaciones/IDs, delimitadores CSS y
+`git diff --check`. Sin ejecutar frontend, pruebas UI/E2E, suites, servidor o BD.
+Pendiente manual: cinco resultados/ofertas con más de diez registros, búsquedas
+independientes, selección y nuevas presentaciones, coincidencia inactiva, edición/
+cancelación con retorno, cambios de estado sin perder borrador, errores y móvil.
+Sin commits, push ni despliegues; detenerse para validación del propietario.
+
 ## Corrección visual de distribución — QENTE-007-LAYOUT-01
 
 Se corrige exclusivamente `public/css/proveedores.css` (versionado en

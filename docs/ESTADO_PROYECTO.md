@@ -6,6 +6,17 @@ Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
+**QENTE-007-FIX-02:** integración visual/dinámica de Proveedores tomando Recetas
+como referencia. Ficha cohesionada, formularios por secciones y editor amplio con
+resumen; «Artículos relacionados» permanente bajo el editor, buscador propio y
+cinco ofertas/resultados visibles, sin cambiar las páginas API de diez. Etiquetas
+de artículos ya relacionados, nuevas presentaciones y acceso a reactivación.
+Contexto/borradores conservados y refresco tras operaciones sin recargar página.
+Solo gestor/CSS de Proveedores, versiones de carga y documentación; sin backend,
+BD, contratos, reglas o cambios en otros módulos. Sintaxis/revisión estática,
+sin ejecución UI/funcional. Detalle en [QENTE-007](QENTE-007.md).
+**Pendiente de validación del propietario**, sin commits/push/despliegues.
+
 **Corrección posterior QENTE-007-LAYOUT-01:** distribución visual de Proveedores
 ajustada localmente para ocupar el ancho administrativo, contener tablas y adaptar
 indicadores/filtros/formularios/ficha. Solo CSS propio y versión de carga; detalle

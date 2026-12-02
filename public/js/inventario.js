@@ -28,6 +28,8 @@ let peticionActual;
 let version = 0;
 let catalogosPendientes;
 let idEdicion = null;
+// El PUT actual reemplaza imagen_url: conservarla aunque ya no sea un campo visible.
+let imagenConservada = '';
 let guardando = false;
 let temporizadorBusqueda;
 
@@ -91,17 +93,6 @@ function renderizarFilas(datos) {
       boton.dataset.id = insumo.id;
       boton.dataset.nombre = insumo.nombre;
     });
-    if (/^https?:\/\//i.test(insumo.imagen_url)) {
-      const contenedor = fila.querySelector('.inventario-product__image');
-      const respaldo = contenedor.firstElementChild.cloneNode(true);
-      const imagen = document.createElement('img');
-      imagen.alt = '';
-      imagen.loading = 'lazy';
-      imagen.referrerPolicy = 'no-referrer';
-      imagen.addEventListener('error', () => imagen.replaceWith(respaldo), { once: true });
-      imagen.src = insumo.imagen_url;
-      contenedor.replaceChildren(imagen);
-    }
     return fila;
   });
   tabla.replaceChildren(...filas);
@@ -198,6 +189,7 @@ async function abrirFormulario(id = null) {
   const insumo = id ? await apiInventario.obtener(id) : null;
   if (porId('modulo-inventario').classList.contains('oculto')) return;
   idEdicion = id;
+  imagenConservada = insumo?.imagen_url ?? '';
   formulario.reset();
   [...formulario.elements].forEach((elemento) => elemento.setCustomValidity?.(''));
   mostrarError(errorFormulario, '');
@@ -207,7 +199,7 @@ async function abrirFormulario(id = null) {
   porId('inventario-modal-titulo').textContent = id ? 'Editar artículo' : 'Agregar artículo';
   guardar.textContent = id ? 'Guardar cambios' : 'Guardar artículo';
   if (insumo) {
-    ['nombre', 'categoria_id', 'unidad_medida_id', 'stock_minimo', 'costo_unitario', 'imagen_url', 'descripcion']
+    ['nombre', 'categoria_id', 'unidad_medida_id', 'stock_minimo', 'costo_unitario', 'descripcion']
       .forEach((nombre) => { campo(nombre).value = insumo[nombre] ?? ''; });
     campo('stock_inicial').value = insumo.stock_actual;
   }
@@ -260,7 +252,7 @@ formulario.addEventListener('submit', async (evento) => {
     unidad_medida_id: Number(campo('unidad_medida_id').value),
     stock_minimo: Number(campo('stock_minimo').value),
     costo_unitario: campo('costo_unitario').value === '' ? null : Number(campo('costo_unitario').value),
-    imagen_url: campo('imagen_url').value.trim(),
+    imagen_url: imagenConservada,
     descripcion: campo('descripcion').value.trim(),
   };
   if (!idEdicion) datos.stock_inicial = Number(campo('stock_inicial').value);

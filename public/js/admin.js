@@ -2,7 +2,7 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiProductos, apiAuth } from './api.js?v=qente-004-b';
-import { cargarInventario } from './inventario.js?v=qente-003-a';
+import { cargarInventario } from './inventario.js?v=qente-005-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
@@ -231,59 +231,181 @@ async function cargarResumen() {
 }
 
 // ------------------------------------------------------------- Productos ---
-async function cargarProductos() {
-  const contenedor = document.getElementById('tabla-productos');
-  contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
+const busquedaProductos = document.getElementById('productos-busqueda');
+const categoriaProductos = document.getElementById('productos-categoria');
+const estadoProductos = document.getElementById('productos-estado');
+let paginaProductos = 1;
+let productosListos = false;
+let versionProductos = 0;
+const PRODUCTOS_POR_PAGINA = 10;
 
+function urlImagenProducto(valor) {
+  if (typeof valor !== 'string' || !valor.trim()) return '';
   try {
-    const productos = await apiProductos.listar();
-
-    contenedor.innerHTML = `
-      <table class="tabla tabla--compacta">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Categoría</th>
-            <th class="numero">Precio</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${productos
-            .map(
-              (p) => `
-            <tr>
-              <td>
-                <strong>${escapar(p.nombre)}</strong>
-                ${p.destacado ? '<span class="badge badge--activo" style="margin-left:6px">★</span>' : ''}
-                <br><span style="color:var(--gris);font-size:0.82rem">${escapar(p.descripcion)}</span>
-              </td>
-              <td>${escapar(p.categoria)}</td>
-              <td class="numero">${formatoMoneda.format(p.precio)}</td>
-              <td>
-                <span class="badge ${p.disponible ? 'badge--activo' : 'badge--inactivo'}">
-                  ${p.disponible ? 'Disponible' : 'Agotado'}
-                </span>
-              </td>
-              <td>
-                <div class="acciones">
-                  <button class="icono-btn" data-editar="${p.id}" title="Editar">✏️</button>
-                  <button class="icono-btn icono-btn--peligro" data-borrar="${p.id}" title="Eliminar">🗑️</button>
-                </div>
-              </td>
-            </tr>`
-            )
-            .join('')}
-        </tbody>
-      </table>`;
-
-    // Guardar los datos para el modal de edición.
-    contenedor._productos = productos;
-  } catch (error) {
-    contenedor.innerHTML = `<p>${escapar(error.message)}</p>`;
+    const url = new URL(valor.trim(), window.location.origin);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
   }
 }
+
+function renderizarProductos() {
+  if (!productosListos) return;
+  const contenedor = document.getElementById('tabla-productos');
+  const todos = contenedor._productos || [];
+  const termino = busquedaProductos.value.trim().toLocaleLowerCase('es');
+  // Filtrar el catálogo completo antes de recortar la página visible.
+  const filtrados = todos.filter((p) =>
+    p.nombre.toLocaleLowerCase('es').includes(termino) &&
+    (!categoriaProductos.value || p.categoria === categoriaProductos.value) &&
+    (estadoProductos.value === '' || Number(p.disponible) === Number(estadoProductos.value))
+  );
+  const paginas = Math.max(1, Math.ceil(filtrados.length / PRODUCTOS_POR_PAGINA));
+  paginaProductos = Math.min(paginaProductos, paginas);
+  const inicio = (paginaProductos - 1) * PRODUCTOS_POR_PAGINA;
+  const visibles = filtrados.slice(inicio, inicio + PRODUCTOS_POR_PAGINA);
+  contenedor.innerHTML = `
+    <table class="inventario-table">
+      <caption class="sr-only">Catálogo comercial</caption>
+      <thead><tr>
+        <th scope="col">Imagen</th><th scope="col">Nombre del producto</th>
+        <th scope="col">Categoría comercial</th><th scope="col">Tipo de producto</th>
+        <th scope="col">Presentaciones</th><th scope="col">Precio de venta</th>
+        <th scope="col">Estado</th><th scope="col">Acciones</th>
+      </tr></thead>
+      <tbody>${visibles.length ? visibles.map((p) => `
+        <tr>
+          <td><span class="producto-miniatura" data-producto-imagen="${p.id}" role="img" aria-label="Sin imagen">
+            <svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg>
+          </span></td>
+          <td><strong>${escapar(p.nombre)}</strong>
+            ${p.destacado ? '<span class="badge badge--activo" title="Destacado">★</span>' : ''}
+            <span class="producto-descripcion">${escapar(p.descripcion)}</span>
+          </td>
+          <td>${escapar(p.categoria)}</td>
+          <td><span class="producto-pendiente">Pendiente</span></td>
+          <td><span class="producto-pendiente">Pendiente</span></td>
+          <td>${formatoMoneda.format(p.precio)}</td>
+          <td><span class="badge ${p.disponible ? 'badge--activo' : 'badge--inactivo'}">${p.disponible ? 'Disponible' : 'No disponible'}</span></td>
+          <td><div class="acciones">
+            <button type="button" class="icono-btn" data-editar="${p.id}" aria-label="Editar producto" title="Editar">✏️</button>
+            <button type="button" class="icono-btn icono-btn--peligro" data-borrar="${p.id}" aria-label="Eliminar producto" title="Eliminar">🗑️</button>
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="8" class="inventario-empty-cell">No hay productos que coincidan con la búsqueda y los filtros.</td></tr>'}
+      </tbody>
+    </table>`;
+
+  // Crear imágenes solo para esta página; el resto del catálogo no tiene nodos img.
+  visibles.forEach((producto) => {
+    const url = urlImagenProducto(producto.imagen);
+    if (!url) return;
+    const marcador = contenedor.querySelector(`[data-producto-imagen="${producto.id}"]`);
+    const respaldo = marcador.firstElementChild.cloneNode(true);
+    const imagen = document.createElement('img');
+    imagen.alt = '';
+    imagen.loading = 'lazy';
+    imagen.decoding = 'async';
+    imagen.referrerPolicy = 'no-referrer';
+    imagen.addEventListener('error', () => {
+      marcador.replaceChildren(respaldo);
+      marcador.setAttribute('aria-label', 'Imagen no disponible');
+    }, { once: true });
+    marcador.setAttribute('aria-label', `Imagen de ${producto.nombre}`);
+    imagen.src = url;
+    marcador.replaceChildren(imagen);
+  });
+  document.getElementById('productos-total').textContent = todos.length;
+  document.getElementById('productos-resultados').textContent = filtrados.length
+    ? `Mostrando ${inicio + 1}–${inicio + visibles.length} de ${filtrados.length} resultados · ${todos.length} registrados`
+    : `0 resultados · ${todos.length} registrados`;
+  document.getElementById('productos-anterior').disabled = paginaProductos <= 1;
+  document.getElementById('productos-siguiente').disabled = paginaProductos >= paginas;
+  const numeros = document.getElementById('productos-numeros');
+  numeros.replaceChildren();
+  const mostrar = new Set([1, paginas]);
+  for (let n = Math.max(1, paginaProductos - 2); n <= Math.min(paginas, paginaProductos + 2); n++) mostrar.add(n);
+  let anterior = 0;
+  [...mostrar].sort((a, b) => a - b).forEach((n) => {
+    if (anterior && n > anterior + 1) {
+      const puntos = document.createElement('span');
+      puntos.textContent = '…';
+      numeros.append(puntos);
+    }
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = n;
+    boton.dataset.pagina = n;
+    boton.setAttribute('aria-label', `Página ${n}`);
+    if (n === paginaProductos) boton.setAttribute('aria-current', 'page');
+    numeros.append(boton);
+    anterior = n;
+  });
+}
+
+async function cargarProductos() {
+  const version = ++versionProductos;
+  productosListos = false;
+  const contenedor = document.getElementById('tabla-productos');
+  contenedor._productos = [];
+  contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
+  document.getElementById('productos-total').textContent = '—';
+  document.getElementById('productos-resultados').textContent = 'Cargando catálogo…';
+  document.getElementById('productos-anterior').disabled = true;
+  document.getElementById('productos-siguiente').disabled = true;
+  document.getElementById('productos-numeros').replaceChildren();
+  try {
+    const productos = await apiProductos.listar();
+    if (version !== versionProductos) return;
+    contenedor._productos = productos;
+    const seleccion = categoriaProductos.value;
+    const categorias = [...new Set(productos.map((p) => p.categoria))].sort((a, b) => a.localeCompare(b, 'es'));
+    categoriaProductos.replaceChildren(new Option('Todas las categorías', ''));
+    const sugerencias = document.getElementById('lista-categorias');
+    sugerencias.replaceChildren();
+    categorias.forEach((nombre) => {
+      categoriaProductos.add(new Option(nombre, nombre));
+      const opcion = document.createElement('option');
+      opcion.value = nombre;
+      sugerencias.append(opcion);
+    });
+    categoriaProductos.value = categorias.includes(seleccion) ? seleccion : '';
+    if (seleccion && !categoriaProductos.value) paginaProductos = 1;
+    productosListos = true;
+    renderizarProductos();
+  } catch (error) {
+    if (version !== versionProductos) return;
+    contenedor.innerHTML = `<p>${escapar(error.message)}</p>`;
+    document.getElementById('productos-total').textContent = '—';
+    document.getElementById('productos-resultados').textContent = 'No se pudo cargar el catálogo.';
+  }
+}
+
+function filtrarProductos() {
+  paginaProductos = 1;
+  renderizarProductos();
+}
+busquedaProductos.addEventListener('input', filtrarProductos);
+categoriaProductos.addEventListener('change', filtrarProductos);
+estadoProductos.addEventListener('change', filtrarProductos);
+document.getElementById('productos-limpiar').addEventListener('click', () => {
+  busquedaProductos.value = '';
+  categoriaProductos.value = '';
+  estadoProductos.value = '';
+  filtrarProductos();
+});
+document.getElementById('productos-anterior').addEventListener('click', () => {
+  if (paginaProductos > 1) { paginaProductos--; renderizarProductos(); }
+});
+document.getElementById('productos-siguiente').addEventListener('click', () => {
+  paginaProductos++;
+  renderizarProductos();
+});
+document.getElementById('productos-numeros').addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-pagina]');
+  if (!boton) return;
+  paginaProductos = Number(boton.dataset.pagina);
+  renderizarProductos();
+});
 
 document.getElementById('tabla-productos')?.addEventListener('click', async (evento) => {
   const contenedor = document.getElementById('tabla-productos');
@@ -326,6 +448,7 @@ function abrirModalProducto(producto = null) {
   document.getElementById('producto-id').value = producto?.id ?? '';
   document.getElementById('p-nombre').value = producto?.nombre ?? '';
   document.getElementById('p-descripcion').value = producto?.descripcion ?? '';
+  document.getElementById('p-imagen').value = producto?.imagen ?? '';
   document.getElementById('p-precio').value = producto?.precio ?? '';
   document.getElementById('p-categoria').value = producto?.categoria ?? '';
   document.getElementById('p-disponible').checked = producto ? !!producto.disponible : true;
@@ -358,19 +481,23 @@ formProducto?.addEventListener('submit', async (evento) => {
   const nombre = document.getElementById('p-nombre').value.trim();
   const precio = document.getElementById('p-precio').value;
   const categoria = document.getElementById('p-categoria').value.trim();
+  const imagen = document.getElementById('p-imagen').value.trim();
 
   const campoNombre = document.getElementById('p-nombre').closest('.campo');
   const campoPrecio = document.getElementById('p-precio').closest('.campo');
   const campoCategoria = document.getElementById('p-categoria').closest('.campo');
+  const campoImagen = document.getElementById('p-imagen').closest('.campo');
 
   const precioNum = Number(precio);
   const precioValido = precio !== '' && Number.isFinite(precioNum) && precioNum >= 0;
+  const imagenValida = !imagen || Boolean(urlImagenProducto(imagen));
 
   campoNombre.classList.toggle('invalido', !nombre);
   campoPrecio.classList.toggle('invalido', !precioValido);
   campoCategoria.classList.toggle('invalido', !categoria);
+  campoImagen.classList.toggle('invalido', !imagenValida);
 
-  if (!nombre || !precioValido || !categoria) {
+  if (!nombre || !precioValido || !categoria || !imagenValida) {
     toast('Revisa los campos marcados', 'error');
     return;
   }
@@ -380,6 +507,7 @@ formProducto?.addEventListener('submit', async (evento) => {
     descripcion: document.getElementById('p-descripcion').value.trim(),
     precio: precioNum,
     categoria,
+    imagen,
     disponible: document.getElementById('p-disponible').checked,
     destacado: document.getElementById('p-destacado').checked,
   };
@@ -395,6 +523,7 @@ formProducto?.addEventListener('submit', async (evento) => {
     } else {
       await apiAdmin.crearProducto(datos);
       toast('Producto creado', 'exito');
+      paginaProductos = 1;
     }
 
     cerrarModalProducto();

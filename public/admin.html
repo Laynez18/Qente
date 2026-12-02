@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-004-b">
+  <link rel="stylesheet" href="/css/productos.css?v=qente-005-a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -208,16 +209,65 @@
         </div>
 
         <!-- Catálogo comercial único, reubicado desde Dashboard. -->
-        <section id="modulo-productos" class="oculto" data-admin-modulo aria-label="Productos">
-          <p class="admin-module-description">Administra la carta comercial, sus precios, imágenes y disponibilidad.</p>
-          <p class="admin-module-pending">Presentaciones personalizadas y acceso a recetas: implementación pendiente.</p>
-        <section id="vista-productos">
-          <div class="panel">
-            <div class="panel__header">
-              <h2>Menú</h2>
-              <button class="btn btn--primario btn--sm" id="btn-nuevo-producto">+ Nuevo producto</button>
+        <section id="modulo-productos" class="inventario productos-comerciales oculto" data-admin-modulo aria-label="Productos">
+          <header class="inventario-header">
+            <p>Administra la carta comercial, sus precios, imágenes y disponibilidad.</p>
+            <div class="productos-header-actions">
+              <button type="button" class="inventario-secondary" disabled title="Gestión de categorías pendiente" aria-describedby="productos-pendiente">Gestionar categorías</button>
+              <button type="button" class="inventario-primary" id="btn-nuevo-producto">+ Agregar producto</button>
             </div>
-            <div class="panel__body" id="tabla-productos"></div>
+          </header>
+          <p id="productos-pendiente" class="inventario-note">Gestión de categorías, tipos, presentaciones comerciales y recetas: pendientes de implementación.</p>
+          <div class="inventario-stats">
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg></span>
+              <div><h2>Productos registrados</h2><strong id="productos-total">—</strong></div>
+            </article>
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span>
+              <div><h2>Presentaciones comerciales</h2><strong aria-label="Pendiente">—</strong><small>Implementación pendiente</small></div>
+            </article>
+          </div>
+        <section id="vista-productos">
+          <div class="inventario-card inventario-list">
+            <div class="inventario-toolbar productos-toolbar">
+              <div class="inventario-search">
+                <label for="productos-busqueda">Buscar por nombre</label>
+                <input type="search" id="productos-busqueda" placeholder="Buscar producto…">
+              </div>
+              <div>
+                <label for="productos-categoria">Categoría comercial</label>
+                <select id="productos-categoria"><option value="">Todas las categorías</option></select>
+              </div>
+              <div>
+                <label for="productos-estado">Estado comercial</label>
+                <select id="productos-estado">
+                  <option value="">Todos</option><option value="1">Disponible</option><option value="0">No disponible</option>
+                </select>
+              </div>
+              <div>
+                <label for="productos-tipo">Tipo · pendiente</label>
+                <select id="productos-tipo" disabled aria-describedby="productos-pendiente">
+                  <option value="">Sin clasificación disponible</option><option>Directo</option><option>Preparado</option>
+                </select>
+              </div>
+              <div>
+                <label for="productos-presentacion">Presentación · pendiente</label>
+                <select id="productos-presentacion" disabled aria-describedby="productos-pendiente">
+                  <option value="">Sin información disponible</option><option>Única</option><option>Múltiple</option>
+                </select>
+              </div>
+              <button type="button" class="inventario-secondary" id="productos-limpiar">Limpiar filtros</button>
+            </div>
+            <div class="inventario-table-wrap" id="tabla-productos"></div>
+            <footer class="inventario-list__footer">
+              <span id="productos-resultados" role="status">Sin datos cargados.</span>
+              <nav class="inventario-pagination" aria-label="Paginación de productos">
+                <button type="button" id="productos-anterior" disabled>Anterior</button>
+                <span id="productos-numeros" class="productos-page-numbers"></span>
+                <button type="button" id="productos-siguiente" disabled>Siguiente</button>
+              </nav>
+            </footer>
           </div>
         </section>
         </section>
@@ -314,7 +364,6 @@
               <template id="inventario-fila">
                 <tr>
                   <td><div class="inventario-product">
-                    <span class="inventario-product__image"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
                     <span data-campo="nombre"></span>
                   </div></td>
                   <td data-campo="categoria"></td>
@@ -386,8 +435,6 @@
                 <div class="campo"><label for="insumo-costo">Costo unitario (S/)</label>
                   <input id="insumo-costo" name="costo_unitario" type="number" min="0" max="1000000000000" step="any"></div>
               </div>
-              <div class="campo"><label for="insumo-imagen">URL de imagen</label>
-                <input id="insumo-imagen" name="imagen_url" type="url" maxlength="2048" placeholder="https://…"></div>
               <div class="campo"><label for="insumo-descripcion">Descripción</label>
                 <textarea id="insumo-descripcion" name="descripcion" maxlength="2000"></textarea></div>
               <p id="inventario-form-error" class="inventario-error oculto" role="alert"></p>
@@ -453,6 +500,12 @@
             <label for="p-descripcion">Descripción</label>
             <textarea id="p-descripcion" rows="3"></textarea>
           </div>
+          <div class="campo">
+            <label for="p-imagen">URL de imagen</label>
+            <input type="text" id="p-imagen" placeholder="https://… o /img/…" aria-describedby="p-imagen-nota">
+            <small id="p-imagen-nota">Imagen comercial opcional. No se admiten imágenes Base64.</small>
+            <div class="campo__error">Utiliza una URL HTTP/HTTPS o una ruta local válida.</div>
+          </div>
 
           <div class="form-grilla">
             <div class="campo">
@@ -463,12 +516,7 @@
             <div class="campo">
               <label for="p-categoria">Categoría *</label>
               <input type="text" id="p-categoria" list="lista-categorias" required>
-              <datalist id="lista-categorias">
-                <option value="Café"></option>
-                <option value="Bebidas frías"></option>
-                <option value="Repostería"></option>
-                <option value="Combos"></option>
-              </datalist>
+              <datalist id="lista-categorias"></datalist>
               <div class="campo__error">La categoría es obligatoria.</div>
             </div>
           </div>
@@ -493,6 +541,6 @@
     </div>
   </div>
 
-  <script type="module" src="/js/admin.js?v=qente-003-a"></script>
+  <script type="module" src="/js/admin.js?v=qente-005-a"></script>
 </body>
 </html>

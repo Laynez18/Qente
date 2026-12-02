@@ -5,7 +5,7 @@ import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
 import { cargarInventario } from './inventario.js?v=qente-004-c';
 import { gestionarCategorias } from './categorias.js?v=qente-005-b';
 import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-006';
-import { cargarRecetas } from './recetas.js?v=qente-006';
+import { cargarRecetas } from './recetas.js?v=qente-006-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.

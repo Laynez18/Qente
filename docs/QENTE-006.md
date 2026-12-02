@@ -1,5 +1,9 @@
 # QENTE-006 — Recetas y vinculación comercial con Inventario
 
+> Evolución de UX/listado: [QENTE-006-A](QENTE-006-A.md) unifica ambas modalidades
+> en Recetas, muestra presentaciones activas y añade paginación visual de 5
+> ingredientes/artículos. Se conservan las reglas/modelo y contratos de esta entrega.
+
 2026-12-02. **Implementado localmente, pendiente de validación manual y aceptación
 del propietario. Sin commits, push ni despliegues en esta intervención.**
 Inicio: Git limpio, HEAD `7571793` («versión 0.7»); se continuó sobre 004-C/005-C.

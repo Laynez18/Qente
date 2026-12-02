@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-006">
   <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
+  <link rel="stylesheet" href="/css/recetas.css?v=qente-006-a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -499,24 +500,26 @@
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-recetas" class="inventario oculto" data-admin-modulo aria-label="Recetas">
-          <header class="inventario-header"><div><h2>Recetas</h2><p>Composición por presentación y costos vigentes de Inventario. Configurar no modifica existencias.</p></div><button type="button" class="inventario-primary" id="recetas-crear">+ Crear receta</button></header>
+          <header class="inventario-header recetas-cabecera"><div><h2>Recetas y composición comercial</h2><p>Define qué consume cada presentación: recetas para preparados y un artículo vinculado para venta directa. Configurar no modifica existencias.</p></div><button type="button" class="inventario-primary" id="recetas-crear">+ Configurar presentación</button></header>
           <div class="inventario-stats">
-            <article class="inventario-stat"><div><h3>Productos preparados</h3><strong id="recetas-productos">—</strong></div></article>
-            <article class="inventario-stat"><div><h3>Recetas configuradas</h3><strong id="recetas-configuradas">—</strong></div></article>
-            <article class="inventario-stat"><div><h3>Presentaciones sin receta</h3><strong id="recetas-pendientes">—</strong></div></article>
-            <article class="inventario-stat"><div><h3>Vinculaciones directas</h3><strong id="recetas-directas">—</strong></div></article>
+            <article class="inventario-stat"><span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span><div><h3>Productos preparados</h3><strong id="recetas-productos">—</strong><small>Carta activa</small></div></article>
+            <article class="inventario-stat tono-exito"><span class="inventario-stat__icon" aria-hidden="true">✓</span><div><h3>Recetas configuradas</h3><strong id="recetas-configuradas">—</strong><small>Composiciones activas</small></div></article>
+            <article class="inventario-stat tono-alerta"><span class="inventario-stat__icon" aria-hidden="true">◷</span><div><h3>Preparadas sin receta</h3><strong id="recetas-pendientes">—</strong><small>Pendientes de configurar</small></div></article>
+            <article class="inventario-stat tono-info"><span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span><div><h3>Vinculaciones directas</h3><strong id="recetas-directas">—</strong><small>Un artículo por presentación</small></div></article>
           </div>
-          <p class="inventario-note">Indicadores sobre productos/presentaciones activos y configuraciones activas; una configuración puede requerir revisión si un artículo se desactiva. El listado permite consultar también presentaciones inactivas.</p>
+          <p class="inventario-note">Indicadores globales sobre productos y presentaciones activos. Una configuración puede requerir revisión si un artículo se desactiva. El listado muestra todas las presentaciones comerciales activas.</p>
           <p id="recetas-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-card">
+            <h3 class="recetas-seccion-titulo">Presentaciones y su configuración</h3>
             <form id="recetas-filtros" class="inventario-toolbar">
               <label>Buscar <input type="search" name="q" maxlength="150" placeholder="Producto o presentación"></label>
               <label>Producto <select name="producto_id" id="recetas-producto"><option value="">Todos</option></select></label>
               <label>Categoría <select name="categoria_id" id="recetas-categoria"><option value="">Todas</option></select></label>
+              <label>Tipo <select name="tipo" id="recetas-tipo"><option value="">Todos</option><option value="preparado">Preparados</option><option value="directo">Venta directa</option></select></label>
               <label>Configuración <select name="estado"><option value="">Todas</option><option value="pendiente">Pendiente</option><option value="configurada">Configurada</option><option value="inactiva">Desactivada</option><option value="invalida">Requiere revisión</option></select></label>
-              <button class="inventario-secondary" type="submit">Filtrar</button>
+              <div class="recetas-filtro-acciones"><button class="inventario-primary" type="submit">Filtrar</button><button class="inventario-secondary" type="button" id="recetas-limpiar">Limpiar filtros</button></div>
             </form>
-            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto</th><th>Presentación</th><th>Ingredientes</th><th>Costo estimado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="recetas-filas"></tbody></table></div>
+            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto / tipo</th><th>Presentación</th><th>Artículos</th><th>Costo estimado</th><th>Configuración</th><th>Acciones</th></tr></thead><tbody id="recetas-filas"></tbody></table></div>
             <footer class="inventario-list__footer"><span id="recetas-registros"></span><nav class="inventario-pagination" aria-label="Paginación de recetas"><button type="button" id="recetas-anterior">Anterior</button><span id="recetas-pagina"></span><button type="button" id="recetas-siguiente">Siguiente</button></nav></footer>
           </div>
         </section>
@@ -665,26 +668,49 @@
       <div class="inventario-modal__header"><h2 id="receta-titulo">Configurar receta</h2><button type="button" id="receta-cerrar" aria-label="Cerrar composición">✕</button></div>
       <form id="receta-form">
         <fieldset id="receta-campos">
+          <section class="receta-identidad" aria-label="Presentación comercial">
           <div class="form-grilla">
-            <div class="campo"><label for="receta-producto">Producto preparado *</label><select id="receta-producto" required></select></div>
+            <div class="campo"><label for="receta-producto">Producto comercial *</label><select id="receta-producto" required></select></div>
             <div class="campo"><label for="receta-presentacion">Presentación *</label><select id="receta-presentacion" required></select></div>
           </div>
           <p id="receta-estado" class="inventario-note"></p>
-          <div id="receta-copia"><label for="receta-origen">Copiar composición de otra presentación del mismo producto</label><select id="receta-origen"><option value="">Selecciona origen</option></select><button type="button" id="receta-copiar" class="inventario-secondary">Copiar a este borrador</button></div>
+          </section>
+          <div class="receta-editor-layout">
+          <div class="receta-editor-contenido">
+          <div id="receta-copia" class="receta-panel"><label for="receta-origen">Copiar composición de otra presentación del mismo producto</label><select id="receta-origen"><option value="">Selecciona origen</option></select><button type="button" id="receta-copiar" class="inventario-secondary">Copiar a este borrador</button></div>
+          <section class="receta-panel" aria-labelledby="receta-busqueda-titulo">
+          <h3 id="receta-busqueda-titulo">Añadir artículos de Inventario</h3>
           <div class="campo"><label for="receta-buscar">Buscar artículo activo de Inventario</label><input type="search" id="receta-buscar" maxlength="150" placeholder="Buscar por nombre…"></div>
           <div id="receta-resultados" aria-live="polite"></div>
           <nav class="inventario-pagination" aria-label="Búsqueda de artículos"><button type="button" id="receta-art-anterior">Anterior</button><span id="receta-art-pagina"></span><button type="button" id="receta-art-siguiente">Siguiente</button></nav>
           <p class="inventario-note" id="receta-nota-articulos">Las cantidades representan consumo por una presentación vendida, no su capacidad comercial. Se permite configurar sin stock disponible.</p>
+          </section>
+          <section class="receta-panel receta-ingredientes-panel" aria-labelledby="receta-ingredientes-titulo">
+          <h3 id="receta-ingredientes-titulo">Composición por presentación</h3>
           <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Artículo</th><th>Cantidad requerida</th><th>Unidad</th><th>Equivalencia / costo unitario / costo calculado</th><th>Acción</th></tr></thead><tbody id="receta-ingredientes"></tbody></table></div>
-          <p id="receta-totales" class="inventario-note" aria-live="polite"></p>
-          <p class="inventario-note">La diferencia y el margen bruto estimados no son utilidad neta: no incluyen mano de obra, servicios ni otros gastos. Precio comercial: se edita exclusivamente en Productos.</p>
+          <div class="receta-paginacion">
+            <span id="receta-ing-contador" class="inventario-note" aria-live="polite"></span>
+            <nav class="inventario-pagination" aria-label="Paginación de ingredientes">
+              <button type="button" id="receta-ing-anterior">Anterior</button>
+              <label>Página <select id="receta-ing-pagina" aria-label="Página de ingredientes"></select></label><span id="receta-ing-paginas"></span>
+              <button type="button" id="receta-ing-siguiente">Siguiente</button>
+            </nav>
+          </div>
+          </section>
+          </div>
+          <aside class="receta-panel receta-resumen" aria-labelledby="receta-resumen-titulo">
+          <h3 id="receta-resumen-titulo">Estimación económica</h3>
+          <div id="receta-totales" aria-live="polite"></div>
+          <p class="inventario-note">Considera todos los ingredientes, incluso los no visibles. La ganancia bruta y el margen estimados <strong>no son utilidad neta</strong>: no incluyen mano de obra, servicios ni otros gastos. El precio se edita en Productos.</p>
           <button type="button" id="receta-calcular" class="inventario-secondary">Consultar costos vigentes</button>
+          </aside>
+          </div>
           <p id="receta-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-modal__footer"><button type="button" id="receta-desactivar" class="inventario-secondary">Desactivar</button><button type="submit" id="receta-guardar" class="inventario-primary">Guardar composición</button></div>
         </fieldset>
       </form>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-006"></script>
+  <script type="module" src="/js/admin.js?v=qente-006-a"></script>
 </body>
 </html>

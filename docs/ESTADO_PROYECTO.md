@@ -1,12 +1,22 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-006**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-006-A**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
-**Última intervención:** [QENTE-006](QENTE-006.md), recetas por presentación y
+**Última intervención:** [QENTE-006-A](QENTE-006-A.md), UX de «Recetas y composición
+comercial», implementada localmente; pendiente de validación manual/aceptación.
+Semántica visual, limpieza de filtros, ambas modalidades en listado de presentaciones
+activas, 10 registros principales y 5 ingredientes/artículos visibles. Borrador
+completo conservado al paginar; recálculo backend de todos los ingredientes y resumen
+económico diferenciado. Solo ajustes de lectura indispensables en servicio de Recetas,
+sin nuevos contratos HTTP, escrituras, migraciones o modificación de bases.
+Comprobaciones estáticas/sintaxis; no servidor, UI automatizada, E2E ni suites.
+Sin commits, push o despliegues; archivos y validación en el informe.
+
+**Implementación funcional previa:** [QENTE-006](QENTE-006.md), recetas por presentación y
 vinculación de venta directa con Inventario, implementada localmente sin commit,
 push ni despliegue; pendiente de validación manual y aceptación. Incluye revisión
 histórica, costos vigentes, copia de composición y acceso desde Presentaciones.
@@ -66,6 +76,7 @@ para dar aceptación integral por el propietario a todas las entregas.
 | QENTE-DOC-001 | Guías permanentes y protocolos de continuidad | Documentación preparada; pendiente revisión del propietario |
 | [QENTE-004-C](QENTE-004-C.md) | Consolidación Inventario, migración y comprobación mínima de integridad aislada | Local; validación funcional/visual y aceptación pendientes |
 | [QENTE-006](QENTE-006.md) | Recetas/vínculos por presentación, costos vigentes e integridad aislada | Local sin publicación en esta intervención; aceptación manual pendiente |
+| [QENTE-006-A](QENTE-006-A.md) | Jerarquía visual, modalidades unificadas, filtros y paginación visual 5/10 | Local; comprobación estática, validación funcional/visual pendiente |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -84,8 +95,10 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
   ajustes; historial paginado, alertas e indicadores sobre activos.
 - Ventas contiene únicamente la herramienta histórica de pedidos y cambios de
   estado; **no** POS, caja, pagos o consumo de inventario.
-- Recetas: composición por presentación preparada, costos actuales, copia, estados
-  y revisiones. Venta directa: un artículo/cantidad por presentación desde Productos.
+- Recetas y composición comercial: ambas modalidades desde el módulo y desde
+  Productos; costos actuales, copia preparada, estados y revisiones. Listado de
+  presentaciones activas, filtros de tipo, limpieza y 10 por página; editor de
+  5 ingredientes visibles sin perder borrador ni excluirlos del costo total.
   No modifican stock; operación interna de consumo preparada, no integrada con Ventas.
 - Proveedores, Compras, Usuarios y roles, Reportes y Configuración
   siguen como contenedores pendientes. El login no implementa esos módulos.
@@ -113,6 +126,10 @@ persistencia. No se conoce aquí la configuración remota exacta ni se presume q
 el diagnóstico anterior describa el entorno actual. No ejecutar inicialización.
 
 ## 5. Git y cambios locales que deben conservarse
+
+Inicio de 006-A: Git limpio. Cambios nuevos restringidos al módulo/editor Recetas,
+consultas de lectura, versiones de carga y documentación; lista en su informe.
+No hubo commits/push/despliegues en esta intervención.
 
 Inicio de 006: Git limpio, HEAD `7571793`, «versión 0.7». Los cambios anteriores
 ya estaban incorporados localmente; las notas siguientes describen el estado
@@ -173,7 +190,7 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-006 con el propietario y
+**Próxima acción:** validación manual de QENTE-006-A con el propietario y
 confirmación de aceptación; guía en su informe. No implementar Ventas ni
 publicar/migrar bases operativas automáticamente. Persistencia confirmada por el
 propietario; no iniciar nueva base ni ejecutar pendientes de infraestructura.

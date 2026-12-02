@@ -151,13 +151,14 @@ function crearServicioRecetas(db) {
   }
   function catalogos() {
     return {
-      productos: db.prepare(`SELECT id,nombre,estado FROM productos WHERE tipo='preparado' ORDER BY nombre COLLATE NOCASE,id`).all(),
+      productos: db.prepare('SELECT id,nombre,estado FROM productos ORDER BY nombre COLLATE NOCASE,id').all(),
       categorias: db.prepare('SELECT id,nombre FROM categorias_producto ORDER BY nombre COLLATE NOCASE,id').all(),
-      presentaciones: db.prepare(`${base} WHERE p.tipo='preparado' ORDER BY pp.producto_id,pp.id`).all(),
+      presentaciones: db.prepare(`${base} ORDER BY pp.producto_id,pp.id`).all(),
     };
   }
   function listar(query) {
-    const condiciones = ["p.tipo='preparado'"], params = [];
+    // Ambas modalidades usan el mismo editor; no se crean recetas para directos.
+    const condiciones = ['pp.estado=1'], params = [];
     if (query.q !== undefined) {
       if (typeof query.q !== 'string' || query.q.length > 150) fallo('Búsqueda inválida.');
       condiciones.push("(instr(clave_categoria(p.nombre),clave_categoria(?))>0 OR instr(clave_categoria(pp.nombre),clave_categoria(?))>0)");

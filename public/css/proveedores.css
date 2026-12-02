@@ -1,0 +1,19 @@
+/* Solo disposición propia; controles, tablas, estados y movimiento son compartidos. */
+.proveedores { display: grid; gap: var(--q-espacio-4); }
+.proveedores [hidden] { display: none !important; }
+.proveedores .proveedores-panel { padding: var(--q-espacio-4); background: var(--q-superficie); border-radius: var(--q-radio); }
+.proveedores .proveedores-campos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--q-espacio-4); }
+.proveedores .proveedores-campos .proveedores-ancho { grid-column: 1 / -1; }
+.proveedores fieldset { min-width: 0; padding: var(--q-espacio-4); border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); margin-block: var(--q-espacio-3); }
+.proveedores legend { font-weight: 700; padding-inline: var(--q-espacio-2); }
+.proveedores .proveedores-notas { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--q-advertencia); padding: var(--q-espacio-3); background: var(--q-fondo); }
+.proveedores .proveedores-ficha { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--q-espacio-3); }
+.proveedores .proveedores-ficha dt { font-weight: 700; }
+.proveedores .proveedores-ficha dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.proveedores .proveedores-selector { max-height: 260px; overflow-y: auto; margin-block: var(--q-espacio-2); }
+.proveedores .proveedores-selector button { display: block; width: 100%; text-align: left; margin-bottom: var(--q-espacio-1); }
+.proveedores dialog { width: min(760px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: var(--q-espacio-5); }
+.proveedores dialog form > .q-acciones { position: sticky; bottom: 0; background: var(--q-superficie); padding-block: var(--q-espacio-3); }
+@media(max-width: 620px) {
+  .proveedores .proveedores-campos, .proveedores .proveedores-ficha { grid-template-columns: minmax(0,1fr); }
+}

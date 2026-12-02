@@ -67,6 +67,21 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiProveedores = {
+  listar: (params, signal) => peticion(`/admin/proveedores?${new URLSearchParams(params)}`, { signal }),
+  resumen: (signal) => peticion('/admin/proveedores/resumen', { signal }),
+  catalogos: (signal) => peticion('/admin/proveedores/catalogos', { signal }),
+  obtener: (id, signal) => peticion(`/admin/proveedores/${id}`, { signal }),
+  guardar: (id, datos) => peticion(`/admin/proveedores${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
+  estado: (id, datos) => peticion(`/admin/proveedores/${id}/estado`, { method: 'PATCH', body: datos }),
+  ofertas: (params, signal) => peticion(`/admin/proveedores/ofertas?${new URLSearchParams(params)}`, { signal }),
+  oferta: (id, signal) => peticion(`/admin/proveedores/ofertas/${id}`, { signal }),
+  guardarOferta: (id, datos) => peticion(`/admin/proveedores/ofertas${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
+  estadoOferta: (id, datos) => peticion(`/admin/proveedores/ofertas/${id}/estado`, { method: 'PATCH', body: datos }),
+  calcular: (datos, signal) => peticion('/admin/proveedores/ofertas/calcular', { method: 'POST', body: datos, signal }),
+  articulos: (params, signal) => peticion(`/admin/proveedores/articulos?${new URLSearchParams(params)}`, { signal }),
+};
+
 export const apiRecetas = {
   listar: (params, signal) => peticion(`/admin/recetas?${new URLSearchParams(params)}`, { signal }),
   resumen: () => peticion('/admin/recetas/resumen'),

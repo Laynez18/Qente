@@ -1,5 +1,6 @@
 import { apiRecetas } from './api.js?v=qente-006';
-import { toast } from './util.js';
+import { toast } from './util.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 const $ = (id) => document.getElementById(id);
 const numero = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
@@ -16,6 +17,7 @@ let paginaArticulos = 1, versionArticulos = 0, controladorArticulos, timerArticu
 const VISIBLES = 5;
 let paginaIngredientes = 1, ultimoCalculo = null;
 let composicionGuardada = '[]';
+let finalizarCargaLista = null, finalizarCargaEditor = null;
 function huellaComposicion() {
   // Solo datos de composición: búsqueda, paginación y recálculos no son cambios
   // guardables. Incluye ingredientes fuera de la página visible y cantidades vacías.
@@ -53,9 +55,13 @@ function error(id, mensaje = '') {
   $(id).textContent = mensaje;
   $(id).classList.toggle('oculto', !mensaje);
 }
-function mensajeTabla(texto) {
+function mensajeTabla(texto, opciones = {}) {
   const tr = document.createElement('tr'), td = document.createElement('td');
-  td.colSpan = 6; td.textContent = texto; tr.append(td); tabla.replaceChildren(tr);
+  td.colSpan = 6;
+  if (opciones.tipo) td.append(crearEstado(opciones.tipo, { mensaje: texto, ...opciones }));
+  else td.textContent = texto;
+  tr.append(td); tabla.replaceChildren(tr);
+  return td;
 }
 function boton(texto, accion) {
   const b = document.createElement('button');
@@ -73,9 +79,28 @@ async function cargarCatalogos() {
   }
 }
 export async function cargarRecetas() {
+  finalizarCargaLista?.();
   const actual = ++versionLista;
   controladorLista?.abort(); controladorLista = new AbortController();
-  mensajeTabla('Cargando recetas…'); error('recetas-error');
+  const altoLista = tabla.getBoundingClientRect().height;
+  const celda = mensajeTabla('Consultando presentaciones y costos vigentes.', { tipo: 'cargando' });
+  const bloque = document.createElement('div'); celda.append(bloque);
+  bloque.style.minHeight = `${Math.max(0, altoLista - 70)}px`;
+  const limpiezas = [iniciarCarga(bloque, { tipo: 'tabla', filas: 3, columnas: 6 }),
+    ...['recetas-productos', 'recetas-configuradas', 'recetas-pendientes', 'recetas-directas']
+      .map((id) => iniciarCarga($(id), { tipo: 'valor' }))];
+  tabla.setAttribute('aria-busy', 'true'); tabla.dataset.qEstado = 'cargando';
+  const finalizar = () => {
+    limpiezas.forEach((limpiar) => limpiar());
+    if (finalizarCargaLista === finalizar) {
+      finalizarCargaLista = null; tabla.removeAttribute('aria-busy');
+      for (const id of ['recetas-productos', 'recetas-configuradas', 'recetas-pendientes', 'recetas-directas']) {
+        if (!$(id).textContent.trim()) $(id).textContent = '—';
+      }
+    }
+  };
+  finalizarCargaLista = finalizar;
+  error('recetas-error');
   $('recetas-anterior').disabled = true; $('recetas-siguiente').disabled = true;
   const params = Object.fromEntries([...new FormData(filtros)].filter(([, v]) => v));
   // Filtro de presentación local: no añade parámetros al contrato de la API.
@@ -107,7 +132,14 @@ export async function cargarRecetas() {
     $('recetas-configuradas').textContent = resumen.recetas_configuradas;
     $('recetas-pendientes').textContent = resumen.sin_receta;
     $('recetas-directas').textContent = resumen.vinculaciones_directas;
-    if (!lista.datos.length) mensajeTabla('No hay presentaciones activas para estos filtros. Prueba a limpiar la búsqueda.');
+    if (!lista.datos.length) {
+      const filtrado = Boolean(tipo || params.q || params.producto_id || params.categoria_id || params.estado);
+      mensajeTabla(filtrado ? 'Prueba otra búsqueda o restablece los filtros.' : 'Configura una presentación comercial existente.', {
+        tipo: filtrado ? 'sin-coincidencias' : 'vacio',
+        textoAccion: filtrado ? 'Limpiar filtros' : 'Configurar presentación',
+        accion: filtrado ? () => { filtros.reset(); aplicarFiltros(); } : () => abrirEditor(),
+      });
+    }
     else tabla.replaceChildren(...lista.datos.map((p) => {
       const tr = document.createElement('tr');
       const producto = document.createElement('td'), nombre = document.createElement('strong');
@@ -136,17 +168,23 @@ export async function cargarRecetas() {
     $('recetas-registros').textContent = `${lista.total} presentaciones`;
     $('recetas-pagina').textContent = `Página ${pagina} de ${paginas}`;
     $('recetas-anterior').disabled = pagina <= 1; $('recetas-siguiente').disabled = pagina >= paginas;
+    tabla.dataset.qEstado = 'disponible';
   } catch (e) {
     if (actual !== versionLista || e.name === 'AbortError') return;
-    error('recetas-error', e.message); mensajeTabla('No se pudieron cargar las recetas.');
+    error('recetas-error', e.message);
+    mensajeTabla('No se pudo consultar el listado. No se muestran cantidades ni valores ficticios.', {
+      tipo: 'conexion', accion: cargarRecetas, textoAccion: 'Reintentar consulta', anunciar: false,
+    });
+    tabla.dataset.qEstado = 'error';
     for (const id of ['recetas-productos', 'recetas-configuradas', 'recetas-pendientes', 'recetas-directas']) $(id).textContent = '—';
     $('recetas-registros').textContent = 'Sin datos disponibles'; $('recetas-pagina').textContent = '—';
-  }
+  } finally { finalizar(); }
 }
 function aplicarFiltros() { clearTimeout(timerLista); pagina = 1; cargarRecetas(); }
 filtros.addEventListener('submit', (e) => { e.preventDefault(); aplicarFiltros(); });
 filtros.addEventListener('change', aplicarFiltros);
 filtros.elements.q.addEventListener('input', () => {
+  finalizarCargaLista?.();
   controladorLista?.abort(); versionLista++;
   mensajeTabla('Actualizando búsqueda…');
   $('recetas-anterior').disabled = true; $('recetas-siguiente').disabled = true;
@@ -184,6 +222,9 @@ async function abrirEditor(id = null) {
   $('receta-totales').textContent = ''; $('receta-estado').textContent = 'Cargando…';
   $('receta-resultados').replaceChildren(); $('receta-ingredientes').replaceChildren();
   form.reset(); bloquear(true);
+  const carga = $('receta-carga'); carga.hidden = false; form.hidden = true;
+  const finalizar = iniciarCarga(carga, { tipo: 'formulario', filas: 3, mensaje: 'Cargando datos de la composición' });
+  finalizarCargaEditor = finalizar;
   if (!modal.open) modal.showModal();
   try {
     await cargarCatalogos();
@@ -213,9 +254,15 @@ async function abrirEditor(id = null) {
       $('receta-copia').classList.add('oculto');
       renderIngredientes(); resumenPendiente('Selecciona una presentación para consultar sus costos.');
     }
+    finalizar(); finalizarCargaEditor = null; carga.hidden = true; form.hidden = false;
     await buscarArticulos();
   } catch (e) { error('receta-error', e.message); }
-  finally { if (actual === versionEditor) bloquear(false); }
+  finally {
+    finalizar();
+    if (actual === versionEditor) {
+      finalizarCargaEditor = null; carga.hidden = true; form.hidden = false; bloquear(false);
+    }
+  }
 }
 function mostrarConfiguracion(datos) {
   configuracion = datos; ingredientes = datos.ingredientes.map((i) => ({ ...i }));
@@ -371,7 +418,7 @@ function actualizarSeleccionArticulos() {
 async function buscarArticulos() {
   const actual = ++versionArticulos;
   controladorArticulos?.abort(); controladorArticulos = new AbortController();
-  $('receta-resultados').textContent = 'Buscando artículos…';
+  const finalizar = iniciarCarga($('receta-resultados'), { tipo: 'listado', filas: 3, mensaje: 'Buscando artículos activos' });
   $('receta-art-anterior').disabled = true; $('receta-art-siguiente').disabled = true;
   try {
     // La API conserva sus 10 resultados: cada lote se presenta en dos páginas de 5.
@@ -399,12 +446,15 @@ async function buscarArticulos() {
       return b;
     }));
     actualizarSeleccionArticulos();
-    if (!visibles.length) $('receta-resultados').textContent = 'Sin artículos activos para esta búsqueda.';
+    if (!visibles.length) $('receta-resultados').replaceChildren(crearEstado('sin-coincidencias', { mensaje: 'No hay artículos activos para esta búsqueda.' }));
     const desde = (paginaArticulos - 1) * VISIBLES + 1;
     $('receta-art-pagina').textContent = visibles.length ? `Página ${paginaArticulos} · artículos ${desde}–${desde + visibles.length - 1}` : 'Sin resultados';
     $('receta-art-anterior').disabled = paginaArticulos <= 1;
     $('receta-art-siguiente').disabled = inicio + VISIBLES >= lista.datos.length && !lista.siguiente;
-  } catch (e) { if (actual === versionArticulos && e.name !== 'AbortError') $('receta-resultados').textContent = e.message; }
+  } catch (e) {
+    if (actual === versionArticulos && e.name !== 'AbortError') $('receta-resultados').replaceChildren(
+      crearEstado('conexion', { mensaje: e.message, accion: buscarArticulos, textoAccion: 'Reintentar búsqueda' }));
+  } finally { finalizar(); }
 }
 $('receta-buscar').addEventListener('input', () => {
   controladorArticulos?.abort(); versionArticulos++;
@@ -433,9 +483,11 @@ $('receta-presentacion').addEventListener('change', async () => {
   } catch (e) { error('receta-error', e.message); }
   finally { if (actual === versionEditor) bloquear(false); }
 });
-async function operacion(accion, cerrar = true) {
+async function operacion(accion, cerrar = true, disparador = $('receta-guardar')) {
   if (ocupado || !configuracion) return;
+  const restaurar = ocuparBoton(disparador, disparador === $('receta-guardar') ? 'Guardando…' : 'Procesando…');
   bloquear(true); error('receta-error'); versionCalculo++;
+  form.setAttribute('aria-busy', 'true');
   try {
     const datos = await accion();
     if (cerrar) {
@@ -450,7 +502,7 @@ async function operacion(accion, cerrar = true) {
       $('receta-estado').textContent = 'Copia independiente en borrador. Revisa cantidades y guarda para confirmar.';
     }
   } catch (e) { error('receta-error', e.message); }
-  finally { bloquear(false); }
+  finally { restaurar(); form.removeAttribute('aria-busy'); bloquear(false); }
 }
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -470,12 +522,12 @@ form.addEventListener('submit', (e) => {
 });
 $('receta-desactivar').addEventListener('click', () => {
   if (!configuracion?.revision_id || !confirm(`¿${configuracion.estado ? 'Desactivar' : 'Reactivar'} la composición guardada? Los cambios sin guardar del formulario no se aplicarán.`)) return;
-  operacion(() => apiRecetas.estado(configuracion.presentacion_id, configuracion.revision_id, configuracion.estado ? 0 : 1));
+  operacion(() => apiRecetas.estado(configuracion.presentacion_id, configuracion.revision_id, configuracion.estado ? 0 : 1), true, $('receta-desactivar'));
 });
 $('receta-copiar').addEventListener('click', () => {
   const origen = Number($('receta-origen').value);
   if (!configuracion || !origen || !confirm('¿Reemplazar el borrador por una copia independiente? La receta de origen no cambiará.')) return;
-  operacion(() => apiRecetas.copiar(configuracion.presentacion_id, origen), false);
+  operacion(() => apiRecetas.copiar(configuracion.presentacion_id, origen), false, $('receta-copiar'));
 });
 $('receta-calcular').addEventListener('click', calcular);
 $('recetas-crear').addEventListener('click', () => { paginaArticulos = 1; abrirEditor(); });
@@ -483,6 +535,8 @@ function limpiarEditor() {
   versionEditor++; versionCalculo++; versionArticulos++;
   clearTimeout(timerCalculo); clearTimeout(timerArticulos);
   controladorArticulos?.abort(); controladorArticulos = null;
+  finalizarCargaEditor?.(); finalizarCargaEditor = null;
+  $('receta-carga').hidden = true; form.hidden = false;
   configuracion = null; ingredientes = []; ultimoCalculo = null; fijo = false;
   composicionGuardada = huellaComposicion();
   paginaArticulos = 1; paginaIngredientes = 1;

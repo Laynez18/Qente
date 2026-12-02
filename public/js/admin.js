@@ -2,11 +2,15 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-004-c';
-import { gestionarCategorias } from './categorias.js?v=qente-005-b';
-import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-006';
-import { cargarRecetas } from './recetas.js?v=qente-006-fix-01';
-import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
+import { cargarInventario } from './inventario.js?v=qente-ui-003';
+import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
+import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-ui-003';
+import { cargarRecetas } from './recetas.js?v=qente-ui-003';
+import { cargarProveedores } from './proveedores.js?v=qente-007';
+import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
+import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
+
+iniciarToastAdmin();
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
 try {
@@ -160,6 +164,7 @@ function navegarModulo(destino, vistaDashboard = 'resumen') {
   if (destino === 'ventas') cargarPedidos();
   if (destino === 'inventario') cargarInventario();
   if (destino === 'recetas') cargarRecetas();
+  if (destino === 'proveedores') cargarProveedores();
 }
 
 function navegarVista(destino) {

@@ -19,6 +19,22 @@ export function emojiDe(categoria = '') {
   return mapa[categoria] || '🍵';
 }
 
+// Extensión de presentación optativa; la vitrina no registra ningún presentador.
+let presentacionToast;
+export function configurarPresentacionToast(presentador) {
+  presentacionToast = presentador;
+}
+function presentarToast(elemento, mensaje, tipo) {
+  if (!presentacionToast) return;
+  const claseOriginal = elemento.className;
+  try { presentacionToast(elemento, mensaje, tipo); }
+  catch {
+    // Un fallo visual no convierte una operación completada en un error.
+    elemento.textContent = mensaje; elemento.className = claseOriginal;
+    document.body.appendChild(elemento);
+  }
+}
+
 /** Muestra un toast (notificación) en la esquina inferior derecha. */
 export function toast(mensaje, tipo = 'info') {
   let elemento = document.querySelector('.toast');
@@ -36,8 +52,10 @@ export function toast(mensaje, tipo = 'info') {
   }`;
 
   clearTimeout(elemento._temporizador);
+  presentarToast(elemento, mensaje, tipo);
   elemento._temporizador = setTimeout(() => {
     elemento.className = 'toast';
+    presentarToast(elemento, mensaje, tipo);
   }, 3600);
 }
 

@@ -14,8 +14,10 @@
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-006">
+  <link rel="stylesheet" href="/css/admin-componentes.css?v=qente-ui-003">
   <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
-  <link rel="stylesheet" href="/css/recetas.css?v=qente-006-a">
+  <link rel="stylesheet" href="/css/recetas.css?v=qente-ui-002">
+  <link rel="stylesheet" href="/css/proveedores.css?v=qente-007">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -422,7 +424,7 @@
                   <button type="button" id="inventario-historial">Historial de movimientos</button>
                   <button type="button" id="inventario-proveedores">
                     <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
-                    <span>Gestionar proveedores<small>Abrir módulo · desarrollo pendiente</small></span>
+                    <span>Gestionar proveedores<small>Abrir catálogo de abastecimiento</small></span>
                   </button>
                 </div>
               </section>
@@ -489,23 +491,19 @@
             <div class="inventario-modal__footer"><button type="button" id="historial-anterior">Anterior</button><span id="historial-pagina"></span><button type="button" id="historial-siguiente">Siguiente</button><button type="button" id="historial-cerrar">Cerrar</button></div>
           </dialog>
         </section>
-        <section id="modulo-proveedores" class="admin-placeholder oculto" data-admin-modulo aria-label="Proveedores">
-          <h2>Proveedores</h2>
-          <p>Administra información comercial, contactos, artículos suministrados e historial de adquisiciones.</p>
-          <p>Módulo pendiente de desarrollo.</p>
-        </section>
+        <section id="modulo-proveedores" class="q-ui proveedores oculto" data-admin-modulo aria-label="Proveedores"></section>
         <section id="modulo-compras" class="admin-placeholder oculto" data-admin-modulo aria-label="Compras">
           <h2>Compras</h2>
           <p>Gestiona órdenes, adquisiciones, recepción física y reposición de artículos.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
         <section id="modulo-recetas" class="inventario oculto" data-admin-modulo aria-label="Recetas">
-          <header class="inventario-header recetas-cabecera"><div><h2>Recetas y composición comercial</h2><p>Define qué consume cada presentación: recetas para preparados y un artículo vinculado para venta directa. Configurar no modifica existencias.</p></div><button type="button" class="inventario-primary" id="recetas-crear">+ Configurar presentación</button></header>
-          <div class="inventario-stats">
-            <article class="inventario-stat"><span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span><div><h3>Productos preparados</h3><strong id="recetas-productos">—</strong><small>Carta activa</small></div></article>
-            <article class="inventario-stat tono-exito"><span class="inventario-stat__icon" aria-hidden="true">✓</span><div><h3>Recetas configuradas</h3><strong id="recetas-configuradas">—</strong><small>Composiciones activas</small></div></article>
-            <article class="inventario-stat tono-alerta"><span class="inventario-stat__icon" aria-hidden="true">◷</span><div><h3>Preparadas sin receta</h3><strong id="recetas-pendientes">—</strong><small>Pendientes de configurar</small></div></article>
-            <article class="inventario-stat tono-info"><span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span><div><h3>Vinculaciones directas</h3><strong id="recetas-directas">—</strong><small>Un artículo por presentación</small></div></article>
+          <header class="q-ui q-encabezado"><div><h2 class="q-encabezado__titulo">Recetas y composición comercial</h2><p class="q-encabezado__descripcion">Define qué consume cada presentación: recetas para preparados y un artículo vinculado para venta directa. Configurar no modifica existencias.</p></div><button type="button" class="q-btn q-btn--principal" id="recetas-crear">+ Configurar presentación</button></header>
+          <div class="q-ui q-indicadores q-indicadores--cuatro">
+            <article class="q-indicador"><span class="q-indicador__icono"><svg class="q-icono" aria-hidden="true"><use href="#icon-recetas"></use></svg></span><div><h3 class="q-indicador__etiqueta">Productos preparados</h3><strong class="q-indicador__valor" id="recetas-productos">—</strong><small class="q-indicador__ayuda">Carta activa</small></div></article>
+            <article class="q-indicador q-tono--exito"><span class="q-indicador__icono" aria-hidden="true">✓</span><div><h3 class="q-indicador__etiqueta">Recetas configuradas</h3><strong class="q-indicador__valor" id="recetas-configuradas">—</strong><small class="q-indicador__ayuda">Composiciones activas</small></div></article>
+            <article class="q-indicador q-tono--advertencia"><span class="q-indicador__icono" aria-hidden="true">◷</span><div><h3 class="q-indicador__etiqueta">Preparadas sin receta</h3><strong class="q-indicador__valor" id="recetas-pendientes">—</strong><small class="q-indicador__ayuda">Pendientes de configurar</small></div></article>
+            <article class="q-indicador q-tono--info"><span class="q-indicador__icono"><svg class="q-icono" aria-hidden="true"><use href="#icon-inventario"></use></svg></span><div><h3 class="q-indicador__etiqueta">Vinculaciones directas</h3><strong class="q-indicador__valor" id="recetas-directas">—</strong><small class="q-indicador__ayuda">Un artículo por presentación</small></div></article>
           </div>
           <p class="inventario-note">Indicadores globales sobre productos y presentaciones activos. Una configuración puede requerir revisión si un artículo se desactiva. El listado muestra todas las presentaciones comerciales activas.</p>
           <p id="recetas-error" class="inventario-error oculto" role="alert"></p>
@@ -519,7 +517,7 @@
               <label>Configuración <select name="estado"><option value="">Todas</option><option value="pendiente">Pendiente</option><option value="configurada">Configurada</option><option value="inactiva">Desactivada</option><option value="invalida">Requiere revisión</option></select></label>
               <div class="recetas-filtro-acciones"><button class="inventario-primary" type="submit">Filtrar</button><button class="inventario-secondary" type="button" id="recetas-limpiar">Limpiar filtros</button></div>
             </form>
-            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto / tipo</th><th>Presentación</th><th>Artículos</th><th>Costo estimado</th><th>Configuración</th><th>Acciones</th></tr></thead><tbody id="recetas-filas"></tbody></table></div>
+            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto / tipo</th><th>Presentación</th><th>Artículos</th><th>Costo estimado</th><th>Configuración</th><th>Acciones</th></tr></thead><tbody id="recetas-filas" class="q-ui q-contenido"></tbody></table></div>
             <footer class="inventario-list__footer"><span id="recetas-registros"></span><nav class="inventario-pagination" aria-label="Paginación de recetas"><button type="button" id="recetas-anterior">Anterior</button><span id="recetas-pagina"></span><button type="button" id="recetas-siguiente">Siguiente</button></nav></footer>
           </div>
         </section>
@@ -664,8 +662,9 @@
     </dialog>
   </div>
   <div class="inventario">
-    <dialog id="receta-modal" class="inventario-modal receta-modal" aria-labelledby="receta-titulo">
+    <dialog id="receta-modal" class="inventario-modal receta-modal q-ui q-modal--animado" aria-labelledby="receta-titulo">
       <div class="inventario-modal__header"><h2 id="receta-titulo">Configurar receta</h2><button type="button" id="receta-cerrar" aria-label="Cerrar composición">✕</button></div>
+      <div id="receta-carga" hidden></div>
       <form id="receta-form">
         <fieldset id="receta-campos">
           <section class="receta-identidad" aria-label="Presentación comercial">
@@ -711,6 +710,6 @@
       </form>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-006-fix-01"></script>
+  <script type="module" src="/js/admin.js?v=qente-007"></script>
 </body>
 </html>

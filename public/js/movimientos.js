@@ -1,5 +1,5 @@
 import { apiInventario } from './api.js?v=qente-004-c';
-import { toast } from './util.js';
+import { toast } from './util.js?v=qente-ui-003';
 
 const $ = (id) => document.getElementById(id);
 const form = $('movimiento-form'), modal = $('movimiento-modal');

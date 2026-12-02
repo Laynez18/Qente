@@ -2,8 +2,37 @@
 
 Base extraída al 2026-12-02. Evidencia: [diagnóstico UI-001](QENTE-UI-001.md).
 **E = existente; R = referencia confirmada por el propietario en UI-001;
-P = propuesta pendiente de aprobación/implementación.**
-Estos documentos no autorizan cambiar código ni reglas de negocio.
+P = propuesta pendiente de aprobación/implementación; I = implementado localmente,
+pendiente de validación manual.**
+
+## Estado vigente — UI-002 + núcleo visual UI-004 (I)
+
+El propietario aprueba UI-001 y autoriza esta base, no la adaptación masiva del panel.
+Disponible `public/css/admin-componentes.css`, opt-in `.q-ui`; consumidor real:
+solo encabezado y tarjetas de Recetas. Catálogo de clases/aliases/limitaciones:
+[QENTE-UI-002](QENTE-UI-002.md). Ocho plantillas HTML documentadas:
+[núcleo UI-004](QENTE-UI-004.md), **no UI-004 completo**.
+
+Los futuros módulos deben consultar este documento y reutilizar componentes
+disponibles antes de crear estilos propios. CSS específico solo para diferencias
+reales del módulo; no copiar estilos de Recetas por ID ni activar `.q-ui` en todo
+el panel. Ningún estándar visual autoriza cambios de datos/reglas o API.
+**Actualización UI-003:** [infraestructura dinámica disponible](QENTE-UI-003.md):
+skeletons, mensajes de contenido, feedback de botones, microanimaciones y toast
+administrativo compatible. No incluye controladores genéricos ni adaptación integral.
+UI-005/006/007 quedan aplazadas hasta finalizar las funcionalidades principales.
+La siguiente etapa funcional será Proveedores, con alcance/autorización separados.
+
+### Obligatorio para nuevos módulos
+
+Adoptar desde su creación los componentes/plantillas compartidos, `.q-ui`, estados
+de contenido, skeletons para cargas asíncronas apropiadas, toast existente mejorado,
+feedback de operaciones, microanimaciones discretas, filtros/paginación coherentes
+y accesibilidad/adaptación. No duplicar componentes disponibles ni reconstruir la
+base. Evitar skeleton de formulario completo durante recálculos parciales.
+Los gestores conservan negocio, API, borradores, guardas y limpieza de cada carga.
+La homogeneización de módulos antiguos se retoma después de las funcionalidades
+principales, no como trabajo automático previo a Proveedores.
 
 ## 1. Identidad y valores reales (E)
 
@@ -81,9 +110,11 @@ El componente visual recibe una etiqueta/tono; no deduce reglas de stock o recet
 Costos desconocidos no equivalen a cero. Formato económico no redondea el valor
 guardado ni cambia precios/costos de dominio.
 
-## 3. Estándares de componentes propuestos (P)
+## 3. Estándares de componentes (base visual I; comportamiento según consumidor)
 
-Derivan de R; adopción por componente/módulo, no cambio global inmediato.
+Derivan de R; base CSS implementada en UI-002. Su adopción completa y los
+comportamientos que requieren JS siguen por módulo/autorización. No hay controlador
+genérico ni migración de modales. Ver clases concretas y ejemplos en UI-002.
 
 | Componente | Estándar propuesto |
 |---|---|
@@ -103,16 +134,21 @@ Derivan de R; adopción por componente/módulo, no cambio global inmediato.
 | Estado de registro | Texto+icono+tono; inactivo sigue consultable si el módulo lo permite. Sin convertir estado genérico en regla de autorización |
 | Resumen económico | Solo lectura, costo/precio/diferencia/margen separados; unknown explícito. Sticky solo cuando cabe y no oculta controles/errores |
 
-**Tamaños propuestos, no valores ya implantados:** escala de espaciado compartida
+**Escala implementada en `.q-ui` (no global):** espaciado compartido
 4/8/12/16/20/24/32/40/48px; excepciones específicas permitidas. Cuerpo/controles
 administrativos preferentemente .875–1rem, ayudas .75–.875rem, títulos internos
 1–1.4rem, indicador2rem; evitar texto operativo inferior a .75rem.
-Normalizar a pesos cargados400/500/600/700 antes de solicitar fuentes nuevas.
+La base usa pesos cargados400/500/600/700 sin solicitar fuentes nuevas.
 Radios8/14 existentes; sombras pequeñas o ninguna en superficies rutinarias.
-Objetivo táctil44px en acciones frecuentes; no asumir que todos los actuales42px
-ya cumplen el objetivo. Botón icon-only con nombre accesible y tooltip opcional.
+Botones/controles nuevos44px; compactos36px para contextos adecuados. No asumir que
+los actuales42px heredados ya están adaptados. Botón icon-only con nombre accesible.
 
-## 4. Estados de contenido y operaciones (P)
+## 4. Estados de contenido y operaciones (infraestructura UI-003 I)
+
+Disponible `public/js/ui/feedback.js`: `crearEstado`, `iniciarCarga` y `ocuparBoton`.
+Contratos, clases, ejemplos y consumidores reales en [UI-003](QENTE-UI-003.md).
+No todos los módulos antiguos están adaptados. Los mensajes/acciones proceden
+del consumidor; las utilidades no hacen HTTP ni deciden estados de negocio.
 
 | Estado | Presentación / comportamiento |
 |---|---|
@@ -134,7 +170,12 @@ Borrador y página visible son estados distintos: paginar no guarda ni borra.
 Recalcular inmediatamente solo donde sea útil y con autoridad backend; no trasladar
 conversiones, validaciones definitivas o cálculos financieros a componentes genéricos.
 
-## 5. Skeletons y movimiento (P; no existentes como sistema)
+## 5. Skeletons y movimiento (I en UI-003; adopción antigua parcial)
+
+Variantes `indicador/tabla/listado/formulario/catalogo/valor` de `crearSkeleton`;
+`.q-skeleton` y piezas decorativas, sin valores simulados. `iniciarCarga` devuelve
+limpieza, reserva altura y protege cargas sucesivas. `ocuparBoton` restaura el
+estado anterior. Cada gestor debe finalizar también en error/cancelación.
 
 | Skeleton | Estructura propuesta |
 |---|---|
@@ -155,7 +196,7 @@ modal300ms; spinner850ms; animación pública `flotar`2400ms (no trasladar al pa
 Existe regla global `prefers-reduced-motion` que reduce duración a0.01ms/una vuelta
 y desactiva scroll suave.
 
-Propuesta: usar180ms como base; 120–180ms interacción, hasta200ms apertura/cierre;
+Implementado en la base optativa: interacción140ms, cambio/modal180ms (máximo200);
 opacity y transform breves, sin rebote/sombra expansiva, sin `transition:all`
 nuevo. Selección/estado por transición de fondo/borde; expansión solo si aporta
 comprensión y sin interferir con foco/lectura. Contenido cargado con fade opcional,
@@ -163,22 +204,22 @@ no animar cada tecla/recálculo. Cancelar animaciones obsoletas.
 Reduced-motion: contenido/estado final inmediato, skeleton estático; jamás esperar
 `animationend` para guardar, cerrar o liberar controles.
 
-## 6. Notificaciones (E a preservar; mejoras P)
+## 6. Notificaciones (I en UI-003, solo presentación administrativa)
 
 Conservar `toast(mensaje,tipo='info')`, una instancia, reemplazo del último mensaje
-y3600ms. Éxito/error ya diferenciados; información y advertencia requieren tratamiento
-visual propio. Proponer icono/etiqueta además del color, texto claro, contraste y
-sombra ligera en el ámbito administrativo. No crear una cola/centro de notificaciones.
+y3600ms. Presentador administrativo diferencia éxito/error/advertencia/información
+con icono/etiqueta/color, texto claro, borde semántico y sombra ligera.
+`configurarPresentacionToast` es optativo; se registra solo desde admin. Sin cola,
+centro de notificaciones, cierre manual o cambios de presentación pública/login.
 Prevenir duplicados en el punto que dispara la operación; no disparar toast por
 cualquier actualización de costo. Errores importantes permanecen también inline.
 
 Evaluar manualmente ubicación móvil/dialog/topbar, sin tapar Guardar/Cancelar.
-No cambiar las posiciones públicas por carrito/checkout. El toast en body no
-atraviesa top layer de dialog por aumentar z-index.
-Si se aprueba cierre manual, habilitar solo ese botón, preservar no-interferencia
-del resto y revisar teclado/anuncio; no está implementado hoy ni es obligatorio
-para mantener la lógica adecuada. Modificar duración, colas o semántica ARIA de
-severidad requiere decisión explícita, no una reforma silenciosa de util.js.
+No cambiar las posiciones públicas por carrito/checkout. Para top layer, el
+presentador mueve la **misma** instancia al modal activo y la devuelve al cerrar;
+no intenta resolverlo solo con z-index ni crea clones/dialogs extra.
+Se conserva `role=status`; atomicidad administrativa y ubicación requieren
+validación manual. Cierre manual expresamente excluido de UI-003.
 Alertas persistentes de stock/negocio siguen en sus módulos, no expiran con el toast.
 
 ## 7. Accesibilidad y adaptable (P salvo base existente)
@@ -199,7 +240,11 @@ Alertas persistentes de stock/negocio siguen en sus módulos, no expiran con el 
   Recetas conserva resumen sticky solo en ancho>1000 y altura>700; en menor espacio,
   flujo normal. Revisar scroll anidado de resumen/modal.
 
-## 8. Plantillas propuestas (P; composiciones flexibles)
+## 8. Plantillas documentadas (núcleo visual UI-004 I; adopción pendiente)
+
+Estructuras HTML concretas y responsabilidades en [QENTE-UI-004](QENTE-UI-004.md).
+No se agregaron pantallas ni datos simulados; un ejemplo documental no es un
+consumidor ejecutable.
 
 | Plantilla | Bloques reutilizables y variación permitida |
 |---|---|
@@ -215,22 +260,24 @@ Alertas persistentes de stock/negocio siguen en sus módulos, no expiran con el 
 No todos los módulos necesitan indicadores, sidebar interna o resumen económico.
 Las plantillas organizan presentación, no constituyen nuevos módulos ni funcionalidades.
 
-## 9. Arquitectura técnica propuesta (P)
+## 9. Arquitectura técnica (base I; utilidades/adopciones posteriores P)
 
 Sin reorganización completa, frameworks, dependencias o cambios de API:
 
-- Mantener tokens raíz existentes; añadir aliases/escala administrativa en un
-  futuro `public/css/admin-componentes.css`, cargado solo por admin.html.
-- Namespace de adopción `.q-ui` en módulo/dialog intervenido. Clases de ejemplo:
+- Tokens raíz conservados; aliases/escala administrativa implementados en
+  `public/css/admin-componentes.css`, cargado solo por admin.html.
+- Namespace de adopción `.q-ui` por bloque/dialog intervenido. Clases disponibles:
   `.q-btn`, `.q-panel`, `.q-indicador`, `.q-estado`, `.q-campo`, `.q-tabla`,
-  `.q-dialog`, `.q-paginacion`, `.q-skeleton`; nombres finales por aprobar.
+  `.q-modal` (nombre definitivo de la base visual), `.q-paginacion`.
+  `.q-skeleton`, `.q-mensaje`, `.q-actividad` y movimiento optativo añadidos en UI-003.
   No activar todo el panel colocando el namespace globalmente desde el primer paso.
-- Cargar base nueva después de estilos de estructura y antes de extensiones de
+- Base nueva cargada después de estructura/Inventario y antes de extensiones de
   módulos; preservar precedencias del legado hasta cada adaptación autorizada.
   Evitar selectores por ID y `!important` adicionales en componentes.
-- JS opcional en `public/js/ui/`: `estado.js` (carga/vacío/error), `modal.js`
-  (apertura/foco/cierre con callbacks), `paginacion.js` (render/eventos) solo cuando
-  varios consumidores lo requieran. No copiar módulos enteros dentro de helpers.
+- Implementado en `public/js/ui/`: `feedback.js` (cargas/mensajes/botones) y
+  `toast-admin.js` (presentación/ubicación compatible del toast).
+  No existen controladores genéricos de modal/paginación; no crearlos sin
+  consumidores/autorización ni copiar módulos enteros dentro de helpers.
 - Continuar usando `util.js`/`api.js`; adaptar presentación de toast de forma
   compatible y limitada al admin. No crear un segundo toast ni acoplarlo al negocio.
 - Borradores, filtros aplicados, conversión, costos, autorizaciones y reintentos

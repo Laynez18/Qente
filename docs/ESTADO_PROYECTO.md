@@ -1,19 +1,61 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-UI-001**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-007**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
-**Última intervención:** [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md),
+**Última intervención:** [QENTE-007](QENTE-007.md), Proveedores y catálogo de
+abastecimiento implementados localmente. Tres apartados internos, CRUD/bajas lógicas,
+modalidades dinámicas, ficha/contactos/notas, ofertas sobre artículos existentes,
+precios referenciales céntimos/NULL/cero y equivalentes centralizados. Filtros,
+indicadores reales, 10 por página y adopción de UI-002/003/núcleo UI-004.
+Migración aditiva QENTE-007 registrada; solo comprobada en SQLite `:memory:`.
+Sin cambios en stock/costos/Recetas/precios comerciales, Compras, vitrina o Railway.
+Sintaxis e integridad técnica aislada satisfactorias; sin pruebas funcionales
+exhaustivas/UI/E2E/suites ni BD operativa. **Pendiente de validación manual**.
+Sin commits/push/despliegues. Cambios previos de Mejoras visuales conservados.
+No iniciar QENTE-008 ni otras etapas hasta recibir autorización independiente.
+
+**Intervención previa:** [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md), última
+infraestructura transversal antes de retomar funcionalidad. Implementación local:
+skeletons/ciclo de carga, estados de contenido, feedback de botones, movimiento/
+reduced-motion y toast administrativo único/3600ms/cuatro severidades, visible en
+dialog mediante reubicación de la misma instancia. Integración mínima en Recetas,
+sin adaptación completa ni cambios backend/BD/API/reglas/cálculos/login/vitrina.
+Solo comprobaciones estáticas; sin pruebas funcionales/visuales/UI/E2E/suites,
+servidor, bases, commits, push o despliegues. **Pendiente de validación manual.**
+Se conservaron los cambios locales previos de UI-002/núcleo UI-004 sin descartarlos.
+
+**Decisión del propietario en UI-003:** UI-005/006/007 quedan **aplazadas** hasta
+finalizar las funcionalidades principales. Homogeneización final posteriormente.
+Los nuevos módulos deben usar los componentes, plantillas, skeletons, notificaciones,
+estados y feedback compartidos desde su creación. Siguiente etapa: desarrollo
+funcional de **Proveedores**, posteriormente autorizado e implementado en QENTE-007.
+La aceptación manual de UI-003 no se infiere de esa autorización.
+
+**Intervención previa:** [QENTE-UI-002](mejoras-visuales/QENTE-UI-002.md) junto al
+[núcleo visual UI-004](mejoras-visuales/QENTE-UI-004.md), autorizados tras aprobación
+de UI-001. Implementados localmente; **pendientes de validación manual y aceptación**.
+Nueva base `public/css/admin-componentes.css` opt-in `.q-ui`, aliases/escala y clases
+visuales de encabezados, indicadores, botones, tablas, estados, formularios, modales,
+filtros y paginación. Adopción real solo encabezado/cuatro indicadores de Recetas;
+IDs y eventos conservados, sin cambios JS. Ocho plantillas HTML documentales;
+**UI-004 no está completo**. Sin skeletons, animaciones nuevas, cambios de toast o
+controladores genéricos. Backend/BD/API/reglas/cálculos intactos.
+Solo comprobaciones estáticas; sin pruebas funcionales/visuales/UI/E2E, servidor,
+bases, commits, push ni despliegues. **Detenerse y esperar validación del propietario.**
+
+**Intervención previa:** [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md),
 diagnóstico y planificación del sistema de diseño, **exclusivamente documental**.
 Se inventariaron frontend, tokens, componentes, toast, cargas/modales y riesgos.
 Nuevos [estándares](mejoras-visuales/DISENO_VISUAL.md) y
 [plan UI-002..007](mejoras-visuales/PLAN_IMPLEMENTACION.md), pendientes de aprobación.
 Sin modificar HTML/CSS/JS, backend, bases, API, vitrina o Railway; sin servidor,
 pruebas funcionales/visuales/E2E/suites, commits, push ni despliegues.
-**Detenerse: revisar/aprobar el diagnóstico antes de autorizar UI-002.**
+UI-001 aprobado por el propietario al autorizar UI-002; el diagnóstico histórico
+no certifica comportamiento renderizado ni autoriza otras etapas automáticamente.
 
 **Confirmación en la solicitud UI-001:** QENTE-006-A es referencia visual/dinámica
 aprobada por el propietario para esta línea. Prevalece sobre su nota histórica de
@@ -102,7 +144,11 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-006](QENTE-006.md) | Recetas/vínculos por presentación, costos vigentes e integridad aislada | Local sin publicación en esta intervención; aceptación manual pendiente |
 | [QENTE-006-A](QENTE-006-A.md) | Jerarquía visual, modalidades unificadas, filtros y paginación visual 5/10 | Referencia visual confirmada en UI-001; aceptación funcional integral no inferida |
 | QENTE-006-FIX-01 (en QENTE-006) | Cancelar, detección de cambios y limpieza del editor compartido | Local; validación manual pendiente |
-| [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md) | Diagnóstico, identidad/estándares y plan progresivo, solo documentación | Preparado para revisión; no autoriza implementar UI-002..007 |
+| [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md) | Diagnóstico, identidad/estándares y plan progresivo, solo documentación | Aprobado al autorizar UI-002 + núcleo visual UI-004; otras etapas requieren autorización |
+| [QENTE-UI-002](mejoras-visuales/QENTE-UI-002.md) | Base CSS optativa, consumidor acotado en Recetas | Local; validación manual pendiente |
+| [QENTE-UI-004](mejoras-visuales/QENTE-UI-004.md) | Solo núcleo visual y ocho plantillas documentadas | Parcial; sin controladores ni adopción integral |
+| [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) | Infraestructura dinámica y adopción mínima Recetas/toast | Local; validación manual pendiente; UI-005/006/007 aplazadas |
+| [QENTE-007](QENTE-007.md) | Proveedores y catálogo referencial; migración/integridad aislada | Local; validación manual pendiente; sin Compras/Reportes |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -126,7 +172,10 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
   presentaciones activas, filtros de tipo, limpieza y 10 por página; editor de
   5 ingredientes visibles sin perder borrador ni excluirlos del costo total.
   No modifican stock; operación interna de consumo preparada, no integrada con Ventas.
-- Proveedores, Compras, Usuarios y roles, Reportes y Configuración
+- Proveedores: gestión/ficha, modalidades y ofertas referenciales independientes
+  de Inventario/Recetas/Productos; disponibles por proveedor/artículo para futura
+  integración. No historial real de adquisición ni Compras.
+- Compras, Usuarios y roles, Reportes y Configuración
   siguen como contenedores pendientes. El login no implementa esos módulos.
 - No hay recepción comercial, consumos por venta, lotes ni vencimientos.
   Movimientos/conversiones/mermas ya implementados
@@ -152,6 +201,23 @@ persistencia. No se conoce aquí la configuración remota exacta ni se presume q
 el diagnóstico anterior describa el entorno actual. No ejecutar inicialización.
 
 ## 5. Git y cambios locales que deben conservarse
+
+Inicio QENTE-007: árbol local con cambios de UI-002/003/núcleo UI-004, conservados.
+007 añade migración/servicio/router, gestor/CSS, comprobación técnica aislada e
+informe. Integra únicamente runner, router admin, API/navegación/contenedor y
+documentación pertinente; lista completa en su informe. Sin commits/push/despliegues.
+
+Inicio UI-003: cambios previos UI-002/núcleo UI-004 sin commit, conservados.
+Se añaden `public/js/ui/feedback.js`, `toast-admin.js` e informe UI-003; se amplía
+CSS compartido y se integran cargas/feedback en Recetas y presentación toast.
+`util.js` conserva firma/singleton/duración; otros gestores administrativos solo
+actualizan importaciones/versiones para compartir esa misma instancia de módulo.
+Detalle de archivos y limitaciones en UI-003; sin commits/push/despliegues.
+
+Inicio UI-002: Git limpio. Archivos: nuevo `public/css/admin-componentes.css`,
+`public/admin.html`, extracción acotada de `public/css/recetas.css`; informes
+UI-002/UI-004, diseño, plan, esta continuidad y `docs/AGENTS.md`.
+Sin modificación JavaScript, backend ni módulos completos. Sin commits/push/despliegues.
 
 Inicio de UI-001: Git limpio. Solo se crean los tres documentos de
 `docs/mejoras-visuales/` y se actualizan este estado y `docs/AGENTS.md`.
@@ -225,8 +291,10 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** revisión/aprobación documental de QENTE-UI-001 por el propietario
-y autorización separada de UI-002 (posible agrupación con núcleo de UI-004).
+**Próxima acción:** validación manual de QENTE-007 por el propietario y confirmación
+de aceptación/correcciones; también siguen pendientes las aceptaciones visuales previas.
+No iniciar Compras/QENTE-008 ni definir valoración automáticamente.
+No ejecutar UI-005/006/007: aplazadas hasta funcionalidades principales completas.
 No ejecutar ninguna implementación del plan automáticamente. FIX-01 y aspectos
 funcionales anteriores sin aceptación expresa conservan su validación manual
 pendiente; 006-A se toma como referencia visual confirmada. No implementar Ventas ni

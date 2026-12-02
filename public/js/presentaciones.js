@@ -1,5 +1,5 @@
 import { apiPresentaciones } from './api.js?v=qente-006';
-import { formatoMoneda, toast } from './util.js';
+import { formatoMoneda, toast } from './util.js?v=qente-ui-003';
 
 const porId = (id) => document.getElementById(id);
 const seccion = porId('producto-presentaciones');

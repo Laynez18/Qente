@@ -1,0 +1,25 @@
+'use strict';
+const express = require('express');
+const { db } = require('../db');
+const { responder, fallo } = require('../services/catalogo-util');
+const servicio = require('../services/proveedores').crearServicioProveedores(db);
+const router = express.Router();
+// El router administrativo padre aplica autenticación y protección de origen.
+router.get('/', responder((req) => servicio.listar(req.query)));
+router.get('/resumen', responder(() => servicio.resumen()));
+router.get('/catalogos', responder(() => servicio.catalogos()));
+router.get('/articulos', responder((req) => servicio.articulos(req.query)));
+router.get('/ofertas', responder((req) => servicio.listarOfertas(req.query)));
+router.get('/ofertas/disponibles', responder((req) => servicio.ofertasDisponibles(req.query)));
+router.post('/ofertas/calcular', responder((req) => servicio.calcularOferta(req.body)));
+router.get('/ofertas/:id', responder((req) => servicio.obtenerOferta(Number(req.params.id))));
+router.post('/ofertas', responder((req) => servicio.guardarOferta(null, req.body), 201));
+router.put('/ofertas/:id', responder((req) => servicio.guardarOferta(Number(req.params.id), req.body)));
+router.patch('/ofertas/:id/estado', responder((req) => servicio.estadoOferta(Number(req.params.id), req.body)));
+router.get('/:id', responder((req) => servicio.obtener(Number(req.params.id))));
+router.post('/', responder((req) => servicio.guardarProveedor(null, req.body), 201));
+router.put('/:id', responder((req) => servicio.guardarProveedor(Number(req.params.id), req.body)));
+router.patch('/:id/estado', responder((req) => servicio.estadoProveedor(Number(req.params.id), req.body)));
+router.delete('/ofertas/:id', responder(() => fallo('Las ofertas se desactivan, no se eliminan.', {}, 405)));
+router.delete('/:id', responder(() => fallo('Los proveedores se desactivan, no se eliminan.', {}, 405)));
+module.exports = router;

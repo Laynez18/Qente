@@ -1,5 +1,5 @@
 import { apiCategorias } from './api.js?v=qente-005-b';
-import { toast } from './util.js';
+import { toast } from './util.js?v=qente-ui-003';
 
 const modal = document.getElementById('categorias-modal');
 const formulario = document.getElementById('categorias-form');

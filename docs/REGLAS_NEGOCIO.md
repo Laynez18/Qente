@@ -271,6 +271,38 @@ Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
   preparación en Recetas, precios en Productos y márgenes/pérdidas en Reportes.
 - Considerar posteriormente envases abiertos/cerrados, lotes y vencimientos.
 
+### Proveedores y catálogo de abastecimiento — QENTE-007
+
+Implementación local pendiente de aceptación: [QENTE-007](QENTE-007.md).
+Proveedor informal válido con nombre y al menos una modalidad independiente:
+presencial/domicilio/en línea. Documento, contacto, dirección y demás datos son
+opcionales. Ocultar modalidades conserva datos; borrarlos exige confirmación.
+Observaciones solo informativas, nunca restricciones automáticas.
+
+Ofertas relacionan artículos existentes y unidades compatibles; no crean artículos
+ni presentaciones comerciales. Un proveedor admite múltiples artículos y múltiples
+presentaciones por artículo; distintos proveedores pueden ofrecer el mismo artículo.
+Nombre de presentación único normalizado por proveedor/artículo, incluso inactivo.
+Documento único por tipo+número cuando se informa; nombres de proveedor no únicos.
+
+Cantidad positiva/finita y conversión centralizada; conteos enteros donde corresponde.
+Precio referencial nullable en céntimos, desconocido distinto de cero, dos decimales
+y tope central. Fecha del precio asignada por servidor al cambiarlo; equivalente por
+unidad base calculado, no segundo precio editable. Sin rangos/promedios ni historial
+de cotizaciones. Unidades y IDs de Inventario existentes, sin duplicar almacenes.
+
+Disponibilidad efectiva requiere proveedor/artículo/oferta activos y conversión
+válida. Desactivar proveedor conserva ofertas; reactivarlo no reactiva las bajas
+individuales. Relaciones conservadas, sin eliminación física ni traslado de oferta
+a otro proveedor/artículo. Ediciones con versión esperada; conflictos requieren reabrir.
+Solo se crean ofertas nuevas con proveedor/artículo activos.
+
+Ninguna operación de Proveedores cambia existencias/costos de Inventario, Recetas
+o precios de venta. Catálogo = referencia; Compras = adquisición real;
+Inventario = existencias/costo vigente; Recetas = preparación; Productos = venta;
+Reportes = análisis histórico. Compras guardará su snapshot y permitirá adquisiciones
+sin oferta previa; no está implementado aquí. Valoración se definirá en QENTE-008.
+
 ## 10. Propuestas y decisiones por definir
 
 004-C aprueba las conversiones iniciales, no redondeo prematuro, mermas, ajustes,

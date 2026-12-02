@@ -169,6 +169,7 @@ Registro ordenado actual en `server/almacenamiento.js`:
 | `QENTE-005-C` | `server/migrations/presentaciones.js` | Presentaciones, predeterminada y precio espejo |
 | `QENTE-004-C` | `server/migrations/inventario.js` | Movimientos inmutables, apertura conservadora e idempotencia de altas |
 | `QENTE-006` | `server/migrations/recetas.js` | Recetas/ingredientes y vínculos por presentación, revisiones e integridad de tipos |
+| `QENTE-007` | `server/migrations/proveedores.js` | Proveedores y ofertas de abastecimiento referenciales, independientes de costos/stock |
 
 Versiones con fecha en `migraciones_qente`; sin pendientes no repetir DDL ni
 inserciones base. Bases que ya tienen B/C pueden necesitar adoptar BASE-001;
@@ -226,6 +227,26 @@ resumen de configuración. `public/js/recetas.js` maneja módulo y editor compar
 eventos integran Presentaciones y navegación de `admin.js`. El frontend no tiene
 otra implementación de conversiones. Filtrado de configuración/costos vivos antes
 de paginar en backend; 10 por página. Contratos completos: [QENTE-006](QENTE-006.md).
+
+### 6.3. Proveedores y abastecimiento — QENTE-007
+
+`proveedores` mantiene identificación/modalidades/contacto/notas, estado y versión.
+`ofertas_proveedor` relaciona proveedor, `insumos` y `unidades_medida` mediante FK
+RESTRICT; presentación de compra, cantidad, céntimos opcionales, fecha del precio,
+notas, estado y versión. Unicidad documental parcial y presentación por proveedor/
+artículo; bajas lógicas, no traslados de identidad ni eliminación física.
+
+`crearServicioProveedores(db)` reutiliza `conversiones.js`/`importes.js` y transacciones.
+Equivalente y disponibilidad se calculan al consultar, no actualizan Inventario.
+`routes/admin.js` monta `/proveedores` después de `requiereAdmin`; listados de 10,
+detalle, estado, cálculo de borrador y ofertas disponibles para integración futura.
+Frontend `public/js/proveedores.js` y CSS propio de disposición reutilizan UI-002/
+003/núcleo UI-004. Contratos completos: [QENTE-007](QENTE-007.md).
+
+No Compras ni snapshots históricos implementados. La futura adquisición conservará
+precio real y referencia vigente en su propio registro, sin depender del precio
+mutable del catálogo ni exigir una oferta previa. Reportes permanece pendiente.
+Comprobación técnica acotada en SQLite `:memory:`; no migración operativa ejecutada.
 
 ## 7. Respaldos, WAL y recuperación
 

@@ -1,6 +1,9 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-2026-12-02. **Propuesta para revisión; no autoriza ejecutar UI-002..007.**
+2026-12-02. **UI-001 aprobado; UI-002 + núcleo visual UI-004 autorizados e
+implementados localmente, pendientes de validación manual de esta entrega.**
+UI-003 implementado localmente como última intervención transversal; pendiente
+de validación manual. No autoriza implementar otros alcances automáticamente.
 Base: [UI-001](QENTE-UI-001.md), [Diseño visual](DISENO_VISUAL.md).
 Todas las implementaciones futuras requieren autorización explícita y validación
 manual por el propietario con asistencia de ChatGPT. Sin publicación automática.
@@ -9,27 +12,29 @@ manual por el propietario con asistencia de ChatGPT. Sin publicación automátic
 
 | Intervención | Alcance acotado propuesto | Depende de | Validación manual de salida |
 |---|---|---|---|
-| UI-001 | Diagnóstico, inventario/tokens, estándares propuestos y este plan. **Solo documentación, terminado para revisión** | 006-A/FIX-01 como referencia | Propietario revisa prioridades, criterios y propuestas; no hay UI nueva que aprobar visualmente |
-| UI-002 | Identidad administrativa compartida: aliases/escala, namespace opt-in, botones, campos, paneles/indicadores, tablas, estados y focus. No restilar todo el panel | Aprobación UI-001 | Muestra mínima autorizada de componentes en contexto real; contraste/teclado/densidad; módulos sin opt-in y vitrina intactos |
-| UI-003 | Skeletons reales, estados de carga, microanimaciones/reduced-motion y presentación de toast compatible | Base UI-002 | Carga rápida/lenta/error sin demora artificial; sin saltos, anuncios duplicados ni bloqueo de acciones; toast móvil/dialog y default3600ms conservado |
-| UI-004 | Plantillas HTML/JS nativas documentadas y utilidades visuales solo necesarias para consumidores reales; formulario/modal/paginación/estados | UI-002; UI-003 para integrar cargas | Vacío/error/pendiente distinguibles; foco, cancelación y borrador coherentes en plantilla aplicable; sin framework interno |
-| UI-005 | Adaptar Productos y su configuración de Presentaciones/categorías a componentes aprobados, preservando contratos y reglas | UI-002/004; UI-003 para cargas | Miniaturas/fallback, filtros/limpiar, páginas10, estados, precios solo donde corresponde, predeterminada, modal y enlace de composición |
-| UI-006 | Adaptar Inventario, alertas, edición y formularios/historial operativos sin tocar existencias/reglas | UI-002/004; UI-003 para cargas | Activo/inactivo, búsqueda/filtros, páginas10, costos desconocidos, alertas persistentes, focus y distinción stock/actividad; sin movimiento por cambio visual |
-| UI-007 | Adoptar base compartida en Recetas y retirar únicamente overrides que ya estén sustituidos/validados | UI-002/003/004 y experiencia UI-005/006 | Igual referencia aprobada: ambas modalidades, 10/5, borradores completos, cálculo íntegro, unknown/negativos, Cancelar/X/Escape y navegación desde Productos |
+| UI-001 | Diagnóstico y estándares. **Aprobado por el propietario al autorizar UI-002** | 006-A/FIX-01 como referencia | Aprobación registrada, no implica certificación visual/técnica |
+| UI-002 | **Base CSS implementada**, opt-in solo en encabezado/indicadores Recetas; [informe](QENTE-UI-002.md) | UI-001 aprobado | Pendiente: apariencia, contraste/teclado/densidad; módulos sin opt-in y vitrina intactos |
+| UI-003 | **Infraestructura implementada**, integración mínima Recetas y toast administrativo; [informe](QENTE-UI-003.md) | Base UI-002/núcleo UI-004 | Pendiente: carga/cancelación/error, reduced-motion, feedback, toast móvil/dialog y default3600ms |
+| UI-004 | **Núcleo visual/documental implementado**: ocho estructuras HTML sobre CSS UI-002; [informe](QENTE-UI-004.md). Sin utilidades JS ni adopción integral | UI-002; UI-003 para futuras cargas | Validar uso en cada adopción futura; no declarar UI-004 completo |
+| UI-005 | **Aplazada:** adaptación completa de Productos/Presentaciones/categorías | Funcionalidades principales completas y autorización posterior | Checklist comercial conservada para futura homogeneización |
+| UI-006 | **Aplazada:** adaptación completa de Inventario | Funcionalidades principales completas y autorización posterior | Checklist operativa de stock/alertas, sin cambios de reglas |
+| UI-007 | **Aplazada:** homogeneización completa de Recetas | Funcionalidades principales completas y autorización posterior | Referencia 006-A, borradores/cálculos/cancelación intactos |
 
-Orden recomendado: **aprobar UI-001 → UI-002 → UI-003 → UI-004 → UI-005 →
-UI-006 → UI-007**. UI-004 puede diseñarse en paralelo conceptual con UI-003,
-sin delegación ni desarrollo automático. No iniciar simultáneamente adaptaciones
-de módulos que comparten `inventario.css`/categorías.
+Orden vigente: **validar UI-003 → desarrollo funcional de Proveedores con alcance
+autorizado → funcionalidades principales → homogeneización final UI-005/006/007**.
+No hay más intervenciones transversales previstas antes de retomar funcionalidad.
+Nuevos módulos deben adoptar estándares, plantillas y dinámica desde su creación;
+no acumular componentes duplicados para corregirlos al final.
+No iniciar Proveedores ni adaptaciones automáticamente.
 
 ## 2. Agrupaciones para ahorrar tiempo
 
-- **UI-002 + núcleo visual de UI-004:** recomendable como un lote autorizado con
+- **UI-002 + núcleo visual de UI-004:** agrupación autorizada y realizada con
   secciones/evidencias separadas. Definir componentes y documentar plantillas al
   mismo tiempo evita volver a estudiar los mismos selectores. No incluye adaptar
   módulos completos ni construir abstracciones JS especulativas.
-- **UI-003:** mantener revisión separada; notificaciones compartidas, top layer y
-  estados asíncronos tienen riesgo diferente a cambiar espaciados.
+- **UI-003:** intervención transversal implementada; validación independiente
+  de notificaciones, top layer, estados asíncronos y reduced-motion.
 - **UI-005 y UI-006:** reutilizar la checklist/contexto, pero entregar/validar por
   módulo. No agrupar una sustitución global de `.inventario-*`.
 - **UI-007:** conservar etapa propia para demostrar equivalencia con la referencia
@@ -53,19 +58,19 @@ No se prevé migración de datos, cambio backend ni dependencias. Si aparece una
 necesidad de cambiar API, reglas, formato numérico o idempotencia, detenerla como
 decisión fuera de esta línea; no camuflarla dentro de una mejora visual.
 
-## 4. Puertas de decisión antes de implementar
+## 4. Decisiones vigentes y pendientes
 
-- Aprobar namespace/nombres, alcance inicial y escala tipográfica/espaciado propuesta.
-- Confirmar conservar geometría rectangular de Recetas para acciones rutinarias,
-  sin cambiar el login ni la vitrina como efecto colateral.
-- Mantener lógica toast: singleton/reemplazo/3600ms. Decidir si se añade cierre
-  manual; severidad visual info/advertencia sin colas ni nuevos avisos de negocio.
+- Autorizados/implementados namespace `.q-ui`, clases `.q-`, escala y geometría
+  rectangular, sin cambio de login/vitrina. Validación de la entrega pendiente.
+- Mantener lógica toast: singleton/reemplazo/3600ms. UI-003 implementa cuatro
+  severidades visuales y excluye cierre manual, colas y nuevos avisos de negocio.
 - Acordar tratamiento progresivo de modal overlay comercial frente a dialogs.
   No prometer una migración de modales en UI-002 ni confirmación universal del borrador.
-- Elegir bloque real mínimo para demostrar UI-002/003 sin crear pantalla de datos
-  ficticios o un módulo adicional. Un prototipo aislado solo con autorización.
-- La referencia 006-A está confirmada visualmente por la solicitud UI-001; los
-  nuevos estándares y su implementación siguen pendientes de aprobación.
+- Bloque real UI-002: encabezado y cuatro indicadores de Recetas. No se creó
+  prototipo/showcase ni pantalla de datos ficticios. UI-003 incorpora cargas,
+  feedback y estados mínimos en Recetas, sin adaptación completa.
+- La referencia 006-A está confirmada visualmente por la solicitud UI-001;
+  base compartida autorizada no equivale a entrega aceptada por el propietario.
 
 ## 5. Checklist manual común de futuras entregas
 
@@ -94,6 +99,8 @@ diagnóstico; los informes previos no son evidencias nuevas.
 
 ## 6. Continuidad
 
-Próxima acción: propietario revisa/aprueba UI-001 y decide alcance de UI-002
-(o agrupación UI-002 + núcleo UI-004). Hasta entonces, **detenerse**.
+Próxima acción: propietario valida UI-003 y confirma aceptación/correcciones.
+La siguiente etapa será Proveedores, solo al recibir su alcance/autorización.
+UI-005/006/007 aplazadas; homogeneización final después de las funcionalidades
+principales. Hasta entonces, **detenerse**, sin más trabajo transversal automático.
 No hacer commits, push, despliegues ni activar nuevos estilos automáticamente.

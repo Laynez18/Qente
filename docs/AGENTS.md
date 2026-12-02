@@ -16,9 +16,18 @@ automáticamente la vitrina en punto de venta ni inventario.
 - Diseño administrativo: [mejoras-visuales/QENTE-UI-001.md](mejoras-visuales/QENTE-UI-001.md),
   [DISENO_VISUAL.md](mejoras-visuales/DISENO_VISUAL.md) y
   [PLAN_IMPLEMENTACION.md](mejoras-visuales/PLAN_IMPLEMENTACION.md).
-  Diagnóstico documental; propuestas de extracción/adopción pendientes de aprobación.
-  No ejecutar UI-002..007 automáticamente. 006-A es referencia visual confirmada
-  por el propietario en la solicitud UI-001, no autorización para cambios globales.
+  UI-001 aprobado; base UI-002 + núcleo visual UI-004 implementados, pendientes de
+  validación manual. Consultar [QENTE-UI-002](mejoras-visuales/QENTE-UI-002.md) y
+  [QENTE-UI-004](mejoras-visuales/QENTE-UI-004.md).
+  Futuros módulos deben consultar DISENO_VISUAL y reutilizar componentes disponibles
+  antes de crear estilos propios. `.q-ui` es optativo por bloque, no global.
+  [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) añade skeletons, feedback,
+  estados de contenido, movimiento y toast administrativo compatible. Nuevos módulos
+  deben adoptar estos estándares/plantillas desde su creación, sin duplicarlos.
+  UI-005/006/007 aplazadas hasta terminar funcionalidades principales; homogeneización
+  final después. Siguiente etapa funcional: Proveedores, no iniciar sin alcance.
+  No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
+  confirmada, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.
 - Incidencias y procedimientos operativos: `incidencias/`.
 - Git y archivos actuales determinan qué existe localmente; un informe no

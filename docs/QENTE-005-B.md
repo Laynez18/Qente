@@ -1,5 +1,9 @@
 # QENTE-005-B — Productos y categorías administrables
 
+> Evolución: [QENTE-005-C](QENTE-005-C.md) incorpora presentaciones. El precio
+> comercial pasa a ser el espejo de su presentación predeterminada y deja de
+> editarse independientemente. El resto de este documento describe la etapa B.
+
 ## Resultado y alcance
 
 Se conserva el catálogo comercial único y la interfaz aprobada de QENTE-005-A.

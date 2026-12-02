@@ -23,8 +23,8 @@ function responder(operacion, status = 200) {
       res.status(status).json(operacion(req));
     } catch (error) {
       if (error.status) return res.status(error.status).json({ error: error.message, campos: error.campos });
-      if (error.code?.startsWith('ERR_SQLITE') && /UNIQUE constraint|No se permite|No se puede|categoría.*activa/i.test(error.message)) {
-        return res.status(409).json({ error: /UNIQUE constraint/i.test(error.message) ? 'Ya existe una categoría con ese nombre.' : error.message });
+      if (error.code?.startsWith('ERR_SQLITE') && /UNIQUE constraint|No se permite|No se puede|categoría.*activa|presentación|presentaciones|precio comercial/i.test(error.message)) {
+        return res.status(409).json({ error: /UNIQUE constraint/i.test(error.message) ? 'Ya existe un registro con ese nombre en este ámbito.' : error.message });
       }
       next(error);
     }

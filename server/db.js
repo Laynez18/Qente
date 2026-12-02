@@ -11,9 +11,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const config = require('./config');
 
+const baseExistia = fs.existsSync(config.dbPath);
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
 const db = new DatabaseSync(config.dbPath);
+const { claveCategoria, migrarCatalogo } = require('./migrations/catalogo');
+const { registrarFuncionesPresentaciones, migrarPresentaciones } = require('./migrations/presentaciones');
+db.function('clave_categoria', { deterministic: true }, claveCategoria);
+registrarFuncionesPresentaciones(db);
+// Antes de CREATE TABLE, seeds o migraciones, conservar la base realmente abierta.
+require('./respaldo').respaldarAntesDePresentaciones(db, config.dbPath, baseExistia);
 const categoriasInventarioExistian = Boolean(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='categorias_insumo'").get());
 
 // WAL mejora la concurrencia entre lecturas y escrituras.
@@ -122,7 +129,8 @@ if (!categoriasInventarioExistian) {
   db.exec(`INSERT INTO categorias_insumo (nombre) VALUES
     ('Café'), ('Lácteos'), ('Endulzantes'), ('Especias'), ('Desechables'), ('Otros')`);
 }
-require('./migrations/catalogo').migrarCatalogo(db);
+migrarCatalogo(db);
+migrarPresentaciones(db);
 
 /** Devuelve el número de productos registrados. */
 function contarProductos() {

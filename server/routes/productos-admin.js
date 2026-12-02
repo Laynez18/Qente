@@ -4,6 +4,7 @@ const productos = require('../services/productos');
 const { responder } = require('../services/catalogo-util');
 const router = express.Router();
 // El router padre ya aplica requiereAdmin.
+router.use('/:productoId/presentaciones', require('./presentaciones'));
 router.get('/', responder((req) => productos.listar(req.query)));
 router.get('/resumen', responder(() => productos.resumen()));
 router.get('/:id', responder((req) => productos.obtener(Number(req.params.id))));

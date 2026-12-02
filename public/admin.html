@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-004-b">
-  <link rel="stylesheet" href="/css/productos.css?v=qente-005-b">
+  <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -217,7 +217,7 @@
               <button type="button" class="inventario-primary" id="btn-nuevo-producto">+ Agregar producto</button>
             </div>
           </header>
-          <p id="productos-pendiente" class="inventario-note">Presentaciones comerciales y recetas: pendientes de implementación.</p>
+          <p id="productos-pendiente" class="inventario-note">Presentaciones personalizadas dentro de cada producto. Recetas: pendientes de implementación.</p>
           <p id="productos-error" class="inventario-error oculto" role="alert"></p>
           <div class="inventario-stats">
             <article class="inventario-stat">
@@ -226,7 +226,7 @@
             </article>
             <article class="inventario-stat">
               <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span>
-              <div><h2>Presentaciones comerciales</h2><strong aria-label="Pendiente">—</strong><small>Implementación pendiente</small></div>
+              <div><h2>Presentaciones activas</h2><strong id="productos-total-presentaciones">—</strong><small>Todos los productos registrados</small></div>
             </article>
           </div>
         <section id="vista-productos">
@@ -253,9 +253,9 @@
                 </select>
               </div>
               <div>
-                <label for="productos-presentacion">Presentación · pendiente</label>
-                <select id="productos-presentacion" disabled aria-describedby="productos-pendiente">
-                  <option value="">Sin información disponible</option><option>Única</option><option>Múltiple</option>
+                <label for="productos-presentacion">Presentaciones</label>
+                <select id="productos-presentacion">
+                  <option value="">Todas las presentaciones</option><option value="unica">Presentación única</option><option value="multiples">Presentaciones múltiples</option>
                 </select>
               </div>
               <button type="button" class="inventario-secondary" id="productos-limpiar">Limpiar filtros</button>
@@ -513,8 +513,9 @@
 
           <div class="form-grilla">
             <div class="campo">
-              <label for="p-precio">Precio (S/) *</label>
+              <label for="p-precio" id="p-precio-label">Precio inicial Individual (S/) *</label>
               <input type="number" id="p-precio" step="0.01" min="0" max="1000000000" required>
+              <small id="p-precio-nota">Al registrar se crea Individual: 1 unidad, activa y predeterminada.</small>
               <div class="campo__error">Ingresa un precio válido.</div>
             </div>
             <div class="campo">
@@ -549,6 +550,31 @@
             <button type="button" class="btn btn--secundario" id="cancelar-producto">Cancelar</button>
           </div>
         </form>
+        <section id="producto-presentaciones" class="inventario presentaciones-detalle oculto" aria-labelledby="presentaciones-titulo">
+          <h3 id="presentaciones-titulo">Presentaciones comerciales</h3>
+          <p class="inventario-note">El precio de la predeterminada es el utilizado por la carta actual. Estas capacidades no modifican inventario.</p>
+          <p id="presentaciones-error" class="inventario-error oculto" role="alert"></p>
+          <div class="inventario-table-wrap">
+            <table class="inventario-table">
+              <thead><tr><th scope="col">Nombre</th><th scope="col">Cantidad/capacidad</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Predeterminada</th><th scope="col">Acciones</th></tr></thead>
+              <tbody id="presentaciones-filas"></tbody>
+            </table>
+          </div>
+          <form id="presentacion-form">
+            <h4 id="presentacion-form-titulo">Agregar presentación</h4>
+            <div class="form-grilla">
+              <div class="campo"><label for="pre-nombre">Nombre *</label><input id="pre-nombre" maxlength="100" required></div>
+              <div class="campo"><label for="pre-cantidad">Cantidad o capacidad *</label><input id="pre-cantidad" type="number" min="0" max="1000000000000" step="any" required></div>
+              <div class="campo"><label for="pre-unidad">Unidad *</label><select id="pre-unidad" required><option value="">Selecciona una unidad</option></select></div>
+              <div class="campo"><label for="pre-precio">Precio de venta (S/) *</label><input id="pre-precio" type="number" min="0" max="1000000000" step="0.01" required></div>
+              <div class="campo"><label for="pre-estado">Estado</label><select id="pre-estado"><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+            </div>
+            <div class="inventario-modal__footer">
+              <button type="button" id="presentacion-cancelar" class="inventario-secondary">Cancelar edición</button>
+              <button type="submit" id="presentacion-guardar" class="inventario-primary">Guardar presentación</button>
+            </div>
+          </form>
+        </section>
       </div>
     </div>
   </div>
@@ -578,6 +604,6 @@
       </div>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-005-b"></script>
+  <script type="module" src="/js/admin.js?v=qente-005-c"></script>
 </body>
 </html>

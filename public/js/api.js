@@ -67,6 +67,14 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiPresentaciones = {
+  listar: (productoId, signal) => peticion(`/admin/productos/${productoId}/presentaciones`, { signal }),
+  crear: (productoId, datos) => peticion(`/admin/productos/${productoId}/presentaciones`, { method: 'POST', body: datos }),
+  editar: (productoId, id, datos) => peticion(`/admin/productos/${productoId}/presentaciones/${id}`, { method: 'PUT', body: datos }),
+  estado: (productoId, id, estado) => peticion(`/admin/productos/${productoId}/presentaciones/${id}/estado`, { method: 'PATCH', body: { estado } }),
+  predeterminada: (productoId, id) => peticion(`/admin/productos/${productoId}/presentaciones/${id}/predeterminada`, { method: 'PATCH', body: {} }),
+};
+
 export function apiCategorias(ambito) {
   const rutas = { productos: '/admin/categorias-productos', inventario: '/admin/inventario/categorias' };
   const ruta = rutas[ambito];

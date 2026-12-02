@@ -1,9 +1,10 @@
 /**
  * Qente — Panel de administración.
  */
-import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-b';
+import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
 import { cargarInventario } from './inventario.js?v=qente-005-b';
 import { gestionarCategorias } from './categorias.js?v=qente-005-b';
+import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-005-c';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js';
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
@@ -236,6 +237,7 @@ const busquedaProductos = document.getElementById('productos-busqueda');
 const categoriaProductos = document.getElementById('productos-categoria');
 const estadoProductos = document.getElementById('productos-estado');
 const tipoProductos = document.getElementById('productos-tipo');
+const filtroPresentaciones = document.getElementById('productos-presentacion');
 let paginaProductos = 1;
 let productosListos = false;
 let versionProductos = 0;
@@ -243,6 +245,7 @@ let peticionProductos;
 let temporizadorProductos;
 let listaProductos = { datos: [], total: 0, paginas: 1 };
 let totalProductos = 0;
+let totalPresentaciones = 0;
 let categoriasComerciales = [];
 let imagenOriginalProducto = '';
 let guardandoProducto = false;
@@ -262,7 +265,7 @@ function renderizarProductos() {
   if (!productosListos) return;
   const contenedor = document.getElementById('tabla-productos');
   const paginas = listaProductos.paginas;
-  const inicio = (paginaProductos - 1) * PRODUCTOS_POR_PAGINA;
+  const inicio = (listaProductos.pagina - 1) * listaProductos.limite;
   const visibles = listaProductos.datos;
   contenedor.innerHTML = `
     <table class="inventario-table">
@@ -284,8 +287,10 @@ function renderizarProductos() {
           </td>
           <td>${escapar(p.categoria)}</td>
           <td>${p.tipo === 'directo' ? 'Venta directa' : p.tipo === 'preparado' ? 'Preparado' : '<span class="producto-pendiente">Sin clasificar</span>'}</td>
-          <td><span class="producto-pendiente">Pendiente</span></td>
-          <td>${formatoMoneda.format(p.precio)}</td>
+          <td>${p.presentaciones_activas} ${p.presentaciones_activas === 1 ? 'activa' : 'activas'}</td>
+          <td>${p.minimo_centimos === null ? 'Sin presentaciones activas'
+            : p.minimo_centimos === p.maximo_centimos ? formatoMoneda.format(p.minimo_centimos / 100)
+              : `${formatoMoneda.format(p.minimo_centimos / 100)}–${formatoMoneda.format(p.maximo_centimos / 100)}`}</td>
           <td><span class="badge ${p.estado ? 'badge--activo' : 'badge--inactivo'}">${p.estado ? 'Activo' : 'Inactivo'}</span>
             <small class="producto-descripcion">${p.estado ? (p.disponible ? 'Disponible' : 'No disponible') : 'Fuera de la vitrina'}</small></td>
           <td><div class="acciones">
@@ -316,6 +321,7 @@ function renderizarProductos() {
     marcador.replaceChildren(imagen);
   });
   document.getElementById('productos-total').textContent = totalProductos;
+  document.getElementById('productos-total-presentaciones').textContent = totalPresentaciones;
   document.getElementById('productos-resultados').textContent = listaProductos.total
     ? `Mostrando ${inicio + 1}–${inicio + visibles.length} de ${listaProductos.total} resultados · ${totalProductos} registrados`
     : `0 resultados · ${totalProductos} registrados`;
@@ -354,6 +360,7 @@ async function cargarProductos() {
   contenedor._productos = [];
   contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
   document.getElementById('productos-total').textContent = '—';
+  document.getElementById('productos-total-presentaciones').textContent = '—';
   document.getElementById('productos-resultados').textContent = 'Cargando catálogo…';
   document.getElementById('productos-anterior').disabled = true;
   document.getElementById('productos-siguiente').disabled = true;
@@ -364,6 +371,7 @@ async function cargarProductos() {
   if (categoriaProductos.value) params.categoria_id = categoriaProductos.value;
   if (estadoProductos.value !== '') params.estado = estadoProductos.value;
   if (tipoProductos.value) params.tipo = tipoProductos.value;
+  if (filtroPresentaciones.value) params.presentaciones = filtroPresentaciones.value;
   try {
     const [lista, resumen, categorias] = await Promise.all([
       apiAdmin.listarProductos(params, signal), apiAdmin.resumenProductos(signal), apiCategorias('productos').listar(),
@@ -372,6 +380,7 @@ async function cargarProductos() {
     listaProductos = lista;
     paginaProductos = lista.pagina;
     totalProductos = resumen.total;
+    totalPresentaciones = resumen.presentaciones;
     contenedor._productos = lista.datos;
     categoriasComerciales = categorias;
     const seleccion = categoriaProductos.value;
@@ -411,11 +420,13 @@ busquedaProductos.addEventListener('input', () => {
 categoriaProductos.addEventListener('change', filtrarProductos);
 estadoProductos.addEventListener('change', filtrarProductos);
 tipoProductos.addEventListener('change', filtrarProductos);
+filtroPresentaciones.addEventListener('change',filtrarProductos);
 document.getElementById('productos-limpiar').addEventListener('click', () => {
   busquedaProductos.value = '';
   categoriaProductos.value = '';
   estadoProductos.value = '';
   tipoProductos.value = '';
+  filtroPresentaciones.value = '';
   filtrarProductos();
 });
 document.getElementById('productos-anterior').addEventListener('click', () => {
@@ -480,6 +491,28 @@ document.getElementById('productos-gestionar-categorias').addEventListener('clic
 document.addEventListener('qente:categorias-actualizadas', (evento) => {
   if (evento.detail.ambito === 'productos') cargarProductos();
 });
+let versionPrecioPresentacion = 0;
+document.addEventListener('qente:presentaciones-actualizadas', async (evento) => {
+  const actual = ++versionPrecioPresentacion;
+  cargarProductos();
+  try {
+    const producto = await apiAdmin.obtenerProducto(evento.detail.productoId);
+    if (actual === versionPrecioPresentacion && Number(document.getElementById('producto-id').value) === producto.id) {
+      mostrarPrecioComercial(producto);
+    }
+  } catch (error) { toast(error.message,'error'); }
+});
+function mostrarPrecioComercial(producto) {
+  document.getElementById('p-precio').value = producto?.precio ?? '';
+  document.getElementById('p-precio').readOnly = Boolean(producto);
+  document.getElementById('p-precio').required = !producto;
+  document.getElementById('p-precio-label').textContent = !producto ? 'Precio inicial Individual (S/) *'
+    : producto.presentacion_predeterminada_id ? 'Precio predeterminado (S/) · solo lectura'
+      : 'Último precio conservado (S/) · sin predeterminada activa';
+  document.getElementById('p-precio-nota').textContent = !producto
+    ? 'Al registrar se crea Individual: 1 unidad, activa y predeterminada.'
+    : 'El precio solo cambia mediante una presentación predeterminada activa.';
+}
 
 function abrirModalProducto(producto = null) {
   formProducto.reset();
@@ -490,7 +523,7 @@ function abrirModalProducto(producto = null) {
   document.getElementById('p-descripcion').value = producto?.descripcion ?? '';
   document.getElementById('p-imagen').value = producto?.imagen ?? '';
   imagenOriginalProducto = producto?.imagen ?? '';
-  document.getElementById('p-precio').value = producto?.precio ?? '';
+  mostrarPrecioComercial(producto);
   actualizarCategoriasFormulario(producto?.categoria_id ?? '');
   document.getElementById('p-tipo').value = producto?.tipo ?? '';
   document.getElementById('p-tipo').required = !producto;
@@ -505,9 +538,12 @@ function abrirModalProducto(producto = null) {
 
   modalProducto.classList.add('abierto');
   document.body.style.overflow = 'hidden';
+  abrirPresentaciones(producto?.id ?? null);
 }
 
 function cerrarModalProducto() {
+  if (presentacionesOcupadas()) { toast('Espera a que termine la operación de presentaciones.'); return; }
+  abrirPresentaciones(null);
   modalProducto.classList.remove('abierto');
   document.body.style.overflow = '';
 }
@@ -522,6 +558,7 @@ modalProducto?.addEventListener('click', (e) => {
 formProducto?.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   if (guardandoProducto) return;
+  if (presentacionesOcupadas()) { toast('Espera a que termine la operación de presentaciones.'); return; }
 
   const id = document.getElementById('producto-id').value;
   const nombre = document.getElementById('p-nombre').value.trim();
@@ -563,6 +600,7 @@ formProducto?.addEventListener('submit', async (evento) => {
     disponible: document.getElementById('p-disponible').checked,
     destacado: document.getElementById('p-destacado').checked,
   };
+  if (id) delete datos.precio;
 
   const boton = formProducto.querySelector('button[type="submit"]');
   guardandoProducto = true;

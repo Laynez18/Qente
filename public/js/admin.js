@@ -160,6 +160,9 @@ herramientas?.addEventListener('click', (evento) => {
 });
 
 document.getElementById('admin-salir')?.addEventListener('click', salir);
+document.getElementById('inventario-proveedores')?.addEventListener('click', () => {
+  navegarModulo('proveedores');
+});
 
 // Conserva los accesos "Ver todos" dentro del resumen.
 document.addEventListener('click', (evento) => {

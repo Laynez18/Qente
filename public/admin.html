@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/menu.css">
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-login-visual">
+  <link rel="stylesheet" href="/css/inventario.css?v=qente-004-a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -219,10 +220,127 @@
 
         </div>
 
-        <section id="modulo-inventario" class="admin-placeholder oculto" data-admin-modulo aria-label="Inventario">
-          <h2>Inventario</h2>
-          <p>Módulo pendiente de desarrollo.</p>
-          <p class="admin-placeholder__note">La gestión actual de productos sigue disponible en Dashboard → Productos.</p>
+        <section id="modulo-inventario" class="inventario oculto" data-admin-modulo aria-label="Inventario">
+          <header class="inventario-header">
+            <p>Administra los insumos y existencias de la cafetería.</p>
+            <button type="button" class="inventario-primary" disabled aria-describedby="inventario-pendiente">+ Agregar producto</button>
+          </header>
+          <p id="inventario-pendiente" class="inventario-note">Vista en preparación. Agregar, buscar, filtrar y paginar están pendientes de implementación.</p>
+
+          <div class="inventario-stats" aria-label="Indicadores de inventario">
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
+              <div><h2>Total de insumos</h2><strong aria-label="Sin datos">—</strong></div>
+            </article>
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon inventario-tone-green"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
+              <div><h2>Stock en buen estado</h2><strong aria-label="Sin datos">—</strong></div>
+            </article>
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon inventario-tone-yellow"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2L12 3ZM12 9v5m0 3h.01"/></svg></span>
+              <div><h2>Stock bajo</h2><strong aria-label="Sin datos">—</strong></div>
+            </article>
+            <article class="inventario-stat">
+              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-compras"></use></svg></span>
+              <div><h2>Próximos pedidos</h2><strong aria-label="Sin datos">—</strong></div>
+            </article>
+          </div>
+
+          <div class="inventario-layout">
+            <div class="inventario-card inventario-list">
+              <div class="inventario-toolbar">
+                <div class="inventario-search">
+                  <label for="inventario-busqueda">Buscar insumos</label>
+                  <input type="search" id="inventario-busqueda" placeholder="Buscar por nombre…" disabled aria-describedby="inventario-pendiente">
+                </div>
+                <div>
+                  <label for="inventario-categoria">Categoría</label>
+                  <select id="inventario-categoria" disabled aria-describedby="inventario-pendiente"><option>Todas las categorías</option></select>
+                </div>
+                <button type="button" class="inventario-secondary" disabled aria-describedby="inventario-pendiente">
+                  <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg>Filtros
+                </button>
+              </div>
+              <div class="inventario-table-wrap">
+                <table class="inventario-table" aria-label="Inventario de insumos">
+                  <thead><tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Stock actual</th>
+                    <th scope="col">Stock mínimo</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr><td colspan="6">
+                      <div class="inventario-empty">
+                        <svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg>
+                        <h3>Aún no hay datos de inventario</h3>
+                        <p>La fuente de datos de insumos está pendiente de implementación.</p>
+                        <p>Los productos del menú se gestionan por separado en Dashboard → Productos.</p>
+                      </div>
+                    </td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Plantilla inerte para futuras filas: no representa registros ni activa CRUD. -->
+              <template id="inventario-fila">
+                <tr>
+                  <td><div class="inventario-product">
+                    <span class="inventario-product__image"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
+                    <span data-campo="nombre"></span>
+                  </div></td>
+                  <td data-campo="categoria"></td>
+                  <td data-campo="stock-actual"></td>
+                  <td data-campo="stock-minimo"></td>
+                  <td><span class="inventario-status" data-campo="estado"></span></td>
+                  <td><div class="inventario-row-actions">
+                    <button type="button" disabled aria-label="Editar insumo (pendiente)" title="Edición pendiente">
+                      <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 15 16 3a2 2 0 0 1 5 5L9 20l-6 1 1-6Z"/></svg>
+                    </button>
+                    <button type="button" disabled aria-label="Eliminar insumo (pendiente)" title="Eliminación pendiente">
+                      <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+                    </button>
+                  </div></td>
+                </tr>
+              </template>
+              <div class="inventario-legend" aria-label="Leyenda de estados">
+                <span>Leyenda:</span>
+                <span class="inventario-status inventario-tone-green">En stock</span>
+                <span class="inventario-status inventario-tone-yellow">Stock bajo</span>
+                <span class="inventario-status inventario-tone-red">Sin stock</span>
+              </div>
+              <footer class="inventario-list__footer">
+                <span>Registros: —</span>
+                <nav class="inventario-pagination" aria-label="Paginación de inventario (pendiente)">
+                  <button type="button" disabled>Anterior</button><span>Página —</span><button type="button" disabled>Siguiente</button>
+                </nav>
+              </footer>
+            </div>
+
+            <aside class="inventario-aside" aria-label="Alertas y acciones de inventario">
+              <section class="inventario-card inventario-side-card">
+                <h2>Alertas recientes</h2>
+                <p class="inventario-note">Pendientes de conexión a datos.</p>
+                <ul class="inventario-alerts">
+                  <li><span class="inventario-alert-dot inventario-tone-yellow" aria-hidden="true"></span><span>Stock bajo<small>Sin datos disponibles</small></span></li>
+                  <li><span class="inventario-alert-dot inventario-tone-red" aria-hidden="true"></span><span>Insumos agotados<small>Sin datos disponibles</small></span></li>
+                  <li><svg class="admin-icon" aria-hidden="true"><use href="#icon-turno"></use></svg><span>Próximos vencimientos<small>Sin datos disponibles</small></span></li>
+                </ul>
+              </section>
+              <section class="inventario-card inventario-side-card">
+                <h2>Acciones rápidas</h2>
+                <div class="inventario-quick-actions">
+                  <button type="button" disabled><span>Ver entrada de insumos<small>Pendiente</small></span></button>
+                  <button type="button" disabled><span>Consultar mermas<small>Pendiente</small></span></button>
+                  <button type="button" id="inventario-proveedores">
+                    <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
+                    <span>Gestionar proveedores<small>Abrir módulo · desarrollo pendiente</small></span>
+                  </button>
+                </div>
+              </section>
+            </aside>
+          </div>
         </section>
         <section id="modulo-proveedores" class="admin-placeholder oculto" data-admin-modulo aria-label="Proveedores">
           <h2>Proveedores</h2>
@@ -309,6 +427,6 @@
     </div>
   </div>
 
-  <script type="module" src="/js/admin.js?v=qente-003-login-visual"></script>
+  <script type="module" src="/js/admin.js?v=qente-004-a"></script>
 </body>
 </html>

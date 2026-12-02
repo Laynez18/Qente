@@ -1,12 +1,26 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-006-FIX-01**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-UI-001**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
-**Última intervención:** QENTE-006-FIX-01, cancelación de composiciones,
+**Última intervención:** [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md),
+diagnóstico y planificación del sistema de diseño, **exclusivamente documental**.
+Se inventariaron frontend, tokens, componentes, toast, cargas/modales y riesgos.
+Nuevos [estándares](mejoras-visuales/DISENO_VISUAL.md) y
+[plan UI-002..007](mejoras-visuales/PLAN_IMPLEMENTACION.md), pendientes de aprobación.
+Sin modificar HTML/CSS/JS, backend, bases, API, vitrina o Railway; sin servidor,
+pruebas funcionales/visuales/E2E/suites, commits, push ni despliegues.
+**Detenerse: revisar/aprobar el diagnóstico antes de autorizar UI-002.**
+
+**Confirmación en la solicitud UI-001:** QENTE-006-A es referencia visual/dinámica
+aprobada por el propietario para esta línea. Prevalece sobre su nota histórica de
+validación pendiente en ese aspecto; no implica aceptación funcional integral de
+006/FIX-01, pruebas de accesibilidad ni aprobación del sistema compartido propuesto.
+
+**Última intervención funcional:** QENTE-006-FIX-01, cancelación de composiciones,
 documentada en [QENTE-006](QENTE-006.md#qente-006-fix-01--cancelación-de-composiciones).
 Cancelar junto a Guardar, confirmación solo ante diferencias del borrador completo,
 cierre común con X/Escape y limpieza temporal sin recargar listado ni perder sus
@@ -86,8 +100,9 @@ para dar aceptación integral por el propietario a todas las entregas.
 | QENTE-DOC-001 | Guías permanentes y protocolos de continuidad | Documentación preparada; pendiente revisión del propietario |
 | [QENTE-004-C](QENTE-004-C.md) | Consolidación Inventario, migración y comprobación mínima de integridad aislada | Local; validación funcional/visual y aceptación pendientes |
 | [QENTE-006](QENTE-006.md) | Recetas/vínculos por presentación, costos vigentes e integridad aislada | Local sin publicación en esta intervención; aceptación manual pendiente |
-| [QENTE-006-A](QENTE-006-A.md) | Jerarquía visual, modalidades unificadas, filtros y paginación visual 5/10 | Local; comprobación estática, validación funcional/visual pendiente |
+| [QENTE-006-A](QENTE-006-A.md) | Jerarquía visual, modalidades unificadas, filtros y paginación visual 5/10 | Referencia visual confirmada en UI-001; aceptación funcional integral no inferida |
 | QENTE-006-FIX-01 (en QENTE-006) | Cancelar, detección de cambios y limpieza del editor compartido | Local; validación manual pendiente |
+| [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md) | Diagnóstico, identidad/estándares y plan progresivo, solo documentación | Preparado para revisión; no autoriza implementar UI-002..007 |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -137,6 +152,11 @@ persistencia. No se conoce aquí la configuración remota exacta ni se presume q
 el diagnóstico anterior describa el entorno actual. No ejecutar inicialización.
 
 ## 5. Git y cambios locales que deben conservarse
+
+Inicio de UI-001: Git limpio. Solo se crean los tres documentos de
+`docs/mejoras-visuales/` y se actualizan este estado y `docs/AGENTS.md`.
+La revisión fue estática de frontend/documentos; sin tocar código funcional.
+Sin commits/push/despliegues en esta intervención.
 
 Inicio de FIX-01: Git limpio. Cambios: `public/admin.html`, `public/js/recetas.js`,
 `public/js/admin.js` (versión importada), `docs/QENTE-006.md` y este estado.
@@ -205,8 +225,11 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-006-FIX-01 y QENTE-006-A con el propietario y
-confirmación de aceptación; guía en su informe. No implementar Ventas ni
+**Próxima acción:** revisión/aprobación documental de QENTE-UI-001 por el propietario
+y autorización separada de UI-002 (posible agrupación con núcleo de UI-004).
+No ejecutar ninguna implementación del plan automáticamente. FIX-01 y aspectos
+funcionales anteriores sin aceptación expresa conservan su validación manual
+pendiente; 006-A se toma como referencia visual confirmada. No implementar Ventas ni
 publicar/migrar bases operativas automáticamente. Persistencia confirmada por el
 propietario; no iniciar nueva base ni ejecutar pendientes de infraestructura.
 

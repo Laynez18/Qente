@@ -13,6 +13,12 @@ automáticamente la vitrina en punto de venta ni inventario.
 
 - Reglas funcionales: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 - Arquitectura/persistencia: [ARQUITECTURA.md](ARQUITECTURA.md).
+- Diseño administrativo: [mejoras-visuales/QENTE-UI-001.md](mejoras-visuales/QENTE-UI-001.md),
+  [DISENO_VISUAL.md](mejoras-visuales/DISENO_VISUAL.md) y
+  [PLAN_IMPLEMENTACION.md](mejoras-visuales/PLAN_IMPLEMENTACION.md).
+  Diagnóstico documental; propuestas de extracción/adopción pendientes de aprobación.
+  No ejecutar UI-002..007 automáticamente. 006-A es referencia visual confirmada
+  por el propietario en la solicitud UI-001, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.
 - Incidencias y procedimientos operativos: `incidencias/`.
 - Git y archivos actuales determinan qué existe localmente; un informe no

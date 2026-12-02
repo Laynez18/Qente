@@ -1,5 +1,21 @@
 # QENTE-007 — Proveedores y catálogo de abastecimiento
 
+## Corrección visual de distribución — QENTE-007-LAYOUT-01
+
+Se corrige exclusivamente `public/css/proveedores.css` (versionado en
+`public/admin.html`): módulo al 100% del área disponible, grid principal con
+`minmax(0,1fr)` y mínimos intrínsecos acotados en paneles/contenido. No se cambian
+sidebar ni márgenes administrativos, ni se oculta el overflow de toda la página.
+Indicadores y filtros se distribuyen según el ancho disponible; acciones de filtro
+en fila propia. Tablas con ancho mínimo legible y acciones apiladas, scroll horizontal
+solo en su contenedor cuando no caben. Se amplía el modal hasta 880px, se acotan
+controles, se separan grupos/ficha y se mantiene una columna en formularios móviles.
+Todos los selectores nuevos quedan dentro de Proveedores; sin cambios funcionales,
+API, BD o reglas. Revisión estática CSS/referencias y `git diff --check`;
+sin navegador ni pruebas automatizadas de interfaz. Validación visual del propietario
+pendiente, especialmente anchos intermedios, móvil, ficha y formularios.
+Sin commits, push ni despliegues.
+
 2026-12-02. **Implementado localmente; validación funcional/visual y aceptación
 del propietario pendientes.** Sin commits, push, despliegues ni cambios Railway.
 Los cambios locales anteriores de UI-002/003/núcleo UI-004 se conservaron.

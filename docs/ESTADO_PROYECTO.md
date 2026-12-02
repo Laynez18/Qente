@@ -6,6 +6,12 @@ Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
 
+**Corrección posterior QENTE-007-LAYOUT-01:** distribución visual de Proveedores
+ajustada localmente para ocupar el ancho administrativo, contener tablas y adaptar
+indicadores/filtros/formularios/ficha. Solo CSS propio y versión de carga; detalle
+en [QENTE-007](QENTE-007.md). Sin cambios funcionales/BD ni pruebas de interfaz.
+Pendiente de validación visual del propietario; sin commits/push/despliegues.
+
 **Última intervención:** [QENTE-007](QENTE-007.md), Proveedores y catálogo de
 abastecimiento implementados localmente. Tres apartados internos, CRUD/bajas lógicas,
 modalidades dinámicas, ficha/contactos/notas, ofertas sobre artículos existentes,

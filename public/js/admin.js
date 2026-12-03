@@ -6,8 +6,9 @@ import { cargarInventario } from './inventario.js?v=qente-ui-006';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-005';
 import { cargarRecetas } from './recetas.js?v=qente-ui-007';
-import { cargarProveedores } from './proveedores.js?v=qente-007-fix-02';
-import { cargarCompras } from './compras.js?v=qente-008-bc';
+import { cargarProveedores } from './proveedores.js?v=qente-008-fix-01';
+import { cargarCompras } from './compras.js?v=qente-008-fix-01';
+import { cargarVentas } from './ventas.js?v=qente-009-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -163,7 +164,7 @@ function navegarModulo(destino, vistaDashboard = 'resumen') {
     else cargarMensajes();
   }
   if (destino === 'productos') cargarProductos();
-  if (destino === 'ventas') cargarPedidos();
+  if (destino === 'ventas') cargarVentas(cargarPedidos, vistaDashboard === 'pedidos' ? 'despacho' : null);
   if (destino === 'inventario') cargarInventario();
   if (destino === 'recetas') cargarRecetas();
   if (destino === 'proveedores') cargarProveedores();
@@ -849,6 +850,7 @@ document.getElementById('tabla-pedidos')?.addEventListener('change', async (even
   try {
     await apiAdmin.cambiarEstado(id, select.value);
     toast('Estado actualizado', 'exito');
+    document.dispatchEvent(new CustomEvent('qente:pedido-actualizado'));
     cargarResumen();
   } catch (error) {
     toast(error.message, 'error');

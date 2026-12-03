@@ -1,5 +1,12 @@
 # QENTE-008-B/C — Gestión e integración funcional de Compras
 
+**Evolución QENTE-008-FIX-01:** aceptación de 008-B/C **suspendida** por el
+propietario hasta completar y validar [esta corrección](QENTE-008-FIX-01.md).
+Implementación local: formularios independientes, artículo primero, comparación
+dinámica y borrador agrupado multiproveedor/modalidad/plazo con registro atómico.
+Conserva una compra por proveedor, CPP y recepción completa; validar manualmente.
+El alcance y las pantallas siguientes documentan la entrega anterior.
+
 2026-12-03. **Intervención conjunta autorizada e implementada localmente. Pendiente
 de validación funcional/visual y aceptación del propietario.** No se publicó,
 desplegó ni aplicó la migración sobre una base operativa.

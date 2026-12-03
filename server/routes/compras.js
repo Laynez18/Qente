@@ -9,6 +9,8 @@ const responsable = (req) => req.admin ? { id: req.admin.id, usuario: req.admin.
 router.get('/', responder((req) => servicio.listar(req.query)));
 router.get('/resumen', responder(() => servicio.resumen()));
 router.post('/calcular', responder((req) => servicio.calcular(req.body)));
+router.post('/adquisiciones/calcular', responder((req) => servicio.calcularAdquisicion(req.body)));
+router.post('/adquisiciones', responder((req) => servicio.guardarAdquisicion(req.body, responsable(req)), 201));
 router.get('/:id/recepcion', responder((req) => servicio.recepcion(Number(req.params.id))));
 router.get('/:id', responder((req) => servicio.obtener(Number(req.params.id))));
 router.post('/', responder((req) => servicio.guardar(null, req.body, responsable(req)), 201));

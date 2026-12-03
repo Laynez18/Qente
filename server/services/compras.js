@@ -6,6 +6,12 @@ const { transaccion, registrarDentro, unidad, calcular } = require('./movimiento
 const { costoAdquisicion, promedio } = require('./valoracion-compras');
 const { crearServicioProveedores } = require('./proveedores');
 const ESTADOS = ['pendiente', 'recibida', 'cancelada'];
+const MODALIDADES = ['presencial', 'domicilio', 'en_linea'];
+function dias(v) {
+  if (v === undefined || v === null) return null;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1e12) fallo('Días estimados inválidos: informa un número no negativo o deja el dato desconocido.');
+  return v;
+}
 function texto(v, max, obligatorio = false) {
   if (v === undefined && !obligatorio) return '';
   if (typeof v !== 'string' || v.length > max || (obligatorio && !v.trim())) fallo('Texto obligatorio o longitud inválida.');
@@ -25,7 +31,7 @@ function crearServicioCompras(db) {
     idValido(id);
     const c = db.prepare('SELECT * FROM compras WHERE id=?').get(id);
     if (!c) fallo('Compra no encontrada.', {}, 404);
-    return { ...c, codigo: `CMP-${String(id).padStart(6, '0')}`,
+    return { ...c, condiciones: JSON.parse(c.condiciones_adquisicion), codigo: `CMP-${String(id).padStart(6, '0')}`,
       lineas: db.prepare('SELECT * FROM compra_lineas WHERE compra_id=? ORDER BY id').all(id),
       valoracion: db.prepare('SELECT * FROM recepciones_compra WHERE compra_id=? ORDER BY insumo_id').all(id) };
   }
@@ -35,17 +41,25 @@ function crearServicioCompras(db) {
     if (!Number.isSafeInteger(version) || c.version !== version) fallo('La compra cambió. Vuelve a abrirla antes de continuar.', {}, 409);
     return c;
   }
-  function validar(d) {
+  function validar(d, anterior = null) {
     objeto(d); idValido(d.proveedor_id);
     const p = proveedores.obtener(d.proveedor_id);
     if (!p.estado) fallo('El proveedor está inactivo. Reactívalo en Proveedores antes de registrar.', {}, 409);
+    const modalidad = d.modalidad === undefined ? anterior?.modalidad ?? null : d.modalidad;
+    if (modalidad !== null && (!MODALIDADES.includes(modalidad) || !p[modalidad])) fallo('Selecciona una modalidad vigente del proveedor.', {}, 409);
+    const condiciones = modalidad === 'presencial' ? { direccion: p.direccion, horario: p.horario, indicacion: 'Recojo en tienda; disponibilidad no confirmada' } :
+      modalidad === 'domicilio' ? { plazo_entrega: p.plazo_entrega } :
+      modalidad === 'en_linea' ? { web_url: p.web_url, catalogo_url: p.catalogo_url, medio_contacto: p.medio_contacto } : {};
     if (!Array.isArray(d.lineas) || !d.lineas.length || d.lineas.length > 200) fallo('Incorpora entre 1 y 200 líneas de compra.');
+    const ofertasIncluidas = new Set();
     const lineas = d.lineas.map((l) => {
       objeto(l); idValido(l.insumo_id);
       const i = db.prepare('SELECT * FROM insumos WHERE id=? AND estado=1').get(l.insumo_id);
       if (!i) fallo('Un artículo está inactivo o no existe. Revisa la selección.', {}, 409);
       let oferta = null;
       if (l.oferta_id !== null && l.oferta_id !== undefined) {
+        if (ofertasIncluidas.has(l.oferta_id)) fallo('Una oferta ya está incorporada. Modifica su cantidad en las líneas.');
+        ofertasIncluidas.add(l.oferta_id);
         oferta = proveedores.obtenerOferta(idValido(l.oferta_id));
         if (!oferta.disponible || oferta.proveedor_id !== p.id || oferta.insumo_id !== i.id) fallo('La oferta no está disponible para este proveedor/artículo. Selecciónala nuevamente.', {}, 409);
         if (oferta.version !== l.oferta_version) fallo('La oferta cambió. Selecciónala nuevamente para revisar su referencia.', {}, 409);
@@ -67,13 +81,17 @@ function crearServicioCompras(db) {
         cantidad_ingresada: ingresada, cantidad_base: convertida, unidad_base_id: base.id, unidad_base: base.abreviatura,
         precio_referencial_centimos: oferta?.precio_centimos ?? null, precio_referencial_fecha: oferta?.precio_actualizado_en ?? null,
         oferta_observaciones: oferta?.observaciones || '', precio_real_centimos: precio, subtotal_centimos: subtotal,
-        observacion: texto(l.observacion, 500) };
+        observacion: texto(l.observacion, 500),
+        entrega_estimada_dias: modalidad === 'domicilio' ? oferta ? oferta.entrega_estimada_dias : dias(l.entrega_estimada_dias) : null };
     });
     const total = lineas.reduce((n, l) => n + l.subtotal_centimos, 0);
     if (!Number.isSafeInteger(total) || total > MAX_CENTIMOS) fallo('El importe total supera S/ 1 000 000 000.');
     return { proveedor_id: p.id, proveedor_nombre: p.nombre,
       proveedor_documento: `${p.documento_tipo} ${p.documento_numero}`.trim(), proveedor_observaciones: p.observaciones,
       fecha: fecha(d.fecha), comprobante: texto(d.comprobante, 150), observaciones: texto(d.observaciones, 2000),
+      modalidad, condiciones_adquisicion: JSON.stringify(condiciones),
+      entrega_estimada_dias: modalidad === 'domicilio' && lineas.every((l) => l.entrega_estimada_dias === lineas[0].entrega_estimada_dias)
+        ? lineas[0].entrega_estimada_dias : null,
       total_centimos: total, lineas };
   }
   function insertarLineas(id, lineas) {
@@ -157,11 +175,10 @@ function crearServicioCompras(db) {
       recibido_por=?,observaciones_recepcion=?,modificado_por=?,version=version+1,
       actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(responsable.usuario, observaciones, responsable.usuario, c.id);
   }
-  function guardar(id, d, responsable) {
-    return operacion(id === null ? 'crear' : 'editar', id, d, responsable, () => {
+  function guardarDentro(id, d, responsable) {
       if (d.recibir !== undefined && typeof d.recibir !== 'boolean') fallo('Indicador de recepción inválido.');
-      if (id !== null) pendiente(id, d.version);
-      const v = validar(d), { lineas, ...cabecera } = v;
+      const anterior = id !== null ? pendiente(id, d.version) : null;
+      const v = validar(d, anterior), { lineas, ...cabecera } = v;
       if (id === null) {
         const campos = Object.keys(cabecera);
         id = Number(db.prepare(`INSERT INTO compras(${campos.join(',')},administrador_id,usuario,modificado_por) VALUES (${campos.map(() => '?').join(',')},?,?,?)`)
@@ -175,6 +192,58 @@ function crearServicioCompras(db) {
       insertarLineas(id, lineas);
       if (d.recibir) recibirDentro(obtener(id), d, responsable);
       return id;
+  }
+  function guardar(id, d, responsable) {
+    return operacion(id === null ? 'crear' : 'editar', id, d, responsable, () => guardarDentro(id, d, responsable));
+  }
+  function validarAdquisicion(d) {
+    objeto(d);
+    if (!Array.isArray(d.grupos) || !d.grupos.length || d.grupos.length > 50) fallo('La adquisición debe tener entre 1 y 50 grupos.');
+    const claves = new Set(), ofertas = new Set();
+    let cantidadLineas = 0;
+    const grupos = d.grupos.map((g) => {
+      objeto(g);
+      if (!MODALIDADES.includes(g.modalidad)) fallo('Cada grupo requiere una modalidad de adquisición.');
+      if (g.recibir !== undefined && typeof g.recibir !== 'boolean') fallo('La recepción por grupo debe ser explícita.');
+      const v = validar({ ...g, fecha: d.fecha, observaciones: d.observaciones });
+      cantidadLineas += v.lineas.length;
+      if (v.modalidad === 'domicilio' && !v.lineas.every((l) => l.entrega_estimada_dias === v.lineas[0].entrega_estimada_dias)) fallo('Agrupa por separado las condiciones de entrega distintas.');
+      const clave = JSON.stringify([v.proveedor_id, v.modalidad, v.entrega_estimada_dias]);
+      if (claves.has(clave)) fallo('Hay grupos repetidos con el mismo proveedor, modalidad y plazo.');
+      claves.add(clave);
+      for (const l of v.lineas) {
+        if (l.oferta_id !== null) {
+          if (ofertas.has(l.oferta_id)) fallo('Una oferta ya está incorporada. Modifica su cantidad en las líneas.');
+          ofertas.add(l.oferta_id);
+        }
+      }
+      return { ...v, recibir: g.recibir === true, recepcion: prepararRecepcion(v) };
+    });
+    if (cantidadLineas > 200) fallo('La adquisición admite hasta 200 líneas en total.');
+    const total = grupos.reduce((n, g) => n + g.total_centimos, 0);
+    if (!Number.isSafeInteger(total)) fallo('El importe agregado excede la precisión monetaria permitida.');
+    return { grupos, total_centimos: total, compras_generadas: grupos.length };
+  }
+  function guardarAdquisicion(d, responsable) {
+    objeto(d);
+    if (!responsable?.usuario) fallo('Responsable no identificado.', {}, 403);
+    if (typeof d.clave_operacion !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(d.clave_operacion)) fallo('Se requiere una clave única de adquisición.');
+    const canon = (v) => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().filter((k) => k !== 'clave_operacion').map((k) => [k, canon(v[k])])) : v;
+    const solicitud = JSON.stringify(canon({ datos: d, responsable }));
+    return transaccion(db, () => {
+      const previo = db.prepare('SELECT solicitud FROM adquisiciones_compra WHERE clave=?').get(d.clave_operacion);
+      if (previo) {
+        if (previo.solicitud !== solicitud) fallo('La clave de adquisición corresponde a otros datos.', {}, 409);
+      } else {
+        validarAdquisicion(d);
+        db.prepare('INSERT INTO adquisiciones_compra(clave,solicitud) VALUES (?,?)').run(d.clave_operacion, solicitud);
+        for (const g of d.grupos) {
+          const id = guardarDentro(null, { ...g, fecha: d.fecha, observaciones: d.observaciones }, responsable);
+          db.prepare('INSERT INTO adquisicion_compras(clave,compra_id) VALUES (?,?)').run(d.clave_operacion, id);
+        }
+      }
+      return { compras: db.prepare('SELECT compra_id FROM adquisicion_compras WHERE clave=? ORDER BY compra_id').all(d.clave_operacion).map((c) => obtener(c.compra_id)) };
     });
   }
   function recibir(id, d, r) {
@@ -215,7 +284,7 @@ function crearServicioCompras(db) {
       count(CASE WHEN estado='pendiente' THEN 1 END) pendientes,
       count(CASE WHEN estado='recibida' THEN 1 END) recibidas FROM compras`).get(mes, mes), mes };
   }
-  return { obtener, listar, resumen, guardar, recibir, cancelar,
+  return { obtener, listar, resumen, guardar, recibir, cancelar, guardarAdquisicion, calcularAdquisicion: validarAdquisicion,
     calcular: (d) => { const c = validar(d); return { ...c, recepcion: prepararRecepcion(c) }; },
     recepcion: (id) => { const c = obtener(id); if (c.estado !== 'pendiente') fallo('La compra no está pendiente de recepción.', {}, 409); return prepararRecepcion(c); } };
 }

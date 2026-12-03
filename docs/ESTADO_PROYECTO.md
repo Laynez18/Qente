@@ -1,10 +1,72 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-008-B/C implementado localmente; validación manual pendiente**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-03, QENTE-008-FIX-01 implementado localmente; revisión manual pendiente**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
+
+**QENTE-008-FIX-01 — Experiencia de adquisición/consulta autorizada e implementada
+localmente. Aceptación de 008-B/C suspendida hasta validar esta corrección.**
+Esperar revisión manual del propietario. [Informe](QENTE-008-FIX-01.md).
+
+Listado exclusivo; adquisición/edición y consulta/recepción independientes,
+sin modales superpuestos. Flujo desde artículo, búsqueda dinámica 300ms y
+comparación por artículo/proveedor/modalidad/precio, cinco artículos/ofertas/líneas
+por página. Ofertas seleccionadas individualmente, sin duplicación de presentación.
+Configuración previa de cantidad/precio/modalidad, adquisición manual sin oferta,
+resumen agrupado/comprobantes y compras independientes por proveedor/modalidad/plazo.
+Registro conjunto atómico e idempotente; recepción completa solo de los grupos
+marcados explícitamente como recibidos, resto pendientes. CPP y guardas conservados.
+
+Migración aditiva `QENTE-008-FIX-01`: días opcionales de oferta a domicilio,
+modalidad/condiciones/plazo históricos y enlaces de adquisición agrupada. Legados
+conservan modalidad/plazo desconocidos. Proveedores solo añade el campo numérico
+necesario. Código del listado enlaza a detalle histórico de solo lectura y acciones
+permitidas. Cerrar conserva contexto; borrador/reintentos en memoria, sin recuperación
+entre sesiones al forzar recarga.
+
+Comprobaciones técnicas aisladas `test/integridad-compras-fix-01.cjs` y
+`test/integridad-compras.cjs`: satisfactorias. Migración/rollback, persistencia,
+FK, snapshots, grupos, recepción selectiva/atomicidad, NULL/cero/duplicados y CPP.
+Solo sintaxis y revisión estática adicionales; sin servidor, base operativa,
+UI/E2E ni suites funcionales. No Railway, reinicialización, commits, push o despliegue.
+Archivos y contratos completos en el informe; incluye dos gestores frontend
+separados y vistas compartidas, servicios/rutas/API/migración y CSS de Compras.
+
+**Cambios previos QENTE-009-A conservados**, tanto en archivos propios como
+cableado/documentación compartidos. Git tenía esos cambios pendientes al iniciar;
+no se descartaron ni se dieron por publicados/aceptados. No intervenir Ventas ni
+otras etapas. Validación manual pendiente: diseño/contexto/foco, filtros/orden,
+selección/borradores/comprobantes, grupos/recepción, consulta histórica y móvil.
+Las notas siguientes conservan el histórico de entregas, no sustituyen este punto.
+
+**QENTE-009-A — Diseño visual de Ventas autorizado e implementado localmente.
+Esperar revisión visual/funcional manual del propietario. No iniciar persistencia
+de Ventas/Caja ni nuevas etapas automáticamente.** [Informe](QENTE-009-A.md).
+
+Cuatro apartados internos: POS, Pedidos y despacho, Caja, Historial de ventas.
+Catálogo comercial real con imágenes/fallback, búsqueda/categorías, presentaciones
+y borrador temporal; distribución ~65/35 adaptable. Cobro inline con cuatro medios
+y vuelto de efectivo, sin pagos/ventas reales. Caja e historial con plantillas
+claramente pendientes, sin registros, aperturas o importes financieros inventados.
+Tablero consulta pedidos existentes; los campos históricos no disponibles se
+señalan, sin inferir presentaciones/mesa/preparación. Gestión anterior conservada
+en desplegable identificado: sus selectores mantienen cambios reales de estados,
+no financieros. Botones nuevos del tablero son de vista previa.
+
+Archivos nuevos: `public/js/ventas.js`, `public/css/ventas.css`, `docs/QENTE-009-A.md`.
+Integración mínima en `public/admin.html`, `public/js/admin.js`; continuidad en
+este estado y `docs/AGENTS.md`. Git limpio al comenzar; Compras y backend intactos.
+Solo sintaxis JS/revisión estática/diff; sin pruebas UI/funcionales/E2E/suites,
+servidor, consultas HTTP ejecutadas, bases, nuevos endpoints, migraciones,
+stock/costos, infraestructura, commits, push o despliegues.
+
+Pendiente manual: imágenes, presentaciones, cantidades/notas/mesa/borrador,
+vuelto, tablero/legado, estados sin datos, móvil/zoom/foco/scroll/sticky.
+Compras 008-B/C conserva validación y aceptación pendientes; no se reabre ni modifica.
+La autorización 009-A sustituye el bloqueo histórico de iniciar **su diseño visual**,
+no autoriza Ventas persistente ni acepta entregas anteriores.
 
 **QENTE-008-B/C — Compras funcional e integración autorizadas conjuntamente e
 implementadas localmente. Esperar validación funcional/visual del propietario.
@@ -391,7 +453,9 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-UI-007](mejoras-visuales/QENTE-UI-007.md) | Recetas consolidada sobre 006-A y componentes compartidos; solo comprobaciones estáticas | Autorizada/implementada; pendiente validación manual y aceptación, Mejoras visuales no cerrada |
 | [QENTE-007](QENTE-007.md) | Proveedores y catálogo referencial; migración/integridad aislada | Local; validación manual pendiente; sin Compras/Reportes |
 | [QENTE-008-A](QENTE-008-A.md) | Diseño visual integrado de Compras | Local; evolucionado funcionalmente en 008-B/C, sin aceptación manual inferida |
-| [QENTE-008-B/C](QENTE-008-BC.md) | Registro, edición/cancelación, historial y recepción completa con CPP aprobado; integridad técnica aislada | Local; migración no aplicada sobre datos operativos; validación manual y aceptación pendientes |
+| [QENTE-008-B/C](QENTE-008-BC.md) | Registro, edición/cancelación, historial y recepción completa con CPP aprobado; integridad técnica aislada | Local; aceptación suspendida hasta validar FIX-01; sin migración operativa de la intervención |
+| [QENTE-008-FIX-01](QENTE-008-FIX-01.md) | Formularios independientes, artículo primero, comparación/grupos y recepción selectiva de compras completas, snapshots y días estimados | Local; integridad aislada satisfactoria, revisión manual pendiente |
+| [QENTE-009-A](QENTE-009-A.md) | Diseño visual de Ventas, catálogo/pedidos reales y POS/cobro/Caja temporales; legado conservado | Local; revisión manual pendiente, sin persistencia nueva de Ventas |
 | QENTE-007-FIX-01 / LAYOUT-01 | Distribución/ancho, tablas y formularios | Implementado; validación visual pendiente |
 | QENTE-007-FIX-02 + complemento | Cohesión, editor único y artículos relacionados, páginas visuales de cinco | Implementado; validación manual pendiente; desarrollo funcional pausado |
 
@@ -410,8 +474,9 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
   unidades base propias, conversiones compatibles y costos explícitos;
   movimientos transaccionales de stock inicial, saldos de apertura, mermas y
   ajustes; historial paginado, alertas e indicadores sobre activos.
-- Ventas contiene únicamente la herramienta histórica de pedidos y cambios de
-  estado; **no** POS, caja, pagos o consumo de inventario.
+- Ventas: diseño visual 009-A con POS/borrador/cobro/Caja temporales, catálogo real
+  y tablero de pedidos existentes; conserva la herramienta histórica de cambios
+  de estado. Sin registro nuevo de ventas, pagos, Caja o consumo de inventario.
 - Recetas y composición comercial: ambas modalidades desde el módulo y desde
   Productos; costos actuales, copia preparada, estados y revisiones. Listado de
   presentaciones activas, filtros de tipo, limpieza y 10 por página; editor de
@@ -539,6 +604,14 @@ la nueva migración. Ningún cambio previo fue descartado.
   de código implica que el archivo SQLite sobrevivió a un despliegue.
 
 ## 7. Próxima acción concreta y decisiones pendientes
+
+**Continuidad vigente FIX-01:** revisión manual del propietario de
+`QENTE-008-FIX-01.md`; 008-B/C con aceptación suspendida. Conservar Ventas 009-A
+y sus pendientes sin iniciar integración funcional, publicación ni migración operativa.
+
+**Continuidad vigente 009-A:** esperar revisión visual/funcional manual de
+`QENTE-009-A.md`. No desarrollar Ventas persistente/Caja/Reportes ni publicar
+automáticamente. Preservar Compras y las validaciones pendientes.
 
 **Continuidad vigente 008-B/C:** esperar validación funcional/visual del propietario
 del informe `QENTE-008-BC.md`, no iniciar Ventas ni publicar/migrar datos operativos

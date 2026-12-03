@@ -390,6 +390,64 @@ condiciones de costo desconocido y aproximación final, durante QENTE-008-B/C:
    admiten aproximación únicamente de su resultado REAL. Cantidades, conversiones
    y saldos mantienen las guardas estrictas; esto no modifica precios de venta.
 
+### 9.2. Evolución vigente — QENTE-008-FIX-01
+
+Las reglas siguientes sustituyen únicamente el flujo de adquisición anterior de
+§9.1; CPP, integridad, céntimos, estados, inmutabilidad y recepción completa siguen
+vigentes. Informe: [QENTE-008-FIX-01](QENTE-008-FIX-01.md). Aceptación de 008-B/C
+suspendida por el propietario hasta revisar esta corrección.
+
+- Pantalla principal solo indicadores/filtros/listado/gestión. Adquisición,
+  edición, consulta y recepción en formularios independientes, con contexto del
+  listado conservado. Artículo siempre como punto de partida; proveedor es filtro
+  opcional, no requisito inicial. Compra manual sin oferta sigue permitida.
+- Ofertas del mismo artículo se comparan por costo equivalente en la misma base,
+  precio de presentación, días estimados de entrega a domicilio o nombre de
+  proveedor, antes de paginar. Cinco artículos, cinco ofertas y cinco líneas
+  visibles por página; el borrador contiene todos sus elementos.
+- Filtrar proveedor/modalidad/rango de precio no elimina líneas. Precios y tiempos
+  desconocidos se distinguen de cero y se ordenan detrás de conocidos; los rangos
+  de precio solo incluyen precios conocidos. No interpretar texto libre como días.
+- Modalidades existentes: `presencial` (Presencial), `domicilio` (A domicilio),
+  `en_linea` (Online). Elegir una modalidad habilitada del proveedor para cada
+  grupo. Presencial informa recojo/dirección/horario sin prometer disponibilidad
+  inmediata; Online muestra canal cuando existe, sin integración externa.
+- Oferta admite `entrega_estimada_dias` opcional, numérico finito no negativo
+  (0..10^12; decimales admitidos), aplicable a domicilio. NULL desconocido, cero
+  informado: ninguno confirma recepción. El dato de oferta no reescribe compras
+  anteriores ni supone modificación de precio referencial.
+- Selección por oferta/presentación, no por artículo: incorporar una presentación
+  no selecciona todas las del artículo. No repetir una oferta como líneas; cambiar
+  su cantidad desde las líneas. La selección persiste al buscar/filtrar/paginar.
+  Personalizar nombre/contenido/unidad desvincula oferta y referencia; no la edita.
+- Un borrador admite varios proveedores. Al confirmar genera **una compra por
+  proveedor + modalidad + condición de plazo de domicilio**. Plazos distintos
+  (incluidos NULL y cero) se separan para conservar condiciones/recepciones.
+  Una compra continúa teniendo un solo proveedor, código, comprobante, estado
+  e historial propios. No se transforma el modelo en compra multiproveedor.
+- Cada grupo tiene comprobante opcional; observaciones generales del borrador se
+  registran en sus compras. No nuevos campos de notas por línea; las notas
+  históricas existentes se conservan, incluso al editar.
+- Máximo 50 grupos y 200 líneas por adquisición. Límites monetarios previos por
+  compra, importes en céntimos y total agregado entero seguro. No sumar cantidades
+  de unidades incompatibles. Mostrar explícitamente número de compras a generar.
+- Registro de todos los grupos y recepciones seleccionadas en una sola transacción.
+  Cualquier fallo revierte cabeceras, líneas, movimientos, costos y vínculos del
+  lote. Reintento con clave/huella/responsable idénticos devuelve compras existentes;
+  clave con otros datos da conflicto. No reintentar con una clave nueva si el
+  resultado es incierto.
+- Registrar y recibir requiere elegir grupos físicamente recibidos; inicialmente
+  ninguno marcado. Los no elegidos o con recepción impedida se pueden registrar
+  pendientes. No marcar recibidas compras futuras por modalidad o tiempo estimado.
+  Cada recepción sigue completa por compra, con revalidación de stock/costo/CPP.
+- Snapshots: modalidad, plazo por oferta/línea/compra y condiciones de adquisición
+  al registrar. Compras antiguas conservan NULL/`{}` donde no registraron esos datos;
+  no se inventan modalidades, plazos ni canales históricos. Historial usa sus
+  snapshots, nunca el precio actual de la oferta. Recibidas siguen inmutables.
+- Edición de una compra conserva un único grupo. Para dividir una adquisición en
+  varias compras se registra un borrador nuevo, no se desdobla historia existente.
+  Legados sin modalidad exigen elegirla al confirmar edición, no al consultarlos.
+
 ## 10. Propuestas y decisiones por definir
 
 004-C aprueba las conversiones iniciales, no redondeo prematuro, mermas, ajustes,

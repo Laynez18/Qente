@@ -9,6 +9,7 @@ const { migrarBase } = require('../server/migrations/base');
 const { migrarInventario } = require('../server/migrations/inventario');
 const { migrarProveedores } = require('../server/migrations/proveedores');
 const { migrarCompras } = require('../server/migrations/compras');
+const { migrarComprasFix } = require('../server/migrations/compras-fix-01');
 const { claveCategoria } = require('../server/migrations/catalogo');
 const { crearServicioCompras } = require('../server/services/compras');
 const { promedio } = require('../server/services/valoracion-compras');
@@ -30,6 +31,7 @@ try {
     VALUES (1,1,'Fixture oferta',500,2,3000)`);
   const antes = db.prepare('SELECT * FROM insumos').all();
   migrarCompras(db); migrarCompras(db);
+  migrarComprasFix(db); migrarComprasFix(db);
   assert.deepEqual(db.prepare('SELECT * FROM insumos').all(), antes);
   assert.equal(db.prepare("SELECT count(*) n FROM migraciones_qente WHERE version='QENTE-008-BC'").get().n, 1);
   const s = crearServicioCompras(db), r = { usuario: 'Fixture técnico' };

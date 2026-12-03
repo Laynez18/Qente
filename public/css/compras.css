@@ -39,11 +39,33 @@
 .compras .compras-opcion .q-estado { margin-top: 8px; }
 .compras #comp-indicadores .q-skeleton { grid-column: 1 / -1; }
 .compras .compras-linea .q-grupo { margin-bottom: 16px; }
+.compras .compras-adquisicion { width: min(1440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
+.compras .compras-adquisicion .compras-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+.compras .compras-codigo { color: var(--q-principal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.compras .compras-codigo:focus-visible { outline: 3px solid var(--q-info); outline-offset: 4px; }
+.compras .compras-articulo { background: var(--q-fondo); }
+.compras .compras-articulo > .compras-cabecera { margin-bottom: 0; }
+.compras .compras-articulo h5, .compras .compras-linea h5 { font: 600 1rem/1.5 var(--q-fuente); color: var(--q-principal-hover); }
+.compras .compras-oferta { padding: 20px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-superficie); }
+.compras .compras-oferta h6 { font: 700 .875rem/1.5 var(--q-fuente); color: var(--q-principal-hover); }
+.compras .compras-oferta--agregada { border-color: var(--q-exito); background: color-mix(in srgb, var(--q-exito) 5%, var(--q-superficie)); }
+.compras .compras-oferta--agregada .compras-oferta-nombre { text-decoration: line-through; text-decoration-color: var(--q-texto-secundario); }
+.compras .compras-oferta-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-block: 16px; }
+.compras .compras-oferta-datos dt { font-size: .75rem; color: var(--q-texto-secundario); }
+.compras .compras-oferta-datos dd { margin: 4px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.compras .compras-resumen-grupo { padding-block: 16px; border-bottom: 1px solid var(--q-borde); overflow-wrap: anywhere; }
+.compras .compras-resumen-grupo ul { padding-left: 16px; margin-block: 12px; font-size: .875rem; }
+.compras .compras-resumen-grupo li { margin-bottom: 8px; }
+.compras details > summary { cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--q-principal); padding-block: 12px; }
+.compras .compras-recibir-grupo { display: flex; align-items: start; gap: 12px; padding: 16px; margin-block: 16px; border-radius: 8px; background: var(--q-fondo-acento); }
+.compras .compras-recibir-grupo input { margin-top: 4px; }
 @media (min-width: 1151px) and (min-height: 741px) {
   .compras .compras-resumen { position: sticky; top: 100px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+  .compras .compras-adquisicion .compras-resumen { top: 16px; max-height: calc(100dvh - 180px); }
 }
 @media (max-width: 1150px) {
   .compras .compras-layout { grid-template-columns: minmax(0, 1fr); }
+  .compras .compras-adquisicion .compras-layout { grid-template-columns: minmax(0, 1fr); }
   .compras .compras-resumen .q-acciones .q-btn { width: auto; }
 }
 @media (max-width: 600px) {

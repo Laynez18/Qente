@@ -37,7 +37,8 @@ function crearServicioProveedores(db) {
   const BASE_OFERTA = `SELECT o.*,p.nombre AS proveedor,p.estado AS proveedor_estado,
     i.nombre AS articulo,i.estado AS articulo_estado,i.unidad_medida_id AS unidad_base_id,
     i.categoria_id,c.nombre AS categoria,u.nombre AS unidad_ingresada_nombre,u.abreviatura AS unidad_ingresada,
-    b.nombre AS unidad_base_nombre,b.abreviatura AS unidad_base
+    b.nombre AS unidad_base_nombre,b.abreviatura AS unidad_base,
+    p.presencial,p.domicilio,p.en_linea,p.direccion,p.horario,p.plazo_entrega,p.web_url,p.catalogo_url,p.medio_contacto
     FROM ofertas_proveedor o JOIN proveedores p ON p.id=o.proveedor_id
     JOIN insumos i ON i.id=o.insumo_id JOIN categorias_insumo c ON c.id=i.categoria_id
     JOIN unidades_medida u ON u.id=o.unidad_medida_id JOIN unidades_medida b ON b.id=i.unidad_medida_id`;
@@ -207,6 +208,8 @@ function crearServicioProveedores(db) {
     const precio = datos.precio_referencial === undefined && actual ? actual.precio_centimos :
       d.precio_referencial === null || d.precio_referencial === '' || d.precio_referencial === undefined ? null : precioCentimos(d.precio_referencial);
     const observaciones = texto(d.observaciones ?? '', 2000, 'observaciones');
+    const dias = d.entrega_estimada_dias ?? null;
+    if (dias !== null && (typeof dias !== 'number' || !Number.isFinite(dias) || dias < 0 || dias > 1e12)) fallo('El tiempo estimado debe ser un número de días no negativo, o quedar vacío.');
     const e = equivalencia({ cantidad: d.cantidad, unidad_medida_id: u.id, unidad_ingresada: u.abreviatura,
       unidad_ingresada_nombre: u.nombre, unidad_base_id: i.unidad_medida_id,
       unidad_base: i.unidad_base, unidad_base_nombre: i.unidad_base_nombre, precio_centimos: precio });
@@ -215,7 +218,7 @@ function crearServicioProveedores(db) {
       .get(p.id, i.id, claveCategoria(presentacion), actual?.id ?? 0)) fallo('Ya existe esa presentación para este artículo/proveedor, incluso si está inactiva.', {}, 409);
     if (!vistaPrevia) confirmarDescarte(actual, { precio_centimos: precio, observaciones, confirmar_descarte: datos.confirmar_descarte }, ['precio_centimos', 'observaciones']);
     return { proveedor_id: p.id, insumo_id: i.id, presentacion, cantidad: d.cantidad, unidad_medida_id: u.id,
-      precio_centimos: precio, observaciones, ...e, unidad_base: i.unidad_base };
+      precio_centimos: precio, observaciones, entrega_estimada_dias: dias, ...e, unidad_base: i.unidad_base };
   }
   function guardarOferta(id, datos) {
     return transaccion(db, () => {
@@ -225,12 +228,12 @@ function crearServicioProveedores(db) {
       if (actual) {
         db.prepare(`UPDATE ofertas_proveedor SET presentacion=?,cantidad=?,unidad_medida_id=?,precio_centimos=?,
           precio_actualizado_en=CASE WHEN precio_centimos IS NOT ? THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE precio_actualizado_en END,
-          observaciones=?,version=version+1,actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`)
-          .run(d.presentacion, d.cantidad, d.unidad_medida_id, d.precio_centimos, d.precio_centimos, d.observaciones, id);
+          observaciones=?,entrega_estimada_dias=?,version=version+1,actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`)
+          .run(d.presentacion, d.cantidad, d.unidad_medida_id, d.precio_centimos, d.precio_centimos, d.observaciones, d.entrega_estimada_dias, id);
       } else {
         id = Number(db.prepare(`INSERT INTO ofertas_proveedor(proveedor_id,insumo_id,presentacion,cantidad,unidad_medida_id,
-          precio_centimos,precio_actualizado_en,observaciones) VALUES (?,?,?,?,?,?,CASE WHEN ? IS NULL THEN NULL ELSE strftime('%Y-%m-%dT%H:%M:%fZ','now') END,?)`)
-          .run(d.proveedor_id, d.insumo_id, d.presentacion, d.cantidad, d.unidad_medida_id, d.precio_centimos, d.precio_centimos, d.observaciones).lastInsertRowid);
+          precio_centimos,precio_actualizado_en,observaciones,entrega_estimada_dias) VALUES (?,?,?,?,?,?,CASE WHEN ? IS NULL THEN NULL ELSE strftime('%Y-%m-%dT%H:%M:%fZ','now') END,?,?)`)
+          .run(d.proveedor_id, d.insumo_id, d.presentacion, d.cantidad, d.unidad_medida_id, d.precio_centimos, d.precio_centimos, d.observaciones, d.entrega_estimada_dias).lastInsertRowid);
       }
       return obtenerOferta(id);
     });
@@ -248,11 +251,36 @@ function crearServicioProveedores(db) {
   function catalogos() {
     return { modalidades: MODALIDADES, categorias: db.prepare('SELECT id,nombre FROM categorias_insumo ORDER BY nombre').all() };
   }
+  function compararOfertas(q) {
+    const articuloId = entero(q.insumo_id);
+    if (!articuloId) fallo('Selecciona primero un artículo para comparar sus ofertas.');
+    const modalidad = q.modalidad || '';
+    if (modalidad && !MODALIDADES.includes(modalidad)) fallo('Modalidad inválida.');
+    const min = q.precio_min ? precioCentimos(q.precio_min) : null, max = q.precio_max ? precioCentimos(q.precio_max) : null;
+    if (min !== null && max !== null && min > max) fallo('El rango de precios no es válido.');
+    const orden = q.orden || 'equivalente';
+    if (!['equivalente', 'precio', 'tiempo', 'proveedor'].includes(orden)) fallo('Ordenamiento inválido.');
+    let filas = db.prepare(`${BASE_OFERTA} WHERE o.insumo_id=? AND o.estado=1 AND p.estado=1 AND i.estado=1`).all(articuloId).map(salidaOferta);
+    const buscarProveedor = claveCategoria(buscar(q.q_proveedor || ''));
+    filas = filas.filter((o) => o.disponible && (!modalidad || o[modalidad]) &&
+      (!buscarProveedor || claveCategoria(o.proveedor).includes(buscarProveedor)) &&
+      (min === null || o.precio_centimos !== null && o.precio_centimos >= min) &&
+      (max === null || o.precio_centimos !== null && o.precio_centimos <= max));
+    const valor = (o) => orden === 'equivalente' ? o.precio_por_base : orden === 'precio' ? o.precio_centimos :
+      orden === 'tiempo' ? (!modalidad || modalidad === 'domicilio') && o.domicilio ? o.entrega_estimada_dias : null : o.proveedor;
+    filas.sort((a, b) => {
+      const x = valor(a), y = valor(b);
+      if (x === null || y === null) return x === y ? a.id - b.id : x === null ? 1 : -1;
+      return (typeof x === 'string' ? x.localeCompare(y, 'es') : x - y) || a.id - b.id;
+    });
+    const total = filas.length, paginas = Math.max(1, Math.ceil(total / 5)), pagina = Math.min(entero(q.pagina, 1), paginas);
+    return { datos: filas.slice((pagina - 1) * 5, pagina * 5), total, paginas, pagina, limite: 5 };
+  }
   return { obtener, listar, resumen, catalogos, guardarProveedor, estadoProveedor, obtenerOferta, listarOfertas,
     guardarOferta, estadoOferta, calcularOferta: (d) => {
       objeto(d);
       return validarOferta(d, d.oferta_id === undefined ? null : obtenerOferta(d.oferta_id), true);
     }, articulos,
-    ofertasDisponibles: (q) => listarOfertas(q, true) };
+    ofertasDisponibles: (q) => q.comparar === '1' ? compararOfertas(q) : listarOfertas(q, true) };
 }
 module.exports = { crearServicioProveedores };

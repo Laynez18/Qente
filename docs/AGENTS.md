@@ -51,6 +51,15 @@ automáticamente la vitrina en punto de venta ni inventario.
   historial y recepción completa transaccional con promedio ponderado móvil
   expresamente aprobado (ver Reglas). Migración solo comprobada en temporal;
   esperar validación manual. No iniciar Ventas ni publicar automáticamente.
+  **Evolución QENTE-009-A:** diseño visual de Ventas autorizado e implementado
+  localmente; [informe](QENTE-009-A.md). POS/cobro/Caja temporales, catálogo/pedidos
+  consultados mediante API existente, historial sin datos ficticios. Compras intacto.
+  Esperar revisión manual; no iniciar integración persistente de Ventas/Caja.
+  **QENTE-008-FIX-01:** corrección de Compras autorizada e implementada localmente;
+  [informe](QENTE-008-FIX-01.md). Adquisición desde artículo, formularios
+  independientes, comparación y grupos proveedor/modalidad/plazo atómicos.
+  Adaptación mínima de días estimados en ofertas de Proveedores. Aceptación de
+  008-B/C suspendida hasta revisión manual. Preservar QENTE-009-A sin ampliarlo.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.

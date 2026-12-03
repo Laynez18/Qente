@@ -100,6 +100,7 @@ function montar() {
           <div class="q-campo"><label for="prov-o-cantidad">Cantidad contenida *</label><input id="prov-o-cantidad" name="cantidad" class="q-control" type="number" min="0" max="1000000000000" step="any" required></div>
           <div class="q-campo"><label for="prov-o-unidad">Unidad compatible *</label><select id="prov-o-unidad" name="unidad_medida_id" class="q-control" required></select></div>
           <div class="q-campo"><label for="prov-o-precio">Precio referencial total (S/, opcional)</label><input id="prov-o-precio" name="precio_referencial" class="q-control" type="number" min="0" max="1000000000" step="0.01"></div>
+          <div class="q-campo"><label for="prov-o-dias">Entrega estimada a domicilio (días, opcional)</label><input id="prov-o-dias" name="entrega_estimada_dias" class="q-control" type="number" min="0" max="1000000000000" step="any"><small class="q-ayuda">Solo aplica a domicilio. Vacío: desconocido; cero: estimación informada, no recepción confirmada.</small></div>
         </div></fieldset><div id="prov-coincidencia" class="q-panel q-tono--info" hidden></div>
         <section class="proveedores-notas"><div class="q-campo"><label for="prov-o-observaciones">Observaciones de la oferta</label><textarea id="prov-o-observaciones" name="observaciones" class="q-control" maxlength="2000" rows="3"></textarea></div></section>
         </div><aside class="q-panel proveedores-resumen"><h4>Resumen referencial</h4><div id="prov-equivalente" aria-live="polite"></div><p class="q-ayuda">Solo lectura · no modifica costos ni existencias. Un precio desconocido no equivale a cero.</p></aside></div>
@@ -324,7 +325,9 @@ function datosOferta() {
   return { proveedor_id: ofertaProveedor?.id ?? null, insumo_id: ofertaArticulo?.id ?? null,
     presentacion: f.elements.presentacion.value, cantidad: Number(f.elements.cantidad.value),
     unidad_medida_id: Number(f.elements.unidad_medida_id.value), precio_referencial: f.elements.precio_referencial.value === '' ? null : f.elements.precio_referencial.value,
-    observaciones: f.elements.observaciones.value, ...(ofertaEditada ? { version: ofertaEditada.version, oferta_id: ofertaEditada.id } : {}) };
+    observaciones: f.elements.observaciones.value,
+    entrega_estimada_dias: f.elements.entrega_estimada_dias.value === '' ? null : Number(f.elements.entrega_estimada_dias.value),
+    ...(ofertaEditada ? { version: ofertaEditada.version, oferta_id: ofertaEditada.id } : {}) };
 }
 function actualSnapshot(tipo) { return JSON.stringify(tipo === 'p' ? datosProveedor() : datosOferta()); }
 function cerrar(tipo, forzar = false) {
@@ -416,6 +419,7 @@ async function abrirOferta(id = null, proveedorId = null) {
       elegirArticulo(i, o.unidad_medida_id);
       for (const k of ['presentacion', 'cantidad', 'observaciones']) f.elements[k].value = o[k];
       f.elements.precio_referencial.value = o.precio_centimos === null ? '' : (o.precio_centimos / 100).toFixed(2);
+      f.elements.entrega_estimada_dias.value = o.entrega_estimada_dias ?? '';
       resumenOferta(o);
     }
     elegidos(); snapshot = actualSnapshot('o');

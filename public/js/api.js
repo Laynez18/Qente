@@ -68,6 +68,8 @@ export const apiMensajes = {
 
 // ----------------------------------------------------------------- Admin ---
 export const apiCompras = {
+  calcularAdquisicion: (datos, signal) => peticion('/admin/compras/adquisiciones/calcular', { method: 'POST', body: datos, signal }),
+  guardarAdquisicion: (datos) => peticion('/admin/compras/adquisiciones', { method: 'POST', body: datos }),
   listar: (params, signal) => peticion(`/admin/compras?${new URLSearchParams(params)}`, { signal }),
   resumen: (signal) => peticion('/admin/compras/resumen', { signal }),
   obtener: (id, signal) => peticion(`/admin/compras/${id}`, { signal }),

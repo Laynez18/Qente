@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="/css/inventario-ui.css?v=qente-ui-006">
   <link rel="stylesheet" href="/css/recetas.css?v=qente-ui-007">
   <link rel="stylesheet" href="/css/proveedores.css?v=qente-007-fix-02">
-  <link rel="stylesheet" href="/css/compras.css?v=qente-008-bc">
+  <link rel="stylesheet" href="/css/compras.css?v=qente-008-fix-01">
+  <link rel="stylesheet" href="/css/ventas.css?v=qente-009-a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -279,10 +280,9 @@
         </section>
 
         <!-- Pedidos forma parte de Ventas, no de una segunda herramienta. -->
-        <section id="modulo-ventas" class="oculto" data-admin-modulo aria-label="Ventas">
-          <p class="admin-module-description">Centraliza la atención comercial y la gestión de pedidos de clientes.</p>
-          <p class="admin-module-pending">Punto de venta, cobros, caja, despacho e historial de ventas: implementación pendiente.</p>
-        <section id="vista-pedidos">
+        <section id="modulo-ventas" class="ventas q-ui oculto" data-admin-modulo aria-label="Ventas">
+          <div id="ventas-app"></div>
+        <section id="vista-pedidos" hidden>
           <div class="panel">
             <div class="panel__header">
               <h2>Pedidos</h2>
@@ -757,6 +757,6 @@
   </div>
   <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
   <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
-  <script type="module" src="/js/admin.js?v=qente-008-bc"></script>
+  <script type="module" src="/js/admin.js?v=qente-008-fix-01"></script>
 </body>
 </html>

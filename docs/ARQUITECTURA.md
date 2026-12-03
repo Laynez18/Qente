@@ -290,6 +290,43 @@ payload/clave para reintentar sin duplicación, sin reintento automático.
 Inventario/alertas/costos de Recetas se consultan desde los servicios existentes,
 sin copias de stock ni cambios de precios comerciales.
 
+### 6.5. Evolución de Compras — QENTE-008-FIX-01
+
+Migración aditiva registrada tras 008-BC, sin reescribir registros históricos:
+`ofertas_proveedor.entrega_estimada_dias` nullable, `compras.modalidad`,
+`entrega_estimada_dias` y `condiciones_adquisicion` JSON snapshot,
+`compra_lineas.entrega_estimada_dias`. Legados: modalidad/plazo NULL, JSON `{}`.
+`adquisiciones_compra` conserva clave/huella/responsable normalizado de lote;
+`adquisicion_compras` enlaza sus compras por FK, con relaciones inmutables.
+Runner conserva respaldo antes de pendientes y protección de apertura existentes.
+
+`compras.guardarDentro` permite reutilizar guardar/recibir dentro de una única
+transacción exterior, sin `BEGIN` anidados. Nuevo `guardarAdquisicion` valida
+grupos por proveedor/modalidad/plazo, rechaza grupos/ofertas duplicados y genera
+compras individuales; solo recibe grupos explícitos. Si falla un grupo, revierte
+todo el lote. CPP/servicio central de movimientos no se modifican.
+
+GET existente `/proveedores/ofertas/disponibles?comparar=1` exige un artículo:
+normaliza disponibilidad/equivalencia con el servicio vigente, filtra y ordena
+todos los resultados antes de paginar cinco. Modalidades/canales/plazo numérico
+forman parte de la consulta autenticada. Contrato normal sin `comparar` sigue en
+diez; no se duplica un catálogo de proveedores.
+
+POST `/compras/adquisiciones/calcular` y `/compras/adquisiciones` montados en
+router administrativo existente; mismo middleware de autenticación y origen.
+Rutas individuales previas compatibles, con modalidad y snapshots opcionales
+adicionales. `public/js/api.js` añade solo los wrappers del lote.
+
+Frontend separa responsabilidades: `compras.js` listado/consulta/recepción;
+`compras-adquisicion.js` formulario independiente, búsqueda 300ms, grupos y
+recepción selectiva; `compras-vistas.js` componentes de lectura compartidos.
+Un dialog por recorrido, nunca superpuestos. Contexto de listado y borrador en
+memoria conservados; reintentos mantienen payload/clave mientras viva la sesión.
+No recuperación persistente de borrador/clave al forzar cierre.
+Detalle y consulta usan snapshots registrados, con información histórica
+desconocida explícita. Informe/contratos: [FIX-01](QENTE-008-FIX-01.md).
+Comprobaciones solo en SQLite temporal; ninguna migración operativa ejecutada.
+
 ## 7. Respaldos, WAL y recuperación
 
 - `qente.db` es principal; WAL puede contener cambios confirmados aún no

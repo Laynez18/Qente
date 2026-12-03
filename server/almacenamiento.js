@@ -10,6 +10,7 @@ const { migrarInventario } = require('./migrations/inventario');
 const { migrarRecetas } = require('./migrations/recetas');
 const { migrarProveedores } = require('./migrations/proveedores');
 const { migrarCompras } = require('./migrations/compras');
+const { migrarComprasFix } = require('./migrations/compras-fix-01');
 const { crearRespaldo, verificarIntegridad } = require('./respaldo');
 
 function dentroDe(carpeta, archivo) {
@@ -75,7 +76,7 @@ function abrirAlmacenamiento(config, { inicializar = false } = {}) {
     funciones(db);
     const tieneDiario = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='migraciones_qente'").get());
     const aplicadas = tieneDiario ? new Set(db.prepare('SELECT version FROM migraciones_qente').all().map((r) => r.version)) : new Set();
-    const migraciones = [[VERSION, migrarBase], ['QENTE-005-B', migrarCatalogo], ['QENTE-005-C', migrarPresentaciones], ['QENTE-004-C', migrarInventario], ['QENTE-006', migrarRecetas], ['QENTE-007', migrarProveedores], ['QENTE-008-BC', migrarCompras]];
+    const migraciones = [[VERSION, migrarBase], ['QENTE-005-B', migrarCatalogo], ['QENTE-005-C', migrarPresentaciones], ['QENTE-004-C', migrarInventario], ['QENTE-006', migrarRecetas], ['QENTE-007', migrarProveedores], ['QENTE-008-BC', migrarCompras], ['QENTE-008-FIX-01', migrarComprasFix]];
     const pendientes = migraciones.filter(([version]) => !aplicadas.has(version));
     if (existia && pendientes.length && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get()) {
       crearRespaldo(db, config.dbPath, { prefijo: aplicadas.has('QENTE-005-C') ? 'qente-pre-migracion' : 'qente-pre-005-c' });

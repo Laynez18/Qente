@@ -484,6 +484,47 @@ Reglas expresamente aprobadas por el propietario, 2026-12-03:
   existentes verificados, sin nuevas entradas ni reconstrucción de costos. Ante
   inconsistencias detener y notificar, no reparar automáticamente.
 
+### 9.4. Ventas — decisiones aprobadas en QENTE-009-A-FIX-01
+
+2026-12-03. Consolidación **visual/documental** autorizada sobre 009-A, no ventas
+persistentes, pagos reales o consumos. [Informe](mejoras-visuales/QENTE-009-A-FIX-01.md).
+
+**Aprobado por el propietario:**
+- Cafetería pequeña, una sola caja física y equipo reducido. POS independiente
+  amplio, categorías comerciales existentes, catálogo real y pedido en memoria.
+  Estados operativos de pedido: **Pendiente, Entregado, Cancelado**, separados
+  del estado del pago. Se podrá cobrar antes o después de entregar; «Registrar
+  y cobrar» / «Registrar pedido» pertenecen al mismo futuro modelo de pedido.
+  No exigir registrar etapas manuales de preparación. No alterar estados/datos
+  históricos destructivamente al simplificar la interfaz.
+- Complementos obligatorios de servicio para productos determinados: bebidas
+  calientes contemplan azúcar blanca, azúcar rubia y stevia; frías, además,
+  sorbete. No asignar complementos de bebidas automáticamente a alimentos/otros.
+  Deben usar artículos reales de Inventario y cantidades configurables según
+  unidades vendidas, formar parte del costo comercial, no cobrarse como productos
+  independientes y descontarse cuando corresponda según la futura regla de consumo.
+- Derrame/deterioro/pérdida durante preparación: el pedido puede seguir Pendiente
+  mientras se rehace. La pérdida será una merma vinculada al pedido, no otro
+  estado. Evitar consumos duplicados, descontar complementos no perdidos,
+  cancelaciones innecesarias o alteración incorrecta de costos históricos.
+- Caja principal: estado, fondo inicial, efectivo esperado/declarado, ingresos/
+  egresos, métodos, movimientos, apertura/cierre y diferencia; no asumir fondo
+  cero. Historial operativo tabular conservado, distinto de analítica de Reportes.
+- Ventas futuras deben conservar costos históricos aplicados, conforme a §10;
+  la implementación exacta no se decide ni ejecuta en este diseño.
+
+**Propuestas y reglas todavía pendientes; no implementar ni fijar en código:**
+- Perfiles reutilizables de complementos gestionados en Recetas y asociados a
+  presentaciones comerciales: propuesta técnica, no arquitectura aprobada.
+  Dos sobres de **cada** endulzante/bebida y un sorbete/bebida fría son cantidades
+  preliminares, no valores definitivos ni predeterminados implementados.
+- Apertura semiautomática al primer intento de cobro sin sesión: confirmar fondo
+  inicial conservando pedido; propuesta funcional pendiente.
+- Momento exacto del descuento de inventario, reservas de pendientes, cancelación
+  antes/después de preparación, devoluciones de pagos, integración de mermas,
+  configuración de perfiles, sesiones/apertura/cierre de caja y diseño de
+  snapshots/costos históricos por venta. Requieren autorización específica.
+
 ## 10. Responsabilidades operativas y analíticas — diseño aprobado
 
 Decisión del propietario, 2026-12-03; **planificación futura, no implementación**:

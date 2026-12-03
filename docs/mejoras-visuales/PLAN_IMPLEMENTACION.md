@@ -1,6 +1,19 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, comprobantes y planificación analítica
+## Continuidad vigente — 2026-12-03, Ventas 009-A-FIX-01
+
+[QENTE-009-A-FIX-01](QENTE-009-A-FIX-01.md) autorizado e implementado localmente:
+POS independiente casi completo con categorías verticales/catálogo/pedido,
+presentaciones y cantidad antes de agregar, total/acciones accesibles; despacho
+de tres estados y pago separado; Caja principal única e historial operativo
+con filtros y tabla conservados. Revisión manual pendiente. No autoriza ventas
+persistentes, stock, pagos, complementos, mermas vinculadas o sesiones de caja.
+
+Decisiones aprobadas y propuestas diferenciadas en REGLAS_NEGOCIO §9.4.
+Esperar revisión manual de esta corrección y aceptación integral de Compras;
+el orden futuro siguiente se conserva, sin iniciar otras etapas automáticamente.
+
+## Antecedente — comprobantes y planificación analítica
 
 [UI-COMPROBANTES-01](QENTE-UI-COMPROBANTES-01.md) implementado localmente:
 identificación de presencia/ausencia de archivos guardados, sin cambiar su lógica.

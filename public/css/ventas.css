@@ -87,3 +87,63 @@
   .ventas .ven-producto { transition: border-color 140ms, transform 140ms; }
   .ventas .ven-producto:hover { border-color: var(--q-principal); transform: translateY(-2px); }
 }
+
+/* 009-A-FIX-01: POS independiente, compacto y sin cambios del shell. */
+.ventas .ven-pos-modal { width: calc(100% - 16px); max-width: none; height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); overflow: hidden; }
+.ventas .ven-pos-modal[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ventas .ven-pos-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--q-borde); background: var(--q-fondo-acento); }
+.ventas .ven-pos-cabecera .q-modal__titulo { font-size: 1.15rem; }
+.ventas .ven-pos-modal .ven-layout { grid-template-columns: 150px minmax(0, 1fr) minmax(330px, 370px); gap: 0; min-height: 0; align-items: stretch; overflow: hidden; }
+.ventas .ven-categorias-panel { padding: 12px 8px; min-height: 0; overflow-y: auto; border-right: 1px solid var(--q-borde); background: var(--q-fondo); }
+.ventas .ven-categorias-panel h4 { font: 600 .875rem/1.5 var(--q-fuente); padding: 4px 8px; }
+.ventas .ven-pos-modal .ven-categorias { flex-direction: column; overflow: visible; gap: 6px; padding: 8px 0; }
+.ventas .ven-pos-modal .ven-categorias .q-btn { border-radius: 8px; justify-content: start; text-align: left; white-space: normal; padding: 8px; }
+.ventas .ven-pos-modal .ven-catalogo { border: 0; border-radius: 0; padding: 12px; overflow-y: auto; min-height: 0; }
+.ventas .ven-pos-modal .ven-barra { gap: 8px; margin-bottom: 8px; }
+.ventas .ven-pos-modal .q-panel__titulo { font-size: 1rem; }
+.ventas .ven-pos-modal .q-filtros { gap: 8px; margin-bottom: 12px; }
+.ventas .ven-pos-modal .ven-productos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.ventas .ven-pos-modal .ven-producto-cuerpo { padding: 10px; gap: 6px; }
+.ventas .ven-pos-modal .ven-producto h4 { font-size: .875rem; }
+.ventas .ven-pos-modal .ven-precio { font-size: 1.05rem; }
+.ventas .ven-pos-modal .ven-ticket { position: static; top: auto; max-height: none; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; padding: 12px; border-radius: 0; border: 0; border-left: 1px solid var(--q-borde); }
+.ventas .ven-ticket-cuerpo { min-height: 0; overflow-y: auto; padding-right: 6px; }
+.ventas .ven-pos-modal .ven-ticket .q-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ventas .ven-pos-modal .ven-lineas { gap: 4px; margin-block: 8px; }
+.ventas .ven-pos-modal .ven-linea { padding-block: 8px; }
+.ventas .ven-pos-modal .ven-cantidad { flex-wrap: nowrap; align-items: center; }
+.ventas .ven-cantidad .q-campo { margin: 0; }
+.ventas .ven-pos-modal .ven-cantidad input { width: 65px; min-height: 36px; padding: 6px; }
+.ventas .ven-pos-modal .ven-linea textarea.q-control { min-height: 36px; margin-top: 0; padding: 6px 8px; }
+.ventas .ven-pos-modal .ven-ticket-pie { background: var(--q-superficie); padding-top: 8px; }
+.ventas .ven-pos-modal .ven-total { padding-block: 8px; }
+.ventas .ven-pos-modal .ven-total strong { font-size: 1.5rem; }
+.ventas .ven-pos-modal .ven-ticket-pie .q-acciones { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.ventas .ven-pos-modal .ven-ticket-pie .q-ayuda { font-size: .75rem; margin-top: 6px; }
+.ventas .ven-pos-modal #ven-cobro { overflow-y: auto; min-height: 0; padding: 16px; }
+.ventas .ven-seleccion-layout { display: flex; align-items: start; gap: 12px; }
+.ventas .ven-seleccion-layout > div { flex: 1; min-width: 0; }
+.ventas .ven-seleccion-foto { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; }
+.ventas .ven-pos-modal .ven-presentaciones { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.ventas .ven-pos-modal .ven-presentacion { padding: 8px; font-size: .8125rem; }
+.ventas .ven-presentacion[aria-pressed="true"] { border-color: var(--q-principal); background: var(--q-fondo-acento); }
+.ventas .ven-seleccion-acciones { margin-top: 8px; }
+.ventas .ven-tablero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ventas .ven-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .ventas .ven-pos-modal .ven-layout { grid-template-columns: 115px minmax(0, 1fr) 320px; }
+  .ventas .ven-tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .ventas .ven-pos-modal .ven-layout { grid-template-columns: 110px minmax(0, 1fr); overflow-y: auto; align-content: start; }
+  .ventas .ven-categorias-panel, .ventas .ven-pos-modal .ven-catalogo { max-height: 48dvh; }
+  .ventas .ven-pos-modal .ven-ticket { grid-column: 1 / -1; min-height: 300px; height: 65dvh; border-top: 1px solid var(--q-borde); }
+  .ventas .ven-seleccion-layout { flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .ventas .ven-pos-modal { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .ventas .ven-pos-cabecera { padding: 8px; }
+  .ventas .ven-pos-modal .ven-layout { grid-template-columns: 90px minmax(0, 1fr); }
+  .ventas .ven-pos-modal .ven-productos { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); }
+  .ventas .ven-tablero { grid-template-columns: minmax(0, 1fr); }
+}

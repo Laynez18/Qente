@@ -1,4 +1,4 @@
-// QENTE-009-A. Catálogo/pedidos reales; POS, cobro, Caja e historial de ventas sin escrituras.
+// QENTE-009-A-FIX-01. Lecturas reales y borrador temporal; sin escrituras comerciales.
 import { apiAdmin, apiCategorias, apiPresentaciones } from './api.js?v=qente-008-bc';
 import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -11,11 +11,10 @@ const boton = (texto, accion, clase = '', extra = '') => `<button type="button" 
 const campo = (id, label, tipo = 'text', extra = '') => `<div class="q-campo"><label class="q-etiqueta" for="ven-${id}">${label}</label><input id="ven-${id}" class="q-control" type="${tipo}" ${extra}></div>`;
 const tabla = (titulos, filas, label) => `<div class="q-tabla-contenedor" role="region" aria-label="${label}" tabindex="0"><table class="q-tabla"><thead><tr>${titulos.map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>`;
 const medios = ['Efectivo', 'Yape', 'Plin', 'Tarjeta'];
-const estados = [['pendiente', 'Pendiente', 'advertencia', 'Iniciar preparación'],
-  ['preparando', 'En preparación', 'info', 'Marcar listo'], ['listo', 'Listo', 'exito', 'Entregar'],
-  ['entregado', 'Entregado', 'neutral', 'Consultar detalle']];
+const estados = [['pendiente', 'Pendiente', 'advertencia'],
+  ['entregado', 'Entregado', 'exito'], ['cancelado', 'Cancelado', 'neutral']];
 let montado = false, pagina = 1, categoria = '', productos = [], lineas = [], seleccion = null;
-let medio = 'Efectivo', legacy = null, timerBusqueda, sumarioInicial = '', accionPendiente = false;
+let medio = 'Efectivo', timerBusqueda, sumarioInicial = '', accionPendiente = false, focoPOS = null;
 let versionSeleccion = 0;
 let pedidosConsultados = [];
 const solicitudes = new Map();
@@ -41,26 +40,29 @@ function hayCambios() {
 }
 function montar() {
   document.getElementById('ventas-app').innerHTML = `
-    <header class="q-encabezado"><div><p class="ven-kicker">Atención comercial · QENTE</p><h2 class="q-encabezado__titulo">Ventas</h2><p class="q-encabezado__descripcion">De la carta a la atención: prepara pedidos, revisa el despacho y organiza tu turno.</p></div><span class="q-estado q-tono--info">Diseño interactivo · 009-A</span></header>
+    <header class="q-encabezado"><div><p class="ven-kicker">Atención comercial · QENTE</p><h2 class="q-encabezado__titulo">Ventas</h2><p class="q-encabezado__descripcion">Pedidos, atención y caja principal.</p></div><span class="q-estado q-tono--info">Vista previa · sin registro comercial</span></header>
     <nav class="ven-tabs" aria-label="Apartados de Ventas">${[['pos', 'Punto de venta'], ['despacho', 'Pedidos y despacho'], ['caja', 'Caja'], ['historial', 'Historial de ventas']].map(([id, label]) => boton(label, 'apartado', '', `data-vista="${id}" aria-pressed="${id === 'pos'}" aria-controls="ven-vista-${id}"`)).join('')}</nav>
     <section id="ven-vista-pos" aria-label="Punto de venta">
-      <div class="ven-aviso" id="ven-alcance"></div>
+      <div class="q-panel ven-barra"><div><h3 class="q-panel__titulo">Punto de venta</h3><p class="q-ayuda">Carta real · pedido temporal conservado en memoria.</p></div>${boton('Abrir punto de venta', 'abrir-pos', 'q-btn--principal', 'id="ven-abrir-pos"')}</div>
+    </section>
+    <dialog id="ven-pos-modal" class="q-ui q-modal q-modal--animado ven-pos-modal" aria-labelledby="ven-pos-titulo">
+      <header class="ven-pos-cabecera"><div><h3 id="ven-pos-titulo" class="q-modal__titulo">QENTE · Punto de venta</h3><span class="q-ayuda">Pedido temporal · registro y cobro pendientes de integración</span></div>${boton('Volver a Ventas', 'cerrar-pos', '', 'aria-label="Volver a Ventas conservando el pedido"')}</header>
       <div id="ven-trabajo" class="ven-layout">
+        <aside class="ven-categorias-panel" aria-label="Categorías comerciales"><h4>Categorías</h4><div id="ven-categorias" class="ven-categorias" role="group" aria-label="Categorías comerciales"></div></aside>
         <section class="q-panel ven-catalogo" aria-labelledby="ven-catalogo-titulo">
-          <div class="ven-barra"><div><p class="ven-kicker">01 · Elige de la carta</p><h3 id="ven-catalogo-titulo" class="q-panel__titulo" tabindex="-1">Catálogo comercial</h3></div>${boton('Ir al pedido', 'ir-pedido')}</div>
+          <div class="ven-barra"><h3 id="ven-catalogo-titulo" class="q-panel__titulo" tabindex="-1">Catálogo comercial</h3>${boton('Ir al pedido', 'ir-pedido', 'q-btn--compacto')}</div>
           <form id="ven-busqueda" class="q-filtros">${campo('buscar', 'Buscar productos', 'search', 'maxlength="150" placeholder="Nombre del producto…"')}<button class="q-btn" type="submit">Buscar</button>${boton('Limpiar', 'limpiar-busqueda')}</form>
-          <div id="ven-categorias" class="ven-categorias" role="group" aria-label="Categorías comerciales"></div>
-          <section id="ven-selector" class="q-panel ven-selector" hidden aria-labelledby="ven-selector-titulo"><div class="ven-barra"><h4 id="ven-selector-titulo" tabindex="-1">Elige una presentación</h4>${boton('Cerrar selección', 'cerrar-selector')}</div><div id="ven-presentaciones"></div></section>
+          <section id="ven-selector" class="q-panel ven-selector" hidden aria-labelledby="ven-selector-titulo"><div class="ven-barra"><h4 id="ven-selector-titulo" tabindex="-1">Elige una presentación</h4>${boton('Cancelar', 'cerrar-selector', 'q-btn--compacto')}</div><div id="ven-presentaciones"></div></section>
           <div id="ven-catalogo" class="q-contenido"></div>
         </section>
         <aside class="q-panel ven-ticket" aria-labelledby="ven-pedido-titulo">
-          <div class="ven-barra"><div><p class="ven-kicker">02 · Pedido actual</p><h3 id="ven-pedido-titulo" class="q-panel__titulo" tabindex="-1">Tu pedido</h3></div>${boton('Limpiar pedido', 'limpiar-pedido', 'q-btn--destructivo q-btn--compacto')}</div>
-          <p class="q-ayuda">Borrador temporal · sin código asignado</p>
+          <div class="ven-barra"><h3 id="ven-pedido-titulo" class="q-panel__titulo" tabindex="-1">Pedido actual</h3>${boton('Descartar', 'limpiar-pedido', 'q-btn--destructivo q-btn--compacto')}</div>
+          <div class="ven-ticket-cuerpo">
           <div class="q-grupo"><div class="q-campo"><label for="ven-modalidad">Modalidad</label><select id="ven-modalidad" class="q-control"><option value="llevar">Para llevar</option><option value="mesa">En mesa</option></select></div>
           <div class="q-campo" id="ven-mesa-campo" hidden><label for="ven-mesa">Identificación de mesa *</label><input id="ven-mesa" class="q-control" maxlength="40" placeholder="Número o identificación"></div></div>
           <div id="ven-lineas" class="ven-lineas"></div>
           <div class="q-campo"><label for="ven-observaciones">Observaciones generales</label><textarea id="ven-observaciones" class="q-control" maxlength="1000" rows="2" placeholder="Indicaciones para la atención"></textarea></div>
-          <div class="ven-ticket-pie"><div class="ven-total"><span>Total del pedido</span><strong id="ven-total" aria-live="polite"></strong></div><p id="ven-pedido-error" class="ven-error" role="alert" hidden></p>${boton('Continuar al cobro →', 'cobrar', 'q-btn--principal', 'id="ven-cobrar" disabled')}<p class="q-ayuda">Solo revisión visual. No reserva ni descuenta existencias.</p></div>
+          </div><div class="ven-ticket-pie"><div class="ven-total"><span>Total</span><strong id="ven-total" aria-live="polite"></strong></div><p id="ven-pedido-error" class="ven-error" role="alert" hidden></p><div class="q-acciones">${boton('Registrar y cobrar', 'cobrar', 'q-btn--principal', 'id="ven-cobrar" disabled')}${boton('Registrar pedido', 'registrar-pedido', '', 'id="ven-registrar-pedido" disabled')}</div><div id="ven-registro-feedback" role="status"></div><p class="q-ayuda">Ambas acciones son de vista previa. Sin reserva ni descuento de stock.</p></div>
         </aside>
       </div>
       <section id="ven-cobro" hidden aria-labelledby="ven-cobro-titulo">
@@ -73,16 +75,15 @@ function montar() {
           <p class="q-ayuda">No se conecta a Yape, Plin, tarjetas ni Caja. No se genera una venta, comprobante o movimiento financiero.</p></section>
         </div>
       </section>
-    </section>
+    </dialog>
     <section id="ven-vista-despacho" class="ven-pila" hidden aria-labelledby="ven-despacho-titulo">
       <div class="ven-barra"><div><h3 id="ven-despacho-titulo" class="q-panel__titulo" tabindex="-1">Pedidos y despacho</h3><p class="q-ayuda">Consulta de pedidos existentes. El borrador del punto de venta no se incorpora a este tablero.</p></div>${boton('Actualizar pedidos', 'actualizar-pedidos')}</div>
       <div id="ven-tablero"></div>
       <div id="ven-despacho-aviso"></div>
-      <details class="q-panel" id="ven-legado"><summary>Gestión anterior de pedidos · cambios reales de estado</summary><p class="q-ayuda">Herramienta existente conservada. Sus selectores sí actualizan pedidos guardados; no registran ventas, pagos ni consumos de Inventario. Los botones del tablero nuevo son solo de diseño.</p><div id="ven-legado-host"></div></details>
     </section>
     <section id="ven-vista-caja" class="ven-pila" hidden aria-labelledby="ven-caja-titulo">
-      <div class="ven-barra"><div><h3 id="ven-caja-titulo" class="q-panel__titulo" tabindex="-1">Caja y turno</h3><p class="q-ayuda">Diseño del flujo de apertura, movimientos y cierre.</p></div><span class="q-estado q-tono--advertencia">Estado no disponible · sin integración</span></div>
-      <div class="q-panel"><h4 class="q-panel__titulo">Resumen del turno</h4><dl class="ven-caja-datos">${['Turno / responsable', 'Saldo de apertura', 'Ventas del turno', 'Efectivo esperado'].map((v) => `<div><dt>${v}</dt><dd>—</dd></div>`).join('')}</dl><p class="q-ayuda">No hay consulta de Caja. No se afirma que esté abierta ni cerrada.</p></div>
+      <div class="ven-barra"><div><h3 id="ven-caja-titulo" class="q-panel__titulo" tabindex="-1">Caja principal</h3><p class="q-ayuda">Una sola caja física · apertura, movimientos y cierre pendientes de integración.</p></div><span class="q-estado q-tono--advertencia">Estado no disponible</span></div>
+      <div class="q-panel"><h4 class="q-panel__titulo">Resumen de caja principal</h4><dl class="ven-caja-datos">${['Sesión / responsable', 'Fondo inicial', 'Ingresos', 'Egresos', 'Efectivo esperado'].map((v) => `<div><dt>${v}</dt><dd>—</dd></div>`).join('')}</dl><p class="q-ayuda">No hay sesión financiera consultada. No se asume caja abierta, cerrada ni fondo cero.</p></div>
       <div class="ven-caja-layout"><section class="q-panel ven-pila"><h4 class="q-panel__titulo">Apertura de caja</h4><form id="ven-apertura" class="q-formulario">${campo('apertura-fondo', 'Fondo inicial (S/)', 'number', 'min="0" step="0.01" required')}${campo('apertura-nota', 'Observación de apertura', 'text', 'maxlength="500"')}<button class="q-btn q-btn--principal" type="submit">Revisar apertura · sin registrar</button></form><div id="ven-apertura-feedback"></div></section>
       <section class="q-panel ven-pila"><h4 class="q-panel__titulo">Ingresos por medio de pago</h4><dl class="ven-caja-datos">${medios.map((m) => `<div><dt>${m}</dt><dd>—</dd></div>`).join('')}</dl><p class="q-ayuda">Sin datos financieros. El borrador del POS no se suma al turno.</p></section>
       <section class="q-panel ven-pila"><h4 class="q-panel__titulo">Movimientos de caja</h4><form id="ven-movimiento" class="q-formulario"><div class="q-campo"><label for="ven-mov-tipo">Tipo de movimiento</label><select id="ven-mov-tipo" class="q-control"><option>Ingreso</option><option>Egreso</option></select></div>${campo('mov-monto', 'Importe (S/)', 'number', 'min="0.01" step="0.01" required')}${campo('mov-motivo', 'Motivo', 'text', 'required maxlength="500"')}<button class="q-btn" type="submit">Revisar movimiento · sin registrar</button></form><div id="ven-movimiento-feedback"></div><p class="q-ayuda">El listado real de movimientos se conectará en la integración funcional.</p></section>
@@ -93,16 +94,12 @@ function montar() {
       <div><h3 id="ven-historial-titulo" class="q-panel__titulo" tabindex="-1">Historial de ventas</h3><p class="q-ayuda">Ventas y cobros confirmados · integración funcional pendiente. Los pedidos legados no se consideran ventas cobradas.</p></div>
       <form id="ven-historial-filtros" class="q-filtros">${campo('h-q', 'Código o referencia', 'search', 'maxlength="150"')} ${campo('h-desde', 'Desde', 'date')}${campo('h-hasta', 'Hasta', 'date')}
       <div class="q-campo"><label for="ven-h-medio">Medio de pago</label><select id="ven-h-medio" class="q-control"><option value="">Todos</option>${medios.map((m) => `<option>${m}</option>`).join('')}</select></div>
-      <div class="q-campo"><label for="ven-h-estado">Estado</label><select id="ven-h-estado" class="q-control"><option value="">Todos</option><option>Confirmada</option><option>Cancelada</option></select></div><button class="q-btn q-btn--principal" type="submit">Filtrar</button>${boton('Limpiar filtros', 'limpiar-historial')}</form>
-      ${tabla(['Código', 'Fecha y hora', 'Modalidad', 'Productos', 'Importe', 'Medio de pago', 'Estado', 'Responsable', 'Acciones'], '<tr><td colspan="9" class="q-tabla__vacio">Historial no conectado. No se muestran ventas de ejemplo.</td></tr>', 'Historial de ventas')}
+       <div class="q-campo"><label for="ven-h-estado">Estado del pedido</label><select id="ven-h-estado" class="q-control"><option value="">Todos</option>${estados.map(([, label]) => `<option>${label}</option>`).join('')}</select></div><div class="q-campo"><label for="ven-h-pago">Estado del pago</label><select id="ven-h-pago" class="q-control"><option value="">Todos</option><option>Pendiente de pago</option><option>Pago registrado</option></select></div><button class="q-btn q-btn--principal" type="submit">Filtrar</button>${boton('Limpiar filtros', 'limpiar-historial')}</form>
+       ${tabla(['Código', 'Fecha y hora', 'Modalidad / mesa', 'Productos y cantidades', 'Importe', 'Método de pago', 'Estado del pedido', 'Estado del pago', 'Responsable', 'Consulta'], '<tr><td colspan="10" class="q-tabla__vacio">Historial no conectado. No se muestran ventas de ejemplo.</td></tr>', 'Historial de ventas')}
       <div id="ven-historial-feedback"></div><footer class="q-paginacion"><span class="q-contador">Registros no disponibles · 10 por página</span><nav class="q-acciones" aria-label="Paginación de ventas"><button type="button" class="q-btn" disabled>Anterior</button><span>— / —</span><button type="button" class="q-btn" disabled>Siguiente</button></nav></footer>
-      <details class="q-panel"><summary>Consultar detalle · estructura pendiente de integración</summary><p class="q-ayuda">Plantilla sin venta asociada, no es un comprobante.</p><dl class="q-detalle ven-caja-datos">${['Código', 'Fecha y hora', 'Modalidad / mesa', 'Medio de pago', 'Responsable', 'Importe', 'Estado'].map((v) => `<div><dt>${v}</dt><dd>—</dd></div>`).join('')}</dl><p class="q-ayuda">Productos, presentaciones, cantidades y observaciones se mostrarán desde la venta real.</p></details>
+       <details class="q-panel"><summary>Consultar detalle · estructura pendiente de integración</summary><p class="q-ayuda">Plantilla sin venta asociada, no es un comprobante.</p><dl class="q-detalle ven-caja-datos">${['Código', 'Fecha y hora', 'Modalidad / mesa', 'Medio de pago', 'Responsable', 'Importe', 'Estado del pedido', 'Estado del pago'].map((v) => `<div><dt>${v}</dt><dd>—</dd></div>`).join('')}</dl><p class="q-ayuda">Productos, presentaciones, cantidades y observaciones se mostrarán desde la venta real.</p></details>
     </section>`;
-  const anterior = document.getElementById('vista-pedidos');
-  $('legado-host').append(anterior); anterior.hidden = false;
-  $('legado').addEventListener('toggle', () => { if ($('legado').open) legacy?.(); });
-  pendiente('alcance', 'Prepara la atención · sin registrar ventas', 'Catálogo real, pedido temporal. Cobro y Caja aún no ejecutan operaciones; no se comprueba ni descuenta stock.');
-  pendiente('despacho-aviso', 'Tablero de consulta', 'Las acciones nuevas no cambian estados. Los pedidos legados no registran presentación, mesa ni tipo de preparación por línea: no se infieren esos datos desde el catálogo actual.');
+  pendiente('despacho-aviso', 'Consulta · acciones pendientes de integración', 'Estado del pedido y del pago son independientes. Los campos históricos no registrados no se infieren desde el catálogo actual.');
   historialPendiente();
   raiz.addEventListener('click', actuar);
   raiz.addEventListener('submit', enviarFormulario);
@@ -128,6 +125,9 @@ function montar() {
     } else l.observacion = ev.target.value;
   });
   $('recibido').addEventListener('input', () => { $('cobro-feedback').replaceChildren(); renderPago(); });
+  $('presentaciones').addEventListener('input', (ev) => { if (ev.target.id === 'ven-selector-cantidad') renderSubtotalSeleccion(); });
+  $('pos-modal').addEventListener('cancel', (ev) => { ev.preventDefault(); cerrarPOS(); });
+  $('pos-modal').addEventListener('close', () => { (focoPOS?.isConnected ? focoPOS : $('abrir-pos')).focus(); });
   document.addEventListener('qente:pedido-actualizado', cargarTablero);
   window.addEventListener('beforeunload', (ev) => { if (hayCambios()) { ev.preventDefault(); ev.returnValue = ''; } });
   sumarioInicial = huella(); renderPedido();
@@ -150,7 +150,7 @@ async function leer(clave, id, consultar, pintar, tipo = 'listado') {
 }
 function cargarCategorias() {
   leer('categorias', 'categorias', () => apiCategorias('productos').listar(), (d) => {
-    $('categorias').innerHTML = boton('Toda la carta', 'categoria', '', `data-id="" aria-pressed="${!categoria}"`) +
+    $('categorias').innerHTML = boton('▦ Todos', 'categoria', '', `data-id="" aria-pressed="${!categoria}"`) +
       d.filter((c) => c.estado).map((c) => boton(e(c.nombre), 'categoria', '', `data-id="${c.id}" aria-pressed="${categoria === String(c.id)}"`)).join('');
   });
 }
@@ -196,14 +196,15 @@ async function seleccionarProducto(id, b) {
     if (!p.estado || !p.disponible || !p.categoria_estado || !d.producto.estado) throw new Error('El producto ya no está disponible comercialmente. Actualiza el catálogo.');
     const activas = d.datos.filter((v) => v.estado === 1 && Number.isSafeInteger(v.precio_centimos) && v.precio_centimos >= 0);
     if (!activas.length) throw new Error('No hay presentaciones activas con precio válido.');
-    seleccion = { producto: p, presentaciones: activas };
-    if (activas.length === 1) incorporar(activas[0]);
-    else {
+    seleccion = { producto: p, presentaciones: activas, elegida: activas[0].id };
       $('selector').hidden = false;
-      $('selector-titulo').textContent = `${p.nombre} · elige presentación`;
-      $('presentaciones').innerHTML = `<div class="ven-presentaciones">${activas.map((v) => boton(`<strong>${e(v.nombre)}</strong><span>${v.cantidad} ${e(v.abreviatura)}</span><strong class="ven-precio">${dinero(v.precio_centimos)}</strong>`, 'presentacion', 'ven-presentacion', `data-id="${v.id}"`)).join('')}</div><p class="q-ayuda">Precio comercial consultado; la disponibilidad física no está verificada.</p>`;
+      $('selector-titulo').textContent = p.nombre;
+      const url = imagen(p.imagen);
+      $('presentaciones').innerHTML = `<div class="ven-seleccion-layout">${url ? `<img class="ven-seleccion-foto" src="${e(url)}" alt="${e(p.nombre)}" referrerpolicy="no-referrer">` : ''}<div><div class="ven-presentaciones" role="group" aria-label="Presentación">${activas.map((v) => boton(`<strong>${e(v.nombre)}</strong><span>${v.cantidad} ${e(v.abreviatura)}</span><strong class="ven-precio">${dinero(v.precio_centimos)}</strong>`, 'presentacion', 'ven-presentacion', `data-id="${v.id}" aria-pressed="${v.id === seleccion.elegida}"`)).join('')}</div><div class="ven-barra ven-seleccion-acciones"><div class="ven-cantidad">${boton('−', 'seleccion-menos', 'q-btn--compacto', 'aria-label="Reducir cantidad seleccionada"')}${campo('selector-cantidad', 'Cantidad', 'number', 'min="1" max="9999" step="1" value="1"')}${boton('+', 'seleccion-mas', 'q-btn--compacto', 'aria-label="Aumentar cantidad seleccionada"')}</div><strong id="ven-selector-subtotal" aria-live="polite"></strong></div>${boton('Agregar al pedido', 'incorporar', 'q-btn--principal', 'id="ven-incorporar"')}<p class="q-ayuda">Precio comercial real. No se verifica stock físico.</p></div></div>`;
+      $('presentaciones').querySelector('img')?.addEventListener('error', (ev) => ev.target.remove(), { once: true });
+      renderSubtotalSeleccion();
+      $('selector').scrollIntoView({ block: 'nearest' });
       $('selector-titulo').focus();
-    }
   } catch (error) {
     if (version !== versionSeleccion) return;
     seleccion = null;
@@ -215,32 +216,47 @@ async function seleccionarProducto(id, b) {
 function cerrarSeleccion() {
   versionSeleccion++; seleccion = null; $('selector').hidden = true;
 }
+function renderSubtotalSeleccion() {
+  const v = seleccion?.presentaciones.find((v) => v.id === seleccion.elegida), n = Number($('selector-cantidad')?.value);
+  const valido = v && Number.isSafeInteger(n) && n >= 1 && n <= 9999 && Number.isSafeInteger(n * v.precio_centimos);
+  $('selector-subtotal').textContent = valido ? `Subtotal: ${dinero(n * v.precio_centimos)}` : 'Revisa la cantidad';
+  $('incorporar').disabled = !valido;
+}
 function incorporar(v) {
   if (!seleccion) return;
   const p = seleccion.producto, previa = lineas.find((l) => l.id === v.id);
   const cambioPrecio = previa && previa.precio !== v.precio_centimos;
-  const n = previa ? Number(previa.cantidad) + 1 : 1;
+  const cantidad = Number($('selector-cantidad').value);
+  if (!Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > 9999) return;
+  const n = (previa ? Number(previa.cantidad) : 0) + cantidad;
   if (!Number.isSafeInteger(n) || n > 9999) { toast('Revisa la cantidad de esa presentación (máximo visual 9999).', 'advertencia'); return; }
   if (previa) { previa.cantidad = String(n); previa.precio = v.precio_centimos; }
   else lineas.push({ id: v.id, productoId: p.id, nombre: p.nombre, presentacion: v.nombre,
-    tipo: p.tipo, precio: v.precio_centimos, cantidad: '1', observacion: '' });
-  $('selector').hidden = true; renderPedido();
+    tipo: p.tipo, precio: v.precio_centimos, cantidad: String(cantidad), observacion: '' });
+  cerrarSeleccion(); renderPedido();
   toast(cambioPrecio ? 'Presentación agregada; su precio comercial se actualizó con la consulta actual.' : 'Presentación agregada al pedido temporal.', 'info');
 }
 function renderTotal() {
   const t = total(); $('total').textContent = dinero(t);
   $('cobrar').disabled = !lineas.length || t === null;
+  $('registrar-pedido').disabled = !lineas.length || t === null;
+  $('registro-feedback').replaceChildren();
 }
 function renderPedido() {
-  $('lineas').innerHTML = lineas.map((l) => `<article class="ven-linea"><div class="ven-barra"><div><h4>${e(l.nombre)}</h4><p class="q-ayuda">${e(l.presentacion)} · ${dinero(l.precio)} c/u</p></div>${boton('×', 'retirar', 'q-btn--destructivo q-btn--compacto', `data-id="${l.id}" aria-label="Retirar ${e(l.nombre)} ${e(l.presentacion)}"`)}</div>${tipoProducto(l)}<div class="ven-barra"><div class="ven-cantidad">${boton('−', 'menos', 'q-btn--compacto', `data-id="${l.id}" aria-label="Restar una unidad de ${e(l.nombre)}"`)}<label class="q-campo"><span class="q-campo__ayuda">Cantidad</span><input id="ven-n-${l.id}" class="q-control" type="number" min="1" max="9999" step="1" value="${e(l.cantidad)}" data-linea="${l.id}" data-campo="cantidad"></label>${boton('+', 'mas', 'q-btn--compacto', `data-id="${l.id}" aria-label="Sumar una unidad de ${e(l.nombre)}"`)}</div><strong id="ven-subtotal-${l.id}">${Number.isSafeInteger(Number(l.cantidad)) && Number(l.cantidad) > 0 ? dinero(Number(l.cantidad) * l.precio) : 'Revisar cantidad'}</strong></div><label class="q-campo"><span class="q-campo__ayuda">Observación de ${e(l.nombre)}</span><textarea class="q-control" rows="2" maxlength="500" data-linea="${l.id}" data-campo="observacion" placeholder="Indicaciones para este producto">${e(l.observacion)}</textarea></label></article>`).join('');
+  $('lineas').innerHTML = lineas.map((l) => `<article class="ven-linea"><div class="ven-barra"><div><h4>${e(l.nombre)}</h4><p class="q-ayuda">${e(l.presentacion)} · ${dinero(l.precio)} c/u</p></div>${boton('×', 'retirar', 'q-btn--destructivo q-btn--compacto', `data-id="${l.id}" aria-label="Retirar ${e(l.nombre)} ${e(l.presentacion)}"`)}</div><div class="ven-barra"><div class="ven-cantidad">${boton('−', 'menos', 'q-btn--compacto', `data-id="${l.id}" aria-label="Restar una unidad de ${e(l.nombre)}"`)}<label class="q-campo"><span class="ven-sr">Cantidad de ${e(l.nombre)}</span><input id="ven-n-${l.id}" class="q-control" type="number" min="1" max="9999" step="1" value="${e(l.cantidad)}" data-linea="${l.id}" data-campo="cantidad"></label>${boton('+', 'mas', 'q-btn--compacto', `data-id="${l.id}" aria-label="Sumar una unidad de ${e(l.nombre)}"`)}</div><strong id="ven-subtotal-${l.id}">${Number.isSafeInteger(Number(l.cantidad)) && Number(l.cantidad) > 0 ? dinero(Number(l.cantidad) * l.precio) : 'Revisar cantidad'}</strong></div><label class="q-campo"><span class="ven-sr">Observación de ${e(l.nombre)}</span><textarea class="q-control" rows="1" maxlength="500" data-linea="${l.id}" data-campo="observacion" placeholder="Observaciones">${e(l.observacion)}</textarea></label></article>`).join('');
   if (!lineas.length) $('lineas').append(crearEstado('vacio', { titulo: 'Comienza por algo rico', mensaje: 'Elige un producto de la carta. Tu pedido se conservará al buscar o cambiar de categoría.' }));
   renderTotal();
 }
-function continuarCobro() {
-  if (!lineas.length || total() === null) return;
+function validarPedido() {
+  if (!lineas.length || total() === null) return false;
   if ($('modalidad').value === 'mesa' && !$('mesa').value.trim()) {
-    $('pedido-error').textContent = 'Identifica la mesa antes de continuar.'; $('pedido-error').hidden = false; $('mesa').focus(); return;
+    $('pedido-error').textContent = 'Identifica la mesa antes de continuar.'; $('pedido-error').hidden = false; $('mesa').focus(); return false;
   }
+  return true;
+}
+function continuarCobro() {
+  if (!validarPedido()) return;
+  cerrarSeleccion();
   $('trabajo').hidden = true; $('cobro').hidden = false; $('cobro-feedback').replaceChildren();
   $('cobro-total').textContent = dinero(total());
   $('cobro-detalle').innerHTML = `<p class="q-ayuda">Borrador sin registrar · ${$('modalidad').value === 'mesa' ? `Mesa ${e($('mesa').value)}` : 'Para llevar'}</p>` +
@@ -275,13 +291,14 @@ function cargarTablero() {
   if (!montado) return;
   leer('pedidos', 'tablero', () => apiAdmin.pedidos(), (pedidos) => {
     pedidosConsultados = pedidos;
-    $('tablero').innerHTML = `<div class="ven-tablero">${estados.map(([id, label, tono, accion]) => {
-      const lista = pedidos.filter((p) => p.estado === id);
+    const estadoVisual = (p) => ['pendiente', 'preparando', 'listo'].includes(p.estado) ? 'pendiente' : p.estado;
+    $('tablero').innerHTML = `<div class="ven-tablero">${estados.map(([id, label, tono]) => {
+      const lista = pedidos.filter((p) => estadoVisual(p) === id);
       return `<section class="ven-columna q-tono--${tono}" aria-label="${label}"><h4>${label}<span class="q-estado">${lista.length}</span></h4>${lista.map((p) => {
-        const d = fechaPedido(p.creado_en), minutos = d ? Math.floor((Date.now() - d.getTime()) / 60000) : null;
-        return `<article class="ven-pedido"><div><strong>Pedido #${p.id}</strong><p class="q-ayuda">${modalidadPedido(p)} · ${e(p.cliente)}</p><small class="q-ayuda">${minutos === null ? 'Fecha no disponible' : minutos < 0 ? 'Fecha futura · revisar' : `Hace ${minutos < 60 ? `${minutos} min` : `${Math.floor(minutos / 60)} h ${minutos % 60} min`}`}</small></div><ul>${(p.items || []).map((i) => `<li><strong>${i.cantidad} ×</strong> ${e(i.nombre)}<small class="q-ayuda"> · ${e(i.presentacion || 'Presentación no registrada')}</small></li>`).join('')}</ul><span class="q-estado q-tono--neutral">Preparación por línea no registrada</span>${p.notas ? `<p class="ven-notas">${e(p.notas)}</p>` : ''}${boton(id === 'entregado' ? accion : `${accion} · vista previa`, 'siguiente-estado', 'q-btn--compacto', `data-id="${p.id}" data-estado="${id}"`)}</article>`;
+        const d = fechaPedido(p.creado_en);
+        return `<article class="ven-pedido"><div><strong>${e(p.codigo || `Pedido #${p.id}`)}</strong><p class="q-ayuda">${modalidadPedido(p)} · ${e(p.cliente)}</p><small class="q-ayuda">${d ? e(d.toLocaleString('es-PE')) : 'Fecha no disponible'}</small></div><ul>${(p.items || []).map((i) => `<li><strong>${e(i.cantidad)} ×</strong> ${e(i.nombre)}<small class="q-ayuda"> · ${e(i.presentacion || 'Presentación no registrada')}</small>${i.observaciones ? `<p class="ven-notas">${e(i.observaciones)}</p>` : ''}</li>`).join('')}</ul><strong>${Number.isFinite(p.total) ? formatoMoneda.format(p.total) : 'Importe no disponible'}</strong><span class="q-estado q-tono--${tono}">${label}</span><span class="q-ayuda">Pago: ${e(p.estado_pago || 'No registrado en el contrato histórico')}</span>${['preparando', 'listo'].includes(p.estado) ? '<small class="q-ayuda">Pendiente de entrega; estado histórico conservado sin cambios.</small>' : ''}${p.notas ? `<p class="ven-notas">${e(p.notas)}</p>` : ''}<div class="q-acciones">${id === 'pendiente' ? boton('Confirmar entrega · pendiente', 'pedido-accion', 'q-btn--compacto', `data-id="${p.id}" data-operacion="entrega"`) : ''}${id !== 'cancelado' ? boton('Cobrar pedido · pendiente', 'pedido-accion', 'q-btn--compacto', `data-id="${p.id}" data-operacion="cobro"`) : ''}${id === 'pendiente' ? boton('Cancelar pedido · pendiente', 'pedido-accion', 'q-btn--compacto q-btn--destructivo', `data-id="${p.id}" data-operacion="cancelacion"`) : ''}${boton('Consultar', 'pedido-accion', 'q-btn--compacto', `data-id="${p.id}" data-operacion="consulta"`)}</div></article>`;
       }).join('') || '<p class="q-ayuda">Sin pedidos en este estado.</p>'}</section>`;
-    }).join('')}</div><p class="q-ayuda">${pedidos.filter((p) => !estados.some(([id]) => id === p.estado)).length} pedidos cancelados u otros estados fuera del tablero. Actualiza para renovar datos y tiempos.</p>`;
+    }).join('')}</div><p class="q-ayuda">${pedidos.filter((p) => !estados.some(([id]) => id === estadoVisual(p))).length} pedidos con otros estados históricos fuera del tablero. No se transforman registros. Cobro, entrega y cancelación nuevos pendientes de integración.</p>`;
   }, 'tabla');
 }
 function historialPendiente(filtrado = false) {
@@ -292,7 +309,14 @@ function abrirApartado(v) {
   raiz.querySelectorAll('[data-vista]').forEach((n) => n.setAttribute('aria-pressed', String(n.dataset.vista === v)));
   for (const id of ['pos', 'despacho', 'caja', 'historial']) $(`vista-${id}`).hidden = id !== v;
   if (v === 'despacho') cargarTablero();
-  (v === 'pos' ? ($('cobro').hidden ? $('catalogo-titulo') : $('cobro-titulo')) : $(`${v}-titulo`))?.focus();
+  (v === 'pos' ? $('abrir-pos') : $(`${v}-titulo`))?.focus();
+}
+function abrirPOS(b) {
+  focoPOS = b; if (!$('pos-modal').open) $('pos-modal').showModal();
+  ($('cobro').hidden ? $('buscar') : $('cobro-titulo')).focus();
+}
+function cerrarPOS() {
+  cerrarSeleccion(); $('pos-modal').close(); // Volver conserva el pedido; Descartar pide confirmación.
 }
 function enviarFormulario(ev) {
   const id = ev.target.id;
@@ -312,6 +336,8 @@ function enviarFormulario(ev) {
 function actuar(ev) {
   const b = ev.target.closest('[data-ven]'); if (!b) return;
   const a = b.dataset.ven;
+  if (a === 'abrir-pos') abrirPOS(b);
+  if (a === 'cerrar-pos') cerrarPOS();
   if (a === 'apartado') {
     abrirApartado(b.dataset.vista);
   }
@@ -324,7 +350,17 @@ function actuar(ev) {
   if (a === 'limpiar-busqueda') { clearTimeout(timerBusqueda); cerrarSeleccion(); $('buscar').value = ''; categoria = ''; pagina = 1; cargarCategorias(); cargarCatalogo(); }
   if (a === 'catalogo-anterior' || a === 'catalogo-siguiente') { cerrarSeleccion(); pagina += a.endsWith('anterior') ? -1 : 1; cargarCatalogo(); }
   if (a === 'agregar') seleccionarProducto(Number(b.dataset.id), b);
-  if (a === 'presentacion') { const v = seleccion?.presentaciones.find((v) => v.id === Number(b.dataset.id)); if (v) incorporar(v); }
+  if (a === 'presentacion' && seleccion) {
+    seleccion.elegida = Number(b.dataset.id);
+    $('presentaciones').querySelectorAll('[data-ven="presentacion"]').forEach((n) => n.setAttribute('aria-pressed', String(Number(n.dataset.id) === seleccion.elegida)));
+    renderSubtotalSeleccion();
+  }
+  if (a === 'seleccion-mas' || a === 'seleccion-menos') {
+    const n = Number($('selector-cantidad').value) + (a === 'seleccion-mas' ? 1 : -1);
+    if (Number.isSafeInteger(n) && n >= 1 && n <= 9999) $('selector-cantidad').value = n;
+    renderSubtotalSeleccion();
+  }
+  if (a === 'incorporar') { const v = seleccion?.presentaciones.find((v) => v.id === seleccion.elegida); if (v) incorporar(v); }
   if (a === 'cerrar-selector') cerrarSeleccion();
   if (['retirar', 'mas', 'menos'].includes(a)) {
     const i = lineas.findIndex((l) => l.id === Number(b.dataset.id)); if (i < 0) return;
@@ -342,6 +378,8 @@ function actuar(ev) {
   }
   if (a === 'ir-pedido') { $('pedido-titulo').scrollIntoView({ block: 'start' }); $('pedido-titulo').focus({ preventScroll: true }); }
   if (a === 'cobrar') continuarCobro();
+  if (a === 'registrar-pedido' && validarPedido()) pendiente('registro-feedback', 'Pedido no registrado',
+    'Registro sin cobro pendiente de integración. Se conserva el mismo pedido temporal, sin código, pago ni consumo de inventario.');
   if (a === 'volver-pedido') { $('cobro').hidden = true; $('trabajo').hidden = false; $('pedido-titulo').focus(); }
   if (a === 'medio') {
     medio = b.dataset.medio; $('cobro-feedback').replaceChildren();
@@ -353,18 +391,18 @@ function actuar(ev) {
     toast('Cobro pendiente de integración. No se guardaron operaciones.', 'advertencia');
   }
   if (a === 'actualizar-pedidos') cargarTablero();
-  if (a === 'siguiente-estado') {
-    if (b.dataset.estado === 'entregado') {
-      const p = pedidosConsultados.find((p) => p.id === Number(b.dataset.id)), fecha = fechaPedido(p?.creado_en);
+  if (a === 'pedido-accion') {
+    const p = pedidosConsultados.find((p) => p.id === Number(b.dataset.id)), fecha = fechaPedido(p?.creado_en);
+    if (b.dataset.operacion === 'consulta') {
       if (p) $('despacho-aviso').replaceChildren(crearEstado('disponible', { titulo: `Pedido #${p.id} · datos existentes`,
         mensaje: `${p.cliente}\n${fecha ? fecha.toLocaleString('es-PE') : 'Fecha no disponible'}\nImporte histórico del pedido: ${formatoMoneda.format(p.total)}. No acredita un cobro.\n${p.notas || 'Sin observaciones generales.'}` }));
-    } else pendiente('despacho-aviso', `Pedido #${b.dataset.id} · acción de tablero sin integración`, 'No se cambió el estado. Para actualizar un pedido real puedes usar la gestión anterior desplegable, que conserva su funcionalidad existente.');
+    } else pendiente('despacho-aviso', `Pedido #${b.dataset.id} · ${e(b.dataset.operacion)} pendiente de integración`,
+      'No se cambió el pedido ni el pago. No se registraron movimientos financieros o de inventario.');
     $('despacho-aviso').scrollIntoView({ block: 'nearest' });
   }
   if (a === 'limpiar-historial') { $('historial-filtros').reset(); historialPendiente(); }
 }
 export function cargarVentas(cargarPedidosExistentes, apartado = null) {
-  legacy = cargarPedidosExistentes;
   if (!montado) { montar(); montado = true; cargarCategorias(); }
   cargarCatalogo();
   if (apartado) abrirApartado(apartado);

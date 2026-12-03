@@ -8,7 +8,7 @@ import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios }
 import { cargarRecetas } from './recetas.js?v=qente-ui-costos-01';
 import { cargarProveedores } from './proveedores.js?v=qente-ui-costos-01';
 import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
-import { cargarVentas } from './ventas.js?v=qente-009-a';
+import { cargarVentas } from './ventas.js?v=qente-009-a-fix-01';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';

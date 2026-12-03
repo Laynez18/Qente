@@ -1,6 +1,6 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, UI-COMPROBANTES-01 y planificación analítica aprobada**. Fuente de continuidad,
+Actualizado: **2026-12-03, QENTE-009-A-FIX-01 implementado localmente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -31,7 +31,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 |---|---|
 | Dashboard | Resumen y mensajes existentes; sin cambios recientes |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
-| Ventas | QENTE-009-A: diseño visual con POS/cobro/Caja temporales y pedidos existentes; revisión pendiente; sin ventas/pagos persistentes |
+| Ventas | 009-A + FIX-01 visual local: POS independiente amplio, despacho simplificado y caja principal; aceptación manual pendiente, sin ventas/pagos persistentes |
 | Inventario | QENTE-004-C consolidado localmente; UI-006 local; validación manual pendiente |
 | Proveedores | QENTE-007 + FIX-01/FIX-02 locales; funcional pausado; validación manual pendiente |
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
@@ -42,6 +42,22 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-009-A-FIX-01:** autorización explícita de consolidación visual de Ventas
+  sobre lo existente, aunque Compras aún no tiene aceptación integral.
+  POS en dialog casi completo, categorías verticales/catálogo/pedido, selección
+  de presentación y cantidad con subtotal, total/acciones accesibles y borrador
+  conservado. Registro con/sin cobro solo de vista previa. Despacho muestra
+  Pendiente/Entregado/Cancelado y pago independiente no inferido; los estados
+  antiguos de preparación se leen como pendientes de entrega sin reescritura.
+  Herramienta anterior permanece en DOM/código ocultos, no en nueva operación.
+  Caja principal única e historial tabular con filtros de pedido/pago separados;
+  sin datos financieros ficticios ni escrituras nuevas.
+  Requisitos de complementos/mermas y propuestas de perfiles/apertura documentados
+  en REGLAS §9.4, no implementados. [Informe](mejoras-visuales/QENTE-009-A-FIX-01.md).
+  Solo JS/CSS de Ventas y versiones en admin.js/admin.html, más documentación
+  requerida; sin backend/API/tablas/stock/CPP, servidor, UI automatizada, commits
+  o despliegues. Git limpio al iniciar; revisión estática/sintaxis, pendiente manual.
 
 - **QENTE-UI-COMPROBANTES-01:** estado visual «Sin comprobante adjunto» /
   «✓ Comprobante adjuntado» en verde semántico, derivado de archivos guardados.
@@ -95,7 +111,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Modalidades de adquisición | Revisión visual de presencial, domicilio y online | No iniciada |
 | Formularios compactos | Aplicación futura de etapas/densidad a otros módulos | Solo planificada |
 | UI-005/UI-006/UI-007 | Validación visual/funcional y aceptación | Informes visuales |
-| QENTE-009-A | Revisión visual/funcional de Ventas | Informe 009-A |
+| QENTE-009-A + FIX-01 | POS amplio, presentaciones/cantidades, memoria/foco/scroll/móvil, despacho/pago separados, Caja e historial | Informe 009-A-FIX-01 |
 | Proveedores | Validación de 007, FIX-01, FIX-02 y artículos relacionados | Informe 007 |
 | Entregas anteriores | Aceptación integral no registrada | Matriz histórica |
 
@@ -124,6 +140,9 @@ No se declara aceptación de ninguna intervención sin confirmación del propiet
 - **Minimapa de Proveedores** y enlace superior a Google Maps; mejora futura,
   sin datos, proveedor ni alcance técnico acordados.
 - **Ventas persistente:** no autorizada; 009-A es solo diseño visual.
+- Ventas §9.4: momento de consumo/reserva, cancelaciones/devoluciones, mermas
+  vinculadas, perfiles de complementos, cantidades preliminares, apertura
+  semiautomática, sesiones/cierres y diseño de costos históricos por venta.
 - Aceptación de las entregas visuales y de Compras.
 
 No definir unilateralmente valoración, devoluciones, anulaciones, permisos o
@@ -153,7 +172,9 @@ No iniciar automáticamente. Responsabilidades analíticas y futuros costos
 históricos de ventas: REGLAS_NEGOCIO §10; visualización: DISENO_VISUAL.
 Planificación registrada, no implementación de Reportes/Dashboard/historiales.
 
-Esperar la **validación manual del propietario sobre Compras** (008-B/C, FIX-01,
+Esperar la **validación manual de Ventas 009-A-FIX-01**; no avanzar a integración
+persistente de Ventas/Caja/complementos. También permanece pendiente la
+validación integral del propietario sobre Compras (008-B/C, FIX-01,
 UI-008-A y FIX-02) y la presentación de costos UI-COSTOS-01 en los cuatro módulos,
 incluida conservación de precisión al editar, y las marcas de comprobantes
 UI-COMPROBANTES-01 al cargar/reconsultar. Después, confirmar el siguiente

@@ -10,6 +10,23 @@ implementación y aceptación de cada módulo está en
 [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md); esta norma no autoriza por sí sola
 nuevas adaptaciones ni reanudar módulos pausados.
 
+## Principios operativos y analíticos aprobados — planificación futura
+
+- Operación cotidiana compacta en Inventario, Productos, Proveedores, Compras,
+  Recetas y Ventas; sin paneles estadísticos que correspondan a Reportes.
+- Reportes priorizará tablas detalladas, gráficos, indicadores, búsquedas,
+  filtros, ordenamiento, paginación, comparaciones y exportación. Incluir
+  **«Visualizar en tabla» junto a filtros y exportación**. Gráficos y tablas
+  representarán los mismos datos y respetarán exactamente los mismos filtros.
+- Dashboard ofrecerá visión ejecutiva amplia: indicadores, gráficos, tendencias,
+  alertas, comparaciones, enlaces a reportes y consulta tabular. Será el último
+  módulo funcional; la alternancia gráfica/tabular es exclusiva de estos dos
+  módulos, no un rediseño de pantallas operativas.
+- Inventario no incorporará paneles de historial de costos; futura acción rápida
+  hacia Reportes. Responsabilidades/fuentes y precisión: REGLAS_NEGOCIO §10;
+  orden de ejecución: ESTADO_PROYECTO. Son decisiones aprobadas, no funcionalidades
+  implementadas ni autorización para iniciarlas.
+
 ## Base disponible — UI-002 + núcleo visual UI-004 (I)
 
 El propietario aprueba UI-001 y autoriza esta base, no la adaptación masiva del panel.
@@ -145,6 +162,7 @@ genérico ni migración de modales. Ver clases concretas y ejemplos en UI-002.
 | Paginación | Principal10 como estándar general; anterior/siguiente y contador. Números o selector según contexto; interna5 solo cuando convenga, sin recortar datos del borrador/cálculos |
 | Estado de registro | Texto+icono+tono; inactivo sigue consultable si el módulo lo permite. Sin convertir estado genérico en regla de autorización |
 | Resumen económico | Solo lectura, costo/precio/diferencia/margen separados; unknown explícito. Sticky solo cuando cabe y no oculta controles/errores |
+| Precisión visual de costos | UI-COSTOS-01: helper compartido, costos unitarios/promedios hasta 4 decimales e importes 2; diminutos no aparentan cero. Edición/cálculos conservan valores originales. «Costo promedio unitario» solo para costo ponderado de existencias |
 
 **Escala implementada en `.q-ui` (no global):** espaciado compartido
 4/8/12/16/20/24/32/40/48px; excepciones específicas permitidas. Cuerpo/controles

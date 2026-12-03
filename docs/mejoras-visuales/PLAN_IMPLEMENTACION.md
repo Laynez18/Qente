@@ -1,6 +1,24 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, QENTE-UI-008-A
+## Continuidad vigente — 2026-12-03, comprobantes y planificación analítica
+
+[UI-COMPROBANTES-01](QENTE-UI-COMPROBANTES-01.md) implementado localmente:
+identificación de presencia/ausencia de archivos guardados, sin cambiar su lógica.
+Validación manual de Compras favorable en los recorridos informados, pero
+aceptación integral aún pendiente. UI-COSTOS-01 sigue pendiente de revisión.
+
+Tras finalizar validación de Compras: **Ventas → Usuarios y roles → Reportes →
+Configuración → Dashboard → Consolidación visual general**. Orden aprobado,
+sin inicio automático; Dashboard último módulo funcional, consolidación posterior.
+
+Plan visual futuro: pantallas operativas compactas; Reportes como convergencia
+analítica y Dashboard ejecutivo, con alternancia gráfica/tabular exclusiva.
+Detalles normativos en [DISENO_VISUAL](DISENO_VISUAL.md); responsabilidades y
+lista analítica preliminar en [REGLAS_NEGOCIO §10](../REGLAS_NEGOCIO.md).
+Futuro acceso «Historial de costos» de Inventario a Reportes, sin panel adicional.
+No se implementan aquí módulos, historiales ni controles analíticos.
+
+## Antecedente — QENTE-UI-008-A
 
 **[QENTE-UI-008-A](QENTE-UI-008-A.md) implementado localmente; revisión manual
 pendiente.** Compras incorpora exactamente Selección de artículos → Cantidades →

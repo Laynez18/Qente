@@ -2,12 +2,12 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-ui-006';
+import { cargarInventario } from './inventario.js?v=qente-ui-costos-01';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-005';
-import { cargarRecetas } from './recetas.js?v=qente-ui-007';
-import { cargarProveedores } from './proveedores.js?v=qente-008-fix-01';
-import { cargarCompras } from './compras.js?v=qente-008-fix-02';
+import { cargarRecetas } from './recetas.js?v=qente-ui-costos-01';
+import { cargarProveedores } from './proveedores.js?v=qente-ui-costos-01';
+import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
 import { cargarVentas } from './ventas.js?v=qente-009-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';

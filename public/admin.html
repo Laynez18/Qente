@@ -358,7 +358,7 @@
                     <th scope="col">Categoría</th>
                     <th scope="col">Stock actual</th>
                     <th scope="col">Stock mínimo</th>
-                    <th scope="col">Costo por unidad base</th>
+                    <th scope="col">Costo promedio unitario</th>
                     <th scope="col">Valor de existencias</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Acciones</th>
@@ -459,10 +459,10 @@
                 <div class="campo"><label for="insumo-minimo">Stock mínimo *</label>
                   <input id="insumo-minimo" name="stock_minimo" type="number" min="0" max="1000000000000" step="any" required></div>
               </div></section>
-              <section class="q-panel"><h3 class="q-panel__titulo">Costo por unidad base</h3>
-                <div class="campo"><label for="insumo-costo" id="insumo-costo-label">Costo por unidad base (S/)</label>
+              <section class="q-panel"><h3 class="q-panel__titulo">Costo promedio unitario</h3>
+                <div class="campo"><label for="insumo-costo" id="insumo-costo-label">Costo promedio unitario por unidad base (S/)</label>
                   <input id="insumo-costo" name="costo_unitario" type="number" min="0" max="1000000000000" step="any">
-                  <small>Vacío: desconocido. Cero: costo informado igual a cero.</small></div>
+                  <small>Vacío: desconocido. Cero: costo informado igual a cero. Edición con precisión completa; el listado solo redondea la presentación.</small></div>
               </section>
               <section class="q-panel"><h3 class="q-panel__titulo">Descripción</h3>
               <div class="campo"><label for="insumo-descripcion">Descripción</label>
@@ -757,6 +757,6 @@
   </div>
   <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
   <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
-  <script type="module" src="/js/admin.js?v=qente-008-fix-02"></script>
+  <script type="module" src="/js/admin.js?v=qente-ui-comprobantes-01"></script>
 </body>
 </html>

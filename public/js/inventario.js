@@ -2,7 +2,8 @@
  * QENTE-004-B — Insumos. La API es la única fuente de estados e indicadores.
  */
 import { apiInventario } from './api.js?v=qente-004-c';
-import './movimientos.js?v=qente-ui-006';
+import './movimientos.js?v=qente-ui-costos-01';
+import { formatoCosto, formatoImporte as dinero } from './costos-formato.js?v=qente-ui-costos-01';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -20,7 +21,6 @@ const guardar = porId('inventario-guardar');
 const errorFormulario = porId('inventario-form-error');
 const campo = (nombre) => formulario.elements.namedItem(nombre);
 const cantidades = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
-const dinero = (v) => v === null ? 'Desconocido' : `S/ ${cantidades.format(v)}`;
 const ESTADOS = {
   en_stock: { texto: '✓ Stock suficiente', clase: 'q-tono--exito' },
   stock_bajo: { texto: '! Stock bajo', clase: 'q-tono--advertencia' },
@@ -124,7 +124,7 @@ function renderizarFilas(datos) {
     dato('categoria').textContent = insumo.categoria;
     dato('stock-actual').textContent = `${cantidades.format(insumo.stock_actual)} ${insumo.unidad_abreviatura}`;
     dato('stock-minimo').textContent = `${cantidades.format(insumo.stock_minimo)} ${insumo.unidad_abreviatura}`;
-    dato('costo').textContent = `${dinero(insumo.costo_unitario)} por ${insumo.unidad_abreviatura}`;
+    dato('costo').textContent = `${formatoCosto(insumo.costo_unitario)} por ${insumo.unidad_abreviatura}`;
     dato('valor').textContent = dinero(insumo.valor_existencias);
     ['stock-actual', 'stock-minimo', 'costo', 'valor'].forEach((n) => dato(n).classList.add('q-cifras'));
     const estado = ESTADOS[insumo.estado_stock];
@@ -290,6 +290,7 @@ async function abrirFormulario(id = null) {
     : 'El artículo se registrará activo. El stock inicial se conserva como movimiento.';
   guardar.textContent = id ? 'Guardar cambios' : 'Guardar artículo';
   if (insumo) {
+    // Valor original de API: no pasar por el formato visual de cuatro decimales.
     ['nombre', 'categoria_id', 'unidad_medida_id', 'stock_minimo', 'costo_unitario', 'descripcion']
       .forEach((nombre) => { campo(nombre).value = insumo[nombre] ?? ''; });
     campo('stock_inicial').value = insumo.stock_actual;
@@ -395,6 +396,6 @@ formulario.addEventListener('submit', async (evento) => {
 
 function actualizarEtiquetaCosto() {
   const texto = unidadOriginal || campo('unidad_medida_id').selectedOptions[0]?.textContent || 'unidad base';
-  porId('insumo-costo-label').textContent = `Costo por ${texto} (S/)`;
+  porId('insumo-costo-label').textContent = `Costo promedio unitario por ${texto} (S/)`;
 }
 campo('unidad_medida_id').addEventListener('change', actualizarEtiquetaCosto);

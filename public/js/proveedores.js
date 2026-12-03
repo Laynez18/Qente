@@ -1,5 +1,6 @@
 import { apiProveedores as api } from './api.js?v=qente-007';
-import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-003';
+import { escapar, toast } from './util.js?v=qente-ui-003';
+import { formatoCosto, formatoImporte as moneda } from './costos-formato.js?v=qente-ui-costos-01';
 import { iniciarCarga, ocuparBoton, crearEstado } from './ui/feedback.js?v=qente-ui-003';
 
 const raiz = document.getElementById('modulo-proveedores');
@@ -23,7 +24,6 @@ const control = (nombre, etiqueta, tipo = 'text', max = 150, prefijo = 'p') =>
 const campos = (def) => Object.entries(def).map(([k, [label, max, tipo]]) => control(k, label, tipo, max)).join('');
 const estadoSelect = '<option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option>';
 const estado = (v) => `<span class="q-estado q-tono--${v ? 'exito' : 'neutral'}">${v ? 'Activo' : 'Inactivo'}</span>`;
-const moneda = (v) => v === null ? 'Desconocido' : formatoMoneda.format(v);
 const fecha = (v) => v ? new Date(v).toLocaleString('es-PE') : 'Sin precio registrado';
 let inicializado = false, paginaP = 1, paginaO = 1, ficha = null, proveedorEditado = null, ofertaEditada = null;
 let ocupado = false, apertura = false, snapshot = '', catalogos = null, ofertaArticulo = null, ofertaProveedor = null;
@@ -222,7 +222,7 @@ function renderOfertas(nodo, d, tipo) {
   nodo.innerHTML = tabla([tipo === 'o' ? 'Proveedor / artículo' : 'Artículo', 'Presentación de compra', 'Precio referencial', 'Equivalente por unidad base', 'Actualización del precio', 'Estado / disponibilidad', 'Acciones'],
     d.datos.map((o) => `<tr class="${o.disponible ? '' : 'q-fila--inactiva'}"><td>${tipo === 'o' ? `${e(o.proveedor)}<br>` : ''}<strong>${e(o.articulo)}</strong></td>
       <td>${e(o.presentacion)}<br>${o.cantidad} ${e(o.unidad_ingresada)}</td><td>${moneda(o.precio_centimos === null ? null : o.precio_centimos / 100)}</td>
-      <td>${o.errores.length ? 'Conversión no disponible' : `${moneda(o.precio_por_base)} / ${e(o.unidad_base)}`}</td><td>${e(fecha(o.precio_actualizado_en))}</td>
+      <td>${o.errores.length ? 'Conversión no disponible' : `${formatoCosto(o.precio_por_base)} / ${e(o.unidad_base)}`}</td><td>${e(fecha(o.precio_actualizado_en))}</td>
       <td>${estado(o.estado)}<br><small>${e(o.disponible ? 'Disponible' : o.motivos_no_disponible.join(' · '))}</small></td>
       <td><div class="q-acciones">${boton('Editar', 'editar-oferta', o.id)}${boton(o.estado ? 'Desactivar' : 'Reactivar', 'estado-o', o.id)}</div></td></tr>`).join(''), d, tipo);
   if (!d.total) vacio(nodo, tipo === 'o'
@@ -473,7 +473,7 @@ function resumenOferta(r) {
   $('equivalente').innerHTML = `<dl class="proveedores-metricas">
     <div><dt>Contenido en unidad base</dt><dd>${r.cantidad_base ?? '—'} ${e(r.unidad_base)}</dd></div>
     <div class="q-tono--info"><dt>Precio referencial total</dt><dd>${moneda(r.precio_centimos === null ? null : r.precio_centimos / 100)}</dd></div>
-    <div class="q-tono--exito"><dt>Equivalente por unidad base</dt><dd>${moneda(r.precio_por_base)} / ${e(r.unidad_base)}</dd></div></dl>`;
+    <div class="q-tono--exito"><dt>Equivalente por unidad base</dt><dd>${formatoCosto(r.precio_por_base)} / ${e(r.unidad_base)}</dd></div></dl>`;
 }
 function programarCalculo(ev) {
   if (ev?.target.id.startsWith('prov-buscar-')) return;

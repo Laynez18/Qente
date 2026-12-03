@@ -2,7 +2,7 @@
 import { apiProveedores as proveedores, apiCompras as compras, apiInventario } from './api.js?v=qente-008-fix-02';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
-import { e, dinero, numero, btn, campo, tabla, modalidades, diasTexto, condicionesHtml } from './compras-vistas.js?v=qente-008-fix-02';
+import { e, dinero, costo, numero, btn, campo, tabla, modalidades, diasTexto, condicionesHtml } from './compras-vistas.js?v=qente-ui-costos-01';
 
 export function crearAdquisicion(host, alGuardar) {
   const $ = (id) => document.getElementById(`adq-${id}`);
@@ -210,7 +210,7 @@ export function crearAdquisicion(host, alGuardar) {
     $('ofertas').innerHTML = tabla(['Proveedor / presentación', 'Contenido', 'Referencial', 'Costo / base', 'Selección'],
       d.datos.map((o) => {
         const agregada = lineas.some((l) => l.ofertaId === o.id);
-        return `<tr class="${agregada ? 'adq-oferta-agregada' : ''}"><td><strong>${e(o.proveedor)}</strong><br><span class="adq-presentacion">${e(o.presentacion)}</span><details><summary>Condiciones</summary>${Object.keys(modalidades).filter((m) => o[m]).map((m) => `<strong>${modalidades[m]}</strong>${condicionesHtml(m, o, o.entrega_estimada_dias)}`).join('')}</details></td><td>${numero(o.cantidad)} ${e(o.unidad_ingresada)}</td><td>${dinero(o.precio_centimos === null ? null : o.precio_centimos / 100)}</td><td>${o.precio_por_base === null ? 'Desconocido' : `S/ ${numero(o.precio_por_base)}`} / ${e(o.unidad_base)}</td><td>${agregada ? '<span class="q-estado q-tono--exito">✓ Agregada</span>' : btn('Añadir', 'adq-oferta', 'q-btn--compacto q-btn--principal', `data-id="${o.id}"`)}</td></tr>`;
+        return `<tr class="${agregada ? 'adq-oferta-agregada' : ''}"><td><strong>${e(o.proveedor)}</strong><br><span class="adq-presentacion">${e(o.presentacion)}</span><details><summary>Condiciones</summary>${Object.keys(modalidades).filter((m) => o[m]).map((m) => `<strong>${modalidades[m]}</strong>${condicionesHtml(m, o, o.entrega_estimada_dias)}`).join('')}</details></td><td>${numero(o.cantidad)} ${e(o.unidad_ingresada)}</td><td>${dinero(o.precio_centimos === null ? null : o.precio_centimos / 100)}</td><td>${e(costo(o.precio_por_base))} / ${e(o.unidad_base)}</td><td>${agregada ? '<span class="q-estado q-tono--exito">✓ Agregada</span>' : btn('Añadir', 'adq-oferta', 'q-btn--compacto q-btn--principal', `data-id="${o.id}"`)}</td></tr>`;
       }).join(''), 'Ofertas del artículo seleccionado') +
       `<nav class="q-paginacion" aria-label="Paginación de ofertas">${navegar(d.pagina, d.paginas, 'ofertas', d.total)}</nav>`;
     if (!d.total) $('ofertas').prepend(crearEstado('sin-coincidencias', { mensaje: 'Sin ofertas para estos filtros. Puedes adquirir sin oferta.' }));

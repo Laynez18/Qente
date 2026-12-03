@@ -1,6 +1,6 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-008-FIX-02 implementado localmente**. Fuente de continuidad,
+Actualizado: **2026-12-03, UI-COMPROBANTES-01 y planificación analítica aprobada**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -21,6 +21,9 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
   una compra por proveedor, modalidad/recepción por línea y comprobantes privados.
   Implementación y comprobaciones aisladas completadas; aceptación manual
   pendiente. [Informe y contratos](incidencias/QENTE-008-FIX-02.md).
+- Validación manual informada favorable: agrupación por proveedor, modalidades
+  distintas en una compra, detalles/condiciones, carga/descarga de comprobantes,
+  checklist/confirmación y cambio a Recibido. **No es aceptación integral**.
 
 ## 2. Estado actual por módulo
 
@@ -39,6 +42,23 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-UI-COMPROBANTES-01:** estado visual «Sin comprobante adjunto» /
+  «✓ Comprobante adjuntado» en verde semántico, derivado de archivos guardados.
+  Nombres/descargas y carácter opcional conservados. La carga añade archivos,
+  no admite sustitución; interfaz lo aclara. Solo render en `compras.js` y
+  versiones de entrada en `admin.js`/`admin.html`; sin backend, CSS o datos.
+  Sintaxis y diff estáticos; sin UI automatizada, servidor, bases o publicación.
+  Cambios previos UI-COSTOS-01 preservados. [Informe](mejoras-visuales/QENTE-UI-COMPROBANTES-01.md).
+
+- **QENTE-UI-COSTOS-01:** formato visual centralizado para Inventario, Compras,
+  Proveedores y Recetas: costos unitarios/promedios hasta cuatro decimales,
+  importes dos y valores diminutos explícitos, separados de desconocido/cero.
+  «Costo promedio unitario» para existencias; edición mantiene valor original
+  completo. Sin backend, migraciones, CSS, CPP, stock o movimientos.
+  Sintaxis de nueve JS y aserciones del helper puro satisfactorias; sin UI/suites,
+  bases, commits/push/despliegues. Git limpio al iniciar; entrega local pendiente
+  de revisión manual. [Informe](mejoras-visuales/QENTE-UI-COSTOS-01.md).
 
 - **QENTE-008-FIX-02:** agrupación solo por proveedor, condiciones por línea,
   recepción progresiva transaccional/antiduplicados y adjuntos BLOB en SQLite
@@ -121,8 +141,22 @@ migraciones monetarias nuevas.
 
 ## 8. Próxima acción
 
+**Orden de desarrollo aprobado tras finalizar la validación de Compras:**
+1. Ventas.
+2. Usuarios y roles.
+3. Reportes.
+4. Configuración.
+5. Dashboard (último módulo funcional).
+6. Consolidación visual general.
+
+No iniciar automáticamente. Responsabilidades analíticas y futuros costos
+históricos de ventas: REGLAS_NEGOCIO §10; visualización: DISENO_VISUAL.
+Planificación registrada, no implementación de Reportes/Dashboard/historiales.
+
 Esperar la **validación manual del propietario sobre Compras** (008-B/C, FIX-01,
-UI-008-A y FIX-02). Después, confirmar el siguiente
+UI-008-A y FIX-02) y la presentación de costos UI-COSTOS-01 en los cuatro módulos,
+incluida conservación de precisión al editar, y las marcas de comprobantes
+UI-COMPROBANTES-01 al cargar/reconsultar. Después, confirmar el siguiente
 alcance antes de implementar.
 
 No iniciar automáticamente UI-008-B, Ventas persistente, Reportes, Usuarios/roles

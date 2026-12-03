@@ -1,11 +1,12 @@
 import { apiRecetas } from './api.js?v=qente-006';
 import { toast } from './util.js?v=qente-ui-003';
+import { formatoCosto, formatoImporte } from './costos-formato.js?v=qente-ui-costos-01';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 const $ = (id) => document.getElementById(id);
 const numero = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
 const n = (v) => numero.format(v);
-const dinero = (v) => v === null ? 'Desconocido / incompleto' : `S/ ${n(v)}`;
+const dinero = (v) => v === null ? 'Desconocido / incompleto' : formatoImporte(v);
 const estados = { pendiente: 'Pendiente de configuración', configurada: 'Configurada',
   inactiva: 'Desactivada', invalida: 'Pendiente de revisión' };
 const filtros = $('recetas-filtros'), tabla = $('recetas-filas');
@@ -357,7 +358,7 @@ function mostrarCalculo(datos) {
     if (celda) {
       const equivalencia = document.createElement('span'), unitario = document.createElement('small'), costo = document.createElement('strong');
       equivalencia.textContent = i.cantidad_base === null ? 'Sin equivalencia' : `${n(i.cantidad_base)} ${i.unidad_base}`;
-      unitario.textContent = `Costo base: ${dinero(i.costo_unitario)} por ${i.unidad_base}`;
+      unitario.textContent = `Costo promedio unitario: ${formatoCosto(i.costo_unitario)} por ${i.unidad_base}`;
       costo.textContent = `Costo: ${dinero(i.costo)}`;
       celda.replaceChildren(equivalencia, unitario, costo);
       if (i.errores.length) {
@@ -498,7 +499,7 @@ async function buscarArticulos() {
       });
       b.classList.add('receta-articulo-opcion'); b.dataset.articulo = i.id; b.dataset.nombre = i.nombre;
       const nombre = document.createElement('span'), costo = document.createElement('small');
-      costo.textContent = `${dinero(i.costo_unitario)} / ${i.unidad_base}`; b.append(nombre, costo);
+      costo.textContent = `${formatoCosto(i.costo_unitario)} / ${i.unidad_base}`; b.append(nombre, costo);
       return b;
     }));
     actualizarSeleccionArticulos();

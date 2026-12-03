@@ -1,5 +1,6 @@
 import { apiInventario } from './api.js?v=qente-004-c';
 import { toast } from './util.js?v=qente-ui-003';
+import { formatoCosto, formatoImporte as dinero } from './costos-formato.js?v=qente-ui-costos-01';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +8,6 @@ const form = $('movimiento-form'), modal = $('movimiento-modal');
 const campo = (nombre) => form.elements.namedItem(nombre);
 const formato = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
 const cantidad = (n) => formato.format(n);
-const dinero = (n) => n === null ? 'Desconocido' : `S/ ${cantidad(n)}`;
 const unidades = { kg: ['masa', 1000], g: ['masa', 1], l: ['volumen', 1000], ml: ['volumen', 1], ud: ['cantidad', 1] };
 const tipos = { stock_inicial: 'Stock inicial', saldo_apertura: 'Saldo de apertura', entrada: 'Entrada',
   salida: 'Salida', ajuste_positivo: 'Ajuste positivo', ajuste_negativo: 'Ajuste negativo', merma: 'Merma' };
@@ -179,7 +179,7 @@ async function cargarHistorial() {
       [m.articulo, `${tipos[m.tipo]} / ${m.origen}`, new Date(m.creado_en).toLocaleString('es-PE'),
         `${cantidad(m.cantidad_ingresada)} ${m.unidad_ingresada} → ${cantidad(m.cantidad_convertida)} ${m.unidad_base}`,
         `${cantidad(m.stock_anterior)} → ${cantidad(m.stock_resultante)} ${m.unidad_base}`,
-        `${dinero(m.costo_unitario)} por ${m.unidad_base} / ${dinero(m.costo_total)}`,
+        `${formatoCosto(m.costo_unitario)} por ${m.unidad_base} / ${dinero(m.costo_total)}`,
         m.usuario, `${m.motivo}${m.observacion ? ` · ${m.observacion}` : ''}`].forEach((texto) => {
         const td = document.createElement('td'); td.textContent = texto; tr.append(td);
       });

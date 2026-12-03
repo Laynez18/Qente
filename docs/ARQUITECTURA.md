@@ -450,6 +450,16 @@ PDF siempre descargable, sin renderizar documentos activos en el origen de la
 aplicación. No antivirus ni garantía de documento libre de malware.
 Tres etapas, paginación y borrador JavaScript conservados; no UI-008-B.
 
+### 6.8. Formato visual de costos — UI-COSTOS-01
+
+`public/js/costos-formato.js` exporta `formatoCosto` (2–4 decimales) y
+`formatoImporte` (2 decimales), solo para lectura en Inventario/Kardex, Compras,
+Proveedores y Recetas. Un valor finito diminuto que redondearía a cero muestra
+un límite explícito; desconocido y cero son distintos. No se modifica el modelo;
+no se parsean cadenas de presentación ni se usan como valores de edición/payload.
+Los inputs conservan el número original completo de API. Sin cambios de
+almacenamiento/CPP. [Detalle](mejoras-visuales/QENTE-UI-COSTOS-01.md).
+
 ## 7. Respaldos, WAL y recuperación
 
 - `qente.db` es principal; WAL puede contener cambios confirmados aún no

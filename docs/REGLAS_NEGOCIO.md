@@ -367,6 +367,12 @@ Autorizado e implementado localmente, pendiente de validación manual:
 
 #### Política de valoración expresamente aprobada
 
+**Presentación autorizada (UI-COSTOS-01):** costos unitarios/promedios con un
+máximo habitual de cuatro decimales e importes con dos, sin reducir la precisión
+interna/almacenada ni reutilizar lo redondeado al calcular o editar. Costos
+desconocidos, cero y positivos diminutos se distinguen. El costo ponderado de las
+existencias se denomina **Costo promedio unitario**. No cambia la fórmula siguiente.
+
 El propietario autorizó el **costo promedio ponderado móvil**, incluyendo sus
 condiciones de costo desconocido y aproximación final, durante QENTE-008-B/C:
 
@@ -478,7 +484,36 @@ Reglas expresamente aprobadas por el propietario, 2026-12-03:
   existentes verificados, sin nuevas entradas ni reconstrucción de costos. Ante
   inconsistencias detener y notificar, no reparar automáticamente.
 
-## 10. Propuestas y decisiones por definir
+## 10. Responsabilidades operativas y analíticas — diseño aprobado
+
+Decisión del propietario, 2026-12-03; **planificación futura, no implementación**:
+
+- Inventario, Productos, Proveedores, Compras, Recetas y Ventas mantienen
+  interfaces compactas, funcionales y orientadas a la operación cotidiana.
+  No saturarlos con estadística propia de Reportes.
+- **Reportes** centralizará la convergencia histórica, económica y analítica,
+  aprovechando toda información útil real disponible y sus fuentes existentes,
+  sin duplicaciones. Lista preliminar, no limitativa: historiales de ventas y
+  compras; movimientos, valoración, rotación y disponibilidad de inventario;
+  historial de costos y evolución de precios de adquisición; comparación de
+  proveedores; mermas/pérdidas; costos de recetas y rentabilidad de productos;
+  márgenes/ganancias brutas; métodos de pago; movimientos/diferencias de caja;
+  actividad operativa de usuarios; comparaciones entre periodos y tendencias
+  comerciales. Cada futura planificación deberá verificar qué datos existen;
+  los no registrados requieren alcance autorizado, nunca datos simulados.
+- **Dashboard** será el último módulo funcional: visión ejecutiva amplia con
+  información de todos los módulos y acceso a Reportes. No cambia su posición
+  en el menú. Orden de desarrollo y pendientes en ESTADO_PROYECTO.
+- **Historial de costos:** no agregar paneles históricos a Inventario; en el
+  futuro, solo una acción rápida «Historial de costos» hacia Reportes.
+  Conservar precisión interna y formato visual UI-COSTOS-01. Las futuras ventas
+  deberán guardar los costos históricos aplicados al momento de cada operación,
+  sin sustituirlos después por el costo vigente.
+- Alternancia gráfica/tabular exclusivamente en Reportes y Dashboard; sus
+  principios visuales están en DISENO_VISUAL. Nada de esto autoriza iniciar
+  módulos, historiales o nuevos registros automáticamente.
+
+## 11. Propuestas y decisiones por definir
 
 004-C aprueba las conversiones iniciales, no redondeo prematuro, mermas, ajustes,
 trazabilidad y prohibición de stock negativo descritas arriba.

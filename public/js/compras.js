@@ -2,8 +2,8 @@
 import { apiCompras as api } from './api.js?v=qente-008-fix-02';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
-import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml, modalidades, numero } from './compras-vistas.js?v=qente-008-fix-02';
-import { crearAdquisicion } from './compras-adquisicion.js?v=qente-008-fix-02';
+import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml, modalidades, numero } from './compras-vistas.js?v=qente-ui-costos-01';
+import { crearAdquisicion } from './compras-adquisicion.js?v=qente-ui-costos-01';
 
 const raiz = document.getElementById('modulo-compras'), $ = (id) => document.getElementById(`comp-${id}`);
 let montado = false, pagina = 1, filtros = {}, editor, compra, tipo, foco, ocupado = false, intento = null;
@@ -160,8 +160,10 @@ function actuar(ev) {
 function seleccionRecepcion() { return [...$('checklist').querySelectorAll('[data-recibir-linea]:checked')].map((n) => Number(n.dataset.recibirLinea)); }
 function comprobantesHtml(c) {
   return `<section class="q-panel compras-pila"><h4 class="q-panel__titulo">Comprobantes (opcionales)</h4>
+    <div><span class="q-estado q-tono--${c.adjuntos.length ? 'exito' : 'neutral'}" role="status">${c.adjuntos.length ? '<span aria-hidden="true">✓</span> Comprobante adjuntado' : 'Sin comprobante adjunto'}</span></div>
     ${campo('comp-referencia', 'Número o referencia', 'text', `maxlength="150" value="${e(c.comprobante)}"`)}
-    <label class="q-campo"><span>Adjuntar JPG, PNG o PDF</span><input id="comp-archivos" class="q-control" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>
+    <label class="q-campo"><span>${c.adjuntos.length ? 'Adjuntar más archivos' : 'Adjuntar comprobante'} (JPG, PNG o PDF)</span><input id="comp-archivos" class="q-control" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>
+    ${c.adjuntos.length ? '<span class="q-ayuda">Los nuevos archivos se añaden a los existentes; no los sustituyen.</span>' : ''}
     <span class="q-ayuda">5 MiB por archivo · máximo 10 archivos / 30 MiB. No afecta importes ni inventario.</span>
     <div class="q-acciones">${btn('Guardar comprobantes', 'guardar-comprobante', 'q-btn--principal')}</div><div id="comp-comprobantes-estado" role="status"></div>
     <ul>${c.adjuntos.map((a) => `<li>${e(a.nombre)} · ${numero(a.bytes / 1024)} KiB <a href="/api/admin/compras/${c.id}/adjuntos/${a.id}" target="_blank" rel="noopener noreferrer">${a.mime === 'application/pdf' ? 'Abrir / descargar PDF' : 'Consultar'}</a> · <a href="/api/admin/compras/${c.id}/adjuntos/${a.id}?descargar=1">Descargar</a></li>`).join('')}</ul></section>`;

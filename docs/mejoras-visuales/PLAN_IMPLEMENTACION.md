@@ -1,6 +1,27 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, antes de `/clean`
+## Continuidad vigente — 2026-12-03, QENTE-UI-008-A
+
+**[QENTE-UI-008-A](../QENTE-UI-008-A.md) implementado localmente; revisión manual
+pendiente.** Compras incorpora exactamente Selección de artículos → Cantidades →
+Confirmación en su formulario independiente: encabezado/acciones estables,
+indicador horizontal, tablas compactas, cinco líneas por página y resumen lateral
+contextual ~70/30 adaptable. No cambia reglas, servicios, CPP o persistencia;
+aceptación de 008-B/C sigue suspendida por FIX-01.
+Borrador solo en JavaScript; UI-008-B (SQLite) no iniciado.
+
+**Consolidación general futura (solo plan):** evaluar para otros formularios
+etapas para separar decisiones, densidad controlada, filas/tablas compactas,
+acciones accesibles y resúmenes contextuales con unidades compatibles.
+Reutilizar `.q-ui` y patrones existentes, con alcance/validación específicos.
+No implementar esta adopción en otros módulos ni iniciar rediseño global
+automáticamente. Ventas 009-A y entregas visuales anteriores permanecen
+pendientes de revisión, sin aceptación o publicación implícita.
+
+Próxima acción: revisión manual del propietario según el informe UI-008-A;
+sin UI/E2E/suites generales automatizadas, commits, push o despliegues.
+
+## Antecedente de continuidad — 2026-12-03, antes de `/clean`
 
 **UI-005/006/007 implementadas; validación manual/aceptación pendientes. Mejoras
 visuales no se declara cerrada ni aprobada.** Siguiente intervención planificada:

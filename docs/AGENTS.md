@@ -62,6 +62,12 @@ automáticamente la vitrina en punto de venta ni inventario.
   008-B/C suspendida hasta revisión manual. Preservar QENTE-009-A sin ampliarlo.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
+  **QENTE-UI-008-A:** formulario de Compras reorganizado localmente en exactamente
+  Selección de artículos → Cantidades → Confirmación; [informe](QENTE-UI-008-A.md).
+  Borrador JavaScript, servicios/CPP/recepción intactos. Esperar revisión manual;
+  aceptación de 008-B/C sigue suspendida. UI-008-B (borradores SQLite) futuro,
+  no iniciado; principios de etapas/densidad/resumen solo planificados para otros
+  módulos, sin autorización de implementación transversal.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.
 - Incidencias y procedimientos operativos: `incidencias/`.
 - Git y archivos actuales determinan qué existe localmente; un informe no

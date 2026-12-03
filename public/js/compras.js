@@ -3,7 +3,7 @@ import { apiCompras as api } from './api.js?v=qente-008-fix-01';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml } from './compras-vistas.js?v=qente-008-fix-01';
-import { crearAdquisicion } from './compras-adquisicion.js?v=qente-008-fix-01';
+import { crearAdquisicion } from './compras-adquisicion.js?v=qente-ui-008-a';
 
 const raiz = document.getElementById('modulo-compras'), $ = (id) => document.getElementById(`comp-${id}`);
 let montado = false, pagina = 1, filtros = {}, editor, compra, tipo, foco, ocupado = false, intento = null;

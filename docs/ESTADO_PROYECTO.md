@@ -1,10 +1,30 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-008-FIX-01 implementado localmente; revisión manual pendiente**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-03, QENTE-UI-008-A implementado localmente; revisión manual pendiente**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
+
+**QENTE-UI-008-A — Formulario de compras por etapas implementado localmente.**
+Esperar revisión manual del propietario; [informe](QENTE-UI-008-A.md).
+Exactamente **Selección de artículos → Cantidades → Confirmación**, en el mismo
+formulario independiente. Encabezado/pasos/acciones estables, área principal y
+lateral ~70/30 adaptable, tablas compactas y cinco líneas por página.
+Selección sin cantidades/precio real/comprobantes/notas; Cantidades conserva todo
+el borrador y consolida por artículo/base compatible; Confirmación configura
+grupos/modalidades/plazos/comprobantes y muestra total definitivo validado.
+Recepción solo explícita por grupo; reintentos inciertos mantienen payload/clave
+y bloquean edición/cierre. Borrador solo JavaScript; UI-008-B no iniciado.
+
+Solo controlador/estilo de adquisición y versiones de caché en entradas.
+Backend/API/Proveedores/Ventas sin cambios. Sintaxis JS y diff estáticos; sin
+servidor, UI/E2E, suites, consultas HTTP ni acceso/migración de bases.
+Git limpio al iniciar esta intervención; cambios actuales locales sin commit,
+push o despliegue. Documentación actualizada en informe, guía y plan visual.
+Aceptación de 008-B/C sigue suspendida; no iniciar rediseño global ni otras etapas.
+Las notas FIX-01 siguientes son antecedentes: su configuración previa queda
+sustituida por las tres etapas de UI-008-A, no sus reglas/servicios.
 
 **QENTE-008-FIX-01 — Experiencia de adquisición/consulta autorizada e implementada
 localmente. Aceptación de 008-B/C suspendida hasta validar esta corrección.**

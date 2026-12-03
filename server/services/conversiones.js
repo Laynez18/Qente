@@ -17,9 +17,9 @@ function numero(n, e, estricto = true) {
   }
   return resultado;
 }
-function sumar(a, b) {
+function sumar(a, b, estricto = true) {
   const x = decimal(a), y = decimal(b), e = Math.min(x.e, y.e);
-  return numero(x.n * 10n ** BigInt(x.e - e) + y.n * 10n ** BigInt(y.e - e), e);
+  return numero(x.n * 10n ** BigInt(x.e - e) + y.n * 10n ** BigInt(y.e - e), e, estricto);
 }
 function multiplicar(a, b, estricto = true) {
   const x = decimal(a), y = decimal(b);

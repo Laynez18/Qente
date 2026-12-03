@@ -1,5 +1,11 @@
 # QENTE-008 — Compras
 
+**Evolución QENTE-008-B/C:** intervención conjunta autorizada e implementada
+localmente, incluida política de promedio ponderado móvil expresamente aprobada.
+Informe [QENTE-008-BC](QENTE-008-BC.md), reglas §9.1. Registro, edición/cancelación
+de pendientes, historial y recepción completa transaccional; pendiente de validación
+manual. Las notas siguientes son históricas. No iniciar Ventas ni publicar.
+
 **Evolución posterior 2026-12-03:** [QENTE-008-A](QENTE-008-A.md) autorizado e
 implementado localmente, exclusivamente visual, con borrador temporal y lecturas
 existentes. Pendiente de revisión manual del propietario. No hay Compras persistente,

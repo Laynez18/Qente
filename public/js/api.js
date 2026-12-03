@@ -67,6 +67,16 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiCompras = {
+  listar: (params, signal) => peticion(`/admin/compras?${new URLSearchParams(params)}`, { signal }),
+  resumen: (signal) => peticion('/admin/compras/resumen', { signal }),
+  obtener: (id, signal) => peticion(`/admin/compras/${id}`, { signal }),
+  calcular: (datos, signal) => peticion('/admin/compras/calcular', { method: 'POST', body: datos, signal }),
+  recepcion: (id, signal) => peticion(`/admin/compras/${id}/recepcion`, { signal }),
+  guardar: (id, datos) => peticion(`/admin/compras${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
+  recibir: (id, datos) => peticion(`/admin/compras/${id}/recibir`, { method: 'POST', body: datos }),
+  cancelar: (id, datos) => peticion(`/admin/compras/${id}/cancelar`, { method: 'POST', body: datos }),
+};
 export const apiProveedores = {
   listar: (params, signal) => peticion(`/admin/proveedores?${new URLSearchParams(params)}`, { signal }),
   resumen: (signal) => peticion('/admin/proveedores/resumen', { signal }),

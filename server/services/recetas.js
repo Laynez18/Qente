@@ -55,7 +55,8 @@ function crearServicioRecetas(db) {
         cantidad_base = convertir(d.cantidad, u, { id: i.unidad_medida_id, abreviatura: i.unidad_base });
         if (unidadConteo(i.unidad_base_nombre, i.unidad_base) && !Number.isSafeInteger(cantidad_base)) throw new Error('El consumo en unidades de conteo debe ser entero.');
         if (!(cantidad_base > 0) || cantidad_base > 1e12) throw new Error('Equivalencia fuera del rango permitido.');
-        costo = i.costo_unitario === null ? null : multiplicar(cantidad_base, i.costo_unitario);
+        // Compatible con costo promedio periódico REAL; conversión física estricta.
+        costo = i.costo_unitario === null ? null : multiplicar(cantidad_base, i.costo_unitario, false);
       } catch (e) { errores.push(e.message); }
       if (estricto && errores.length) fallo(`${i.nombre}: ${errores.join('. ')}`);
       return { insumo_id: i.id, articulo: i.nombre, articulo_estado: i.estado, cantidad: d.cantidad,
@@ -72,12 +73,12 @@ function crearServicioRecetas(db) {
     for (const i of ingredientes) errores.push(...i.errores.map((e) => `${i.articulo}: ${e}`));
     let costo_total = null;
     if (ingredientes.length && ingredientes.every((i) => i.costo !== null)) {
-      try { costo_total = ingredientes.reduce((total, i) => sumar(total, i.costo), 0); }
+      try { costo_total = ingredientes.reduce((total, i) => sumar(total, i.costo, false), 0); }
       catch (e) { errores.push(e.message); }
     }
     const precio = p.precio_centimos / 100;
     let diferencia = null;
-    try { diferencia = costo_total === null ? null : sumar(precio, -costo_total); }
+    try { diferencia = costo_total === null ? null : sumar(precio, -costo_total, false); }
     catch (e) { errores.push(e.message); }
     const estado_configuracion = !r ? 'pendiente' : !r.estado ? 'inactiva' : errores.length ? 'invalida' : 'configurada';
     return { presentacion_id: p.id, presentacion: p.nombre, presentacion_estado: p.estado,

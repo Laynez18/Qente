@@ -35,6 +35,10 @@
 .compras .compras-modal .q-modal__pie { background: var(--q-fondo); }
 .compras .compras-comentario { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 12px; }
 .compras .compras-filtros { margin-bottom: 20px; }
+.compras .q-mensaje__texto { white-space: pre-line; }
+.compras .compras-opcion .q-estado { margin-top: 8px; }
+.compras #comp-indicadores .q-skeleton { grid-column: 1 / -1; }
+.compras .compras-linea .q-grupo { margin-bottom: 16px; }
 @media (min-width: 1151px) and (min-height: 741px) {
   .compras .compras-resumen { position: sticky; top: 100px; max-height: calc(100dvh - 120px); overflow-y: auto; }
 }

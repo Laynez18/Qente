@@ -1,6 +1,6 @@
 # QENTE — Arquitectura y persistencia
 
-Referencia vigente del **código local** al 2026-12-02. Estado operativo y
+Referencia vigente del **código local** al 2026-12-03, QENTE-008-B/C. Estado operativo y
 autorizaciones: [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md).
 Reglas funcionales: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 
@@ -30,6 +30,7 @@ Node mínimo **22.13+**, Express 5 y `node:sqlite`; no driver SQLite npm.
 `package.json` es la referencia del runtime, no los mínimos antiguos de informes.
 Railway despliega; GitHub `Laynez18/Qente` guarda código, nunca datos operativos.
 PostgreSQL es una posible evolución futura, **no el motor de esta etapa**.
+Enfoque vigente: **MVP de alta fidelidad visual** sobre la vitrina existente.
 
 ## 2. Responsabilidades y contratos
 
@@ -243,10 +244,51 @@ detalle, estado, cálculo de borrador y ofertas disponibles para integración fu
 Frontend `public/js/proveedores.js` y CSS propio de disposición reutilizan UI-002/
 003/núcleo UI-004. Contratos completos: [QENTE-007](QENTE-007.md).
 
-No Compras ni snapshots históricos implementados. La futura adquisición conservará
-precio real y referencia vigente en su propio registro, sin depender del precio
+Proveedores no implementa Compras ni sus snapshots. La adquisición en 008-B/C
+conserva precio real y referencia en su propio registro, sin depender del precio
 mutable del catálogo ni exigir una oferta previa. Reportes permanece pendiente.
 Comprobación técnica acotada en SQLite `:memory:`; no migración operativa ejecutada.
+
+### 6.4. Compras y recepción — QENTE-008-B/C
+
+Migración aditiva `QENTE-008-BC` registrada después de 007; conserva apertura
+protegida, respaldo previo a pendientes y verificación de integridad. Se comprobó
+solo en SQLite temporal, sin abrir ni migrar bases operativas durante la entrega.
+
+| Entidad | Responsabilidad |
+|---|---|
+| `compras` | Proveedor/FK + identidad snapshot, documento/fecha/notas, estado, céntimos, versión, responsables e instantes |
+| `compra_lineas` | Artículo/oferta/unidades/FK + snapshots, presentación/contenido/cantidad, base al registrar, precios/fecha/notas y subtotales |
+| `recepciones_compra` | Cantidad en base aplicada, importe real, stock/costo previo y posterior, adquisición por artículo; inmutable |
+| `operaciones_compra` | Clave idempotente, huella normalizada con responsable y compra asociada; inmutable |
+
+`crearServicioCompras(db)` recibe conexión, sin apertura al importarse. Guardar,
+editar, cancelar y recibir usan `BEGIN IMMEDIATE`, versión esperada y claves de
+operación. Crear+recibir comparte la misma transacción. Proveedores/Inventario se
+revalidan; consultas parametrizadas, campos SQL dinámicos solo desde objetos
+normalizados del servidor. Precios/total enteros, validación central `importes.js`.
+
+`valoracion-compras.js` usa fracciones BigInt exactas para calcular el promedio
+ponderado autorizado y aproximar únicamente el costo final a REAL. Se agrupan todas
+las presentaciones del artículo. Stock positivo sin costo bloquea recepción completa.
+`movimientos.registrarDentro` registra cada entrada en la transacción exterior; una
+opción **interna**, inaccesible al body HTTP, toma el costo/importe de adquisición
+real para el snapshot. Luego se guarda el promedio como costo vigente de Inventario.
+Movimientos previos intactos. Guardas estrictas de cantidad/conversión/saldo intactas;
+resultados económicos REAL en movimientos/Recetas admiten costos periódicos.
+
+`routes/admin.js` monta `/compras` tras autenticación y control de origen existente.
+Contrato/lista completa: [QENTE-008-BC](QENTE-008-BC.md). GET paginados de diez,
+resumen, detalle y recepción prevista; POST de cálculo sin escritura, creación,
+recepción/cancelación y PUT de edición. Ningún endpoint público nuevo.
+
+Frontend conserva `compras.js`/`compras.css` de 008-A, `.q-ui` y feedback compartido.
+Buscadores visuales de cinco sobre API existente de diez, detalle de borrador de
+cinco sin truncar payload/total, revisión backend antes de confirmar, dialog único.
+Mutaciones bloqueadas mientras se envían; resultado incierto conserva exactamente
+payload/clave para reintentar sin duplicación, sin reintento automático.
+Inventario/alertas/costos de Recetas se consultan desde los servicios existentes,
+sin copias de stock ni cambios de precios comerciales.
 
 ## 7. Respaldos, WAL y recuperación
 

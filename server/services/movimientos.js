@@ -26,7 +26,7 @@ function calcular(operacion) {
   catch (error) { fallo(error.message); }
 }
 // Solo invocable desde servicios autenticados. No recibe usuario/origen del body HTTP.
-function registrarDentro(db, d, responsable, origen, { inicial = false } = {}) {
+function registrarDentro(db, d, responsable, origen, { inicial = false, adquisicion = null } = {}) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) fallo('Se requiere un objeto JSON.');
   if (!TIPOS.includes(d.tipo) || (d.tipo === 'stock_inicial' && !inicial)) fallo('Tipo de movimiento inválido.');
   if (typeof d.clave_operacion !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(d.clave_operacion)) fallo('Se requiere una clave de operación única de 16 a 100 caracteres.');
@@ -52,8 +52,14 @@ function registrarDentro(db, d, responsable, origen, { inicial = false } = {}) {
   const stock = calcular(() => sumar(i.stock_actual, signo * cantidad));
   if (stock < 0) fallo('Existencia insuficiente: no se permite stock negativo.', 409);
   if (stock > 1e12 || cantidad > 1e12) fallo('La cantidad resultante supera el límite permitido.');
-  const costo = i.costo_unitario;
-  const total = costo === null ? null : calcular(() => multiplicar(cantidad, costo));
+  // Opción interna de Compras, nunca aceptada desde el body de movimientos.
+  if (adquisicion && (d.tipo !== 'entrada' || !Number.isFinite(adquisicion.costo_unitario) ||
+      adquisicion.costo_unitario < 0 || adquisicion.costo_unitario > 1e12 ||
+      !Number.isFinite(adquisicion.costo_total) || adquisicion.costo_total < 0)) fallo('Costo de adquisición inválido.');
+  const costo = adquisicion ? adquisicion.costo_unitario : i.costo_unitario;
+  // El costo vigente puede ser un promedio periódico ya aproximado a REAL.
+  // Aproximar solo el resultado económico final; cantidades/saldos siguen estrictos.
+  const total = adquisicion ? adquisicion.costo_total : costo === null ? null : calcular(() => multiplicar(cantidad, costo, false));
   db.prepare("UPDATE insumos SET stock_actual=?, actualizado_en=datetime('now') WHERE id=?").run(stock, i.id);
   const resultado = db.prepare(`INSERT INTO movimientos_inventario
     (insumo_id,tipo,cantidad_ingresada,unidad_ingresada_id,unidad_ingresada,cantidad_convertida,

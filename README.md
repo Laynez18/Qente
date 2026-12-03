@@ -1,4 +1,4 @@
-# ☕ Qente — Prototipo web de cafetería
+# ☕ Qente — MVP de alta fidelidad visual para cafeterías
 
 > **Continuidad y operación vigente:** leer [AGENTS.md](AGENTS.md),
 > [Estado del proyecto](docs/ESTADO_PROYECTO.md),
@@ -9,7 +9,8 @@
 > El fix de persistencia está preparado localmente; su configuración en Railway
 > y la supervivencia de datos entre despliegues siguen pendientes de verificar.
 
-Cafetería de especialidad en **Nasca, Perú**. Prototipo funcional con frontend
+Cafetería de especialidad en **Nasca, Perú**. MVP de gestión integral sobre la
+vitrina existente, priorizando diseño y UX; frontend
 en HTML/CSS/JS puro y backend Node.js + Express + SQLite.
 
 ---

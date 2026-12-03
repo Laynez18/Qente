@@ -1,10 +1,58 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-008-A implementado localmente; revisión visual pendiente**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-03, QENTE-008-B/C implementado localmente; validación manual pendiente**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
+
+**QENTE-008-B/C — Compras funcional e integración autorizadas conjuntamente e
+implementadas localmente. Esperar validación funcional/visual del propietario.
+No iniciar Ventas.** Informe: [QENTE-008-BC](QENTE-008-BC.md).
+
+Enfoque actualizado: **MVP de alta fidelidad visual de gestión integral de
+cafeterías**, priorizando diseño/UX/flujos reales, sobre lo existente.
+El propietario aprobó expresamente promedio ponderado móvil: convertir a base
+actual; stock positivo con costo NULL bloquea recepción completa; stock cero usa
+adquisición; costo cero conocido participa como cero; aritmética exacta previa,
+única aproximación del cociente final a REAL. Céntimos enteros de Compras,
+snapshots históricos intactos y transacción única para recepción/stock/costos.
+Política completa en `REGLAS_NEGOCIO.md` §9.1.
+
+Registro pendiente, edición/cancelación solo de pendientes, historial/indicadores/
+filtros reales y recepción completa atómica (incluido registrar+recibir).
+Editor 008-A conservado, búsqueda por proveedor/artículo/oferta o sin oferta,
+cinco resultados y cinco líneas por página, referencia como precio inicial editable,
+presentaciones personalizables, resumen completo y revisión backend antes de
+confirmar. Impedimentos diferenciados sin cambios parciales, claves idempotentes,
+versionado, snapshots y responsables del servidor.
+
+Migración `QENTE-008-BC` aditiva y registrada tras 007; **solo comprobada en
+SQLite temporal**, sin abrir/migrar ni sustituir bases operativas. No servidor,
+Railway, infraestructura, commits, push ni despliegues. Comprobación técnica
+`node test/integridad-compras.cjs` pasó: atomicidad/rollback, conversiones,
+costos/NULL/cero, céntimos, inmutabilidad, snapshots/reintentos/versiones.
+Sintaxis/revisión estática; sin UI/E2E ni suites funcionales automatizadas.
+También pasó `node test/integridad-inventario.cjs`, comprobación técnica aislada
+del servicio central (migración, rollback, no negativos e historial inmutable).
+
+Archivos/endpoints/checklist en informe 008-BC. Backend nuevo de Compras y
+valoración, migración/router; integraciones mínimas en runner/router admin,
+API/entrypoints y editor/CSS existentes. Compatibilidad económica acotada en
+movimientos/conversiones/Recetas para costos REAL periódicos, sin cambiar
+cantidades estrictas, recetas, precios comerciales ni frontend de otros módulos.
+Documentación: informe, estado, reglas, arquitectura, guías y notas 008/008-A.
+Git estaba limpio al iniciar esta intervención; no se descartaron cambios ajenos.
+
+Pendiente: validación manual integral (listado/formularios/5-10 páginas, costos,
+recepción/stock/alertas/Kardex, borradores/reintentos, accesibilidad/móvil).
+Recuperación de clave de intento tras forzar recarga no implementada: verificar
+historial antes de recrear una compra de resultado incierto. No declarar aprobación
+de esta entrega, 008-A o Mejoras visuales previas. Proveedores funcional pausado.
+No iniciar Ventas/Reportes ni nuevas etapas automáticamente.
+
+Las notas siguientes conservan la evolución histórica; la autorización conjunta
+008-B/C sustituye únicamente sus bloqueos de ejecución de Compras.
 
 **QENTE-008-A — Diseño visual de Compras autorizado e implementado localmente.
 Esperar revisión visual del propietario. No iniciar QENTE-008-B/C.**
@@ -39,7 +87,7 @@ históricas de no planificar Compras. No iniciar Ventas ni Reportes.
 
 ### Decisiones vigentes y estado real
 
-- **Aprobado como enfoque:** QENTE es un **prototipo funcional de alta fidelidad**,
+- **Aprobado como enfoque (actualizado en 008-B/C):** QENTE es un **MVP de alta fidelidad visual**,
   priorizando diseño visual, experiencia de usuario y presentación comercial.
   Continúa sobre lo existente, sin rehacer módulos, simular operaciones exitosas
   ni debilitar seguridad, persistencia o integridad. No implica preparación
@@ -342,6 +390,8 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-UI-006](mejoras-visuales/QENTE-UI-006.md) | Inventario/categorías/mermas/ajustes/Kardex adaptados localmente; solo comprobaciones estáticas | Autorizada/implementada; validación manual y aceptación pendientes; UI-007 autorizada después |
 | [QENTE-UI-007](mejoras-visuales/QENTE-UI-007.md) | Recetas consolidada sobre 006-A y componentes compartidos; solo comprobaciones estáticas | Autorizada/implementada; pendiente validación manual y aceptación, Mejoras visuales no cerrada |
 | [QENTE-007](QENTE-007.md) | Proveedores y catálogo referencial; migración/integridad aislada | Local; validación manual pendiente; sin Compras/Reportes |
+| [QENTE-008-A](QENTE-008-A.md) | Diseño visual integrado de Compras | Local; evolucionado funcionalmente en 008-B/C, sin aceptación manual inferida |
+| [QENTE-008-B/C](QENTE-008-BC.md) | Registro, edición/cancelación, historial y recepción completa con CPP aprobado; integridad técnica aislada | Local; migración no aplicada sobre datos operativos; validación manual y aceptación pendientes |
 | QENTE-007-FIX-01 / LAYOUT-01 | Distribución/ancho, tablas y formularios | Implementado; validación visual pendiente |
 | QENTE-007-FIX-02 + complemento | Cohesión, editor único y artículos relacionados, páginas visuales de cinco | Implementado; validación manual pendiente; desarrollo funcional pausado |
 
@@ -368,11 +418,15 @@ prueba en DOC-001. No convertir esto en aprobación de nuevas funcionalidades.
   5 ingredientes visibles sin perder borrador ni excluirlos del costo total.
   No modifican stock; operación interna de consumo preparada, no integrada con Ventas.
 - Proveedores: gestión/ficha, modalidades y ofertas referenciales independientes
-  de Inventario/Recetas/Productos; disponibles por proveedor/artículo para futura
-  integración. No historial real de adquisición ni Compras.
-- Compras, Usuarios y roles, Reportes y Configuración
+  de Inventario/Recetas/Productos; disponibles por proveedor/artículo e integradas
+  con Compras sin modificar sus precios referenciales.
+- Compras: adquisiciones pendientes editables/cancelables, historial/indicadores
+  reales y recepción completa atómica, snapshots y promedio ponderado móvil
+  autorizado; implementación local 008-B/C, validación manual pendiente.
+- Usuarios y roles, Reportes y Configuración
   siguen como contenedores pendientes. El login no implementa esos módulos.
-- No hay recepción comercial, consumos por venta, lotes ni vencimientos.
+- Recepción comercial completa implementada en 008-B/C. No consumos por venta,
+  lotes ni vencimientos.
   Movimientos/conversiones/mermas ya implementados
   localmente en 004-C, sin validación funcional manual todavía.
 
@@ -485,6 +539,10 @@ la nueva migración. Ningún cambio previo fue descartado.
   de código implica que el archivo SQLite sobrevivió a un despliegue.
 
 ## 7. Próxima acción concreta y decisiones pendientes
+
+**Continuidad vigente 008-B/C:** esperar validación funcional/visual del propietario
+del informe `QENTE-008-BC.md`, no iniciar Ventas ni publicar/migrar datos operativos
+automáticamente. Las notas siguientes son antecedentes.
 
 **Continuidad posterior QENTE-008-A:** esperar revisión visual del propietario del
 informe `QENTE-008-A.md`. No iniciar 008-B/C ni integración persistente automáticamente.

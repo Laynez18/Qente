@@ -1,6 +1,6 @@
 # QENTE — Reglas de negocio
 
-Consolidación al 2026-12-02. Fuentes: QENTE-001/002, QENTE-003-A,
+Consolidación al 2026-12-03, incluyendo QENTE-008-B/C. Fuentes: QENTE-001/002, QENTE-003-A,
 QENTE-004-B/C y QENTE-005-A/B/C. Estado de aceptación y despliegue:
 [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md).
 
@@ -9,11 +9,11 @@ no certifica aceptación integral ni funcionamiento remoto. **Diseño aprobado
 futuro** fija orientación, no autoriza implementarla ahora. **Por decidir**
 no constituye regla definitiva.
 
-**Orientación aprobada al cierre 2026-12-03:** QENTE se presenta como prototipo
-funcional de alta fidelidad, con prioridad en diseño visual, UX y presentación
+**Orientación vigente QENTE-008-B/C:** QENTE se presenta como MVP
+de alta fidelidad visual, con prioridad en diseño visual, UX y presentación
 comercial. No cambia las reglas funcionales/integridad siguientes ni convierte
-contenedores pendientes en módulos implementados. Próxima intervención planificada:
-[QENTE-008 — Compras](QENTE-008.md), con alcance de ejecución por confirmar.
+contenedores pendientes en módulos implementados. Compras tiene implementación
+local en [QENTE-008-B/C](QENTE-008-BC.md), pendiente de validación manual.
 
 ## 1. Dominios y módulos — decisiones aprobadas
 
@@ -159,7 +159,8 @@ Capacidad comercial de una presentación no representa un consumo físico.
 Costo expresado por unidad base; `NULL` desconocido, no gratuito; cero sí es un
 costo informado. Valor de existencias = stock × costo, desconocido si falta costo.
 Aritmética decimal intermedia sin redondeos prematuros; persiste REAL, con rechazo
-de escrituras que perderían precisión decimal. No se aprobó costo promedio ponderado.
+de escrituras que perderían precisión decimal. **Evolución 008-B/C:** promedio
+ponderado móvil aprobado; única aproximación final del costo a REAL, según §9.1.
 
 ### Movimientos, ajustes y mermas — vigente en QENTE-004-C
 
@@ -271,7 +272,8 @@ Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
   orden no aumenta stock, solo la recepción física.
 - **Unidades/movimientos:** la orientación histórica de base universal g/ml quedó
   sustituida por base propia del artículo en 004-C. Conversiones y movimiento
-  central ya implementados; recepción/consumo integrados siguen pendientes.
+   central ya implementados; recepción completa integrada en 008-B/C; consumo
+   comercial por Ventas sigue pendiente.
 - **Ventas:** consumo de inventario, pagos, caja y despacho dentro de Ventas.
 - **Costos/rentabilidad:** adquisición en Compras, costo unitario en Inventario,
   preparación en Recetas, precios en Productos y márgenes/pérdidas en Reportes.
@@ -306,15 +308,94 @@ Solo se crean ofertas nuevas con proveedor/artículo activos.
 Ninguna operación de Proveedores cambia existencias/costos de Inventario, Recetas
 o precios de venta. Catálogo = referencia; Compras = adquisición real;
 Inventario = existencias/costo vigente; Recetas = preparación; Productos = venta;
-Reportes = análisis histórico. Compras guardará su snapshot y permitirá adquisiciones
-sin oferta previa; no está implementado aquí. Valoración se definirá en QENTE-008.
+Reportes = análisis histórico. Compras conserva snapshots y permite adquisiciones
+sin oferta previa en 008-B/C; no cambia el catálogo referencial.
+
+### 9.1. Compras y recepción — QENTE-008-B/C
+
+Autorizado e implementado localmente, pendiente de validación manual:
+[QENTE-008-BC](QENTE-008-BC.md). MVP de alta fidelidad visual, no simulador.
+
+- Una compra pertenece a un proveedor activo y contiene de 1 a 200 líneas de
+  artículos activos. Búsqueda por proveedor/artículo; sin oferta previa se admite
+  presentación personalizada y unidad existente compatible. No se crean ofertas
+  ni se actualizan sus precios. No se crean nuevas unidades ni stocks separados.
+- Cada línea registra presentación, contenido y unidad por presentación, número
+  de presentaciones adquiridas, cantidad física, equivalencia base, precio real,
+  subtotal y observación. Conteos físicos enteros cuando corresponde. Cantidades
+  finitas positivas hasta 10^12, conversiones centrales y guardas de precisión.
+- Si se selecciona oferta: validar proveedor/artículo/disponibilidad y versión
+  vigente al guardar. Precio referencial sirve como valor real inicial editable;
+  las diferencias no bloquean la compra. Sin referencia se exige precio real
+  explícito: desconocido no es cero. Personalizar contenido/unidad/presentación
+  desvincula la oferta; no altera el catálogo ni conserva una referencia engañosa.
+- Precios reales/referenciales y subtotales/total se almacenan en **céntimos
+  enteros**, reutilizando `importes.js` (máximo S/ 1 000 000 000 por precio/compra).
+  Hasta dos decimales en precios. Subtotal = cantidad de presentaciones × precio;
+  si produce fracciones de céntimo se rechaza y se solicita ajustar cantidad o
+  precio, nunca redondear silenciosamente.
+- Estados: pendiente (ámbar), recibida (verde), cancelada (gris).
+  Registrar crea pendiente sin afectar Inventario. Solo pendientes pueden editarse,
+  recibirse o cancelarse, con versión esperada. Cancelar no altera Inventario.
+  Sin eliminación física de compras; recibidas/canceladas inmutables.
+- Registrar y recibir comparte **una única transacción** para cabecera, líneas,
+  entradas, valoración, estado y clave idempotente. Recibir una pendiente hace
+  lo mismo sobre el registro existente. Recepción exclusivamente completa:
+  cualquier impedimento o fallo revierte todo, sin entradas/costos parciales.
+- Proveedor/artículos deben seguir activos al recibir. No se exige que la oferta
+  histórica permanezca activa o conserve su precio. La recepción convierte la
+  cantidad física guardada a la **base actual** del artículo; conserva la base
+  original de la compra y la base aplicada al recibir por separado.
+- Snapshots propios de nombre/documento/notas de proveedor, artículo, unidades,
+  oferta/version/fecha/notas/precio referencial y precio real. Cambios posteriores
+  de catálogos no reescriben compras. Edición explícita de una pendiente sustituye
+  sus líneas/snapshots; no hay auditoría de versiones del borrador en esta entrega.
+- Responsable del registro/última modificación/recepción/cancelación procede del
+  servidor. Instantes de operación UTC, fecha de compra como día comercial sin
+  zona. Resumen mensual según calendario de Perú y fecha de compra; cuenta todas
+  las compras del mes y excluye canceladas **solo del importe**. Pendientes y
+  recibidas son indicadores globales, no afectados por los filtros del listado.
+- Idempotencia por clave + solicitud normalizada + responsable: mismo intento
+  devuelve compra existente; clave con otros datos da conflicto. Estado/versionado
+  y clave única de entradas impiden dobles recepciones incluso con claves nuevas.
+
+#### Política de valoración expresamente aprobada
+
+El propietario autorizó el **costo promedio ponderado móvil**, incluyendo sus
+condiciones de costo desconocido y aproximación final, durante QENTE-008-B/C:
+
+`costo posterior = (stock anterior × costo anterior + importe real recibido) /
+(stock anterior + cantidad recibida en unidad base)`
+
+1. Convertir primero las cantidades físicas a la unidad base actual. Agrupar
+   todas las líneas del mismo artículo: el promedio no depende del orden de
+   sus presentaciones dentro de la recepción.
+2. Stock anterior positivo y costo `NULL`: **bloquear toda la recepción**.
+   Informar el artículo y pedir completar su costo por unidad base en Inventario
+   con sustento real antes de reintentar. No asumir cero ni sobrescribir por el
+   último precio. No corregir automáticamente existencias para eludir el bloqueo.
+3. Stock anterior cero: usar importe recibido / cantidad recibida, incluso si
+   el costo anterior era desconocido. Costo conocido cero sí participa como cero.
+4. Numeradores/productos/sumas de valoración se calculan con fracciones BigInt
+   exactas a partir de los decimales guardados y los céntimos. Sin redondeos
+   intermedios; solo el cociente final se aproxima al REAL existente, sin fijar
+   dos decimales para costos. Rechazar no finitos, límites o subdesbordamiento.
+   No equivale a migrar SQLite a decimal arbitrario.
+5. Stock, movimientos, costo nuevo, snapshots de valoración y estado comparten
+   transacción. Movimientos de entrada conservan **costo de adquisición**, importe
+   real y origen de compra; la valoración conserva costo previo y promedio nuevo.
+   Ningún movimiento/compra anterior se recalcula o reescribe.
+6. Compatibilidad de lectura/operaciones económicas con costos REAL periódicos:
+   productos de costo en movimientos/Recetas y sumas económicas de Recetas
+   admiten aproximación únicamente de su resultado REAL. Cantidades, conversiones
+   y saldos mantienen las guardas estrictas; esto no modifica precios de venta.
 
 ## 10. Propuestas y decisiones por definir
 
 004-C aprueba las conversiones iniciales, no redondeo prematuro, mermas, ajustes,
 trazabilidad y prohibición de stock negativo descritas arriba.
-Siguen por definir método de valoración de compras a diferentes precios,
-anulaciones y devoluciones, reservas, cierres de caja, nuevos permisos o auditoría.
+Valoración de Compras definida en §9.1. Siguen fuera de alcance anulaciones de
+recibidas/devoluciones, reservas, cierres de caja, nuevos permisos o auditoría avanzada.
 Definirlas con el propietario en la intervención correspondiente.
 
 La adopción futura de PostgreSQL y una migración monetaria integral están

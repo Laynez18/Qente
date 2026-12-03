@@ -6,8 +6,8 @@ contiene el punto de continuidad y las autorizaciones vigentes.
 
 ## 1. Identidad y fuentes
 
-QENTE se orienta ahora como **prototipo funcional de alta fidelidad** de gestión
-de cafetería, priorizando diseño visual, experiencia de usuario y presentación
+QENTE se orienta ahora como **MVP de alta fidelidad visual** de gestión integral
+de cafeterías, priorizando diseño visual, experiencia de usuario y presentación
 comercial. Se desarrolla progresivamente sobre la vitrina existente de una
 cafetería de Nasca, Perú; no es un reinicio ni una autorización para rehacer módulos.
 El enfoque no permite simular éxitos/datos operativos, omitir integridad/seguridad
@@ -46,6 +46,11 @@ automáticamente la vitrina en punto de venta ni inventario.
   localmente; [informe](QENTE-008-A.md). Borrador temporal y lecturas existentes,
   sin compras/recepción persistentes ni valoración. Esperar revisión visual;
   no iniciar QENTE-008-B/C automáticamente.
+  **Evolución QENTE-008-B/C:** intervención conjunta autorizada e implementada
+  localmente; [informe](QENTE-008-BC.md). Registro/edición/cancelación de pendientes,
+  historial y recepción completa transaccional con promedio ponderado móvil
+  expresamente aprobado (ver Reglas). Migración solo comprobada en temporal;
+  esperar validación manual. No iniciar Ventas ni publicar automáticamente.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.

@@ -1,5 +1,10 @@
 # QENTE-008-A — Diseño visual del módulo Compras
 
+**Evolución posterior:** [QENTE-008-B/C](QENTE-008-BC.md) autorizado e implementado
+localmente, conectando este diseño con registro/recepción/valoración reales.
+Este informe conserva el alcance exclusivamente visual de 008-A; no describe
+el estado funcional posterior ni implica su aceptación por el propietario.
+
 2026-12-03. **Autorizado e implementado localmente; pendiente de revisión visual
 y aceptación del propietario.** Intervención exclusivamente visual. No inicia
 QENTE-008-B/C ni define reglas de recepción o valoración.

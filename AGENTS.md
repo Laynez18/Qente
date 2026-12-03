@@ -1,6 +1,6 @@
 # QENTE — Entrada para agentes
 
-QENTE es un prototipo funcional de alta fidelidad de gestión de cafetería,
+QENTE es un MVP de alta fidelidad visual de gestión integral de cafeterías,
 desarrollado sobre una vitrina existente, con prioridad en diseño, UX y presentación
 comercial. Una sesión nueva **no es un proyecto nuevo**.
 

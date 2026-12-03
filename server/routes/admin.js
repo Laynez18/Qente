@@ -12,6 +12,7 @@ router.use('/productos', require('./productos-admin'));
 router.use('/categorias-productos', require('./categorias').crearRouterCategorias('productos'));
 router.use('/recetas', require('./recetas'));
 router.use('/proveedores', require('./proveedores'));
+router.use('/compras', require('./compras'));
 
 /**
  * GET /api/admin/pedidos — lista todos los pedidos con sus items.

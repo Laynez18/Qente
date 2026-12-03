@@ -1,0 +1,222 @@
+'use strict';
+const { fallo, idValido, entero, objeto } = require('./catalogo-util');
+const { convertir, multiplicar, sumar } = require('./conversiones');
+const { precioCentimos, MAX_CENTIMOS, unidadConteo } = require('./importes');
+const { transaccion, registrarDentro, unidad, calcular } = require('./movimientos');
+const { costoAdquisicion, promedio } = require('./valoracion-compras');
+const { crearServicioProveedores } = require('./proveedores');
+const ESTADOS = ['pendiente', 'recibida', 'cancelada'];
+function texto(v, max, obligatorio = false) {
+  if (v === undefined && !obligatorio) return '';
+  if (typeof v !== 'string' || v.length > max || (obligatorio && !v.trim())) fallo('Texto obligatorio o longitud inválida.');
+  return v.trim();
+}
+function cantidad(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0 || v > 1e12) fallo('La cantidad debe ser positiva y no superar 10^12.');
+  return v;
+}
+function fecha(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0, 10) !== v) fallo('Fecha inválida; utiliza AAAA-MM-DD.');
+  return v;
+}
+function crearServicioCompras(db) {
+  const proveedores = crearServicioProveedores(db);
+  function obtener(id) {
+    idValido(id);
+    const c = db.prepare('SELECT * FROM compras WHERE id=?').get(id);
+    if (!c) fallo('Compra no encontrada.', {}, 404);
+    return { ...c, codigo: `CMP-${String(id).padStart(6, '0')}`,
+      lineas: db.prepare('SELECT * FROM compra_lineas WHERE compra_id=? ORDER BY id').all(id),
+      valoracion: db.prepare('SELECT * FROM recepciones_compra WHERE compra_id=? ORDER BY insumo_id').all(id) };
+  }
+  function pendiente(id, version) {
+    const c = obtener(id);
+    if (c.estado !== 'pendiente') fallo('Solo pueden modificarse o recibirse compras pendientes.', {}, 409);
+    if (!Number.isSafeInteger(version) || c.version !== version) fallo('La compra cambió. Vuelve a abrirla antes de continuar.', {}, 409);
+    return c;
+  }
+  function validar(d) {
+    objeto(d); idValido(d.proveedor_id);
+    const p = proveedores.obtener(d.proveedor_id);
+    if (!p.estado) fallo('El proveedor está inactivo. Reactívalo en Proveedores antes de registrar.', {}, 409);
+    if (!Array.isArray(d.lineas) || !d.lineas.length || d.lineas.length > 200) fallo('Incorpora entre 1 y 200 líneas de compra.');
+    const lineas = d.lineas.map((l) => {
+      objeto(l); idValido(l.insumo_id);
+      const i = db.prepare('SELECT * FROM insumos WHERE id=? AND estado=1').get(l.insumo_id);
+      if (!i) fallo('Un artículo está inactivo o no existe. Revisa la selección.', {}, 409);
+      let oferta = null;
+      if (l.oferta_id !== null && l.oferta_id !== undefined) {
+        oferta = proveedores.obtenerOferta(idValido(l.oferta_id));
+        if (!oferta.disponible || oferta.proveedor_id !== p.id || oferta.insumo_id !== i.id) fallo('La oferta no está disponible para este proveedor/artículo. Selecciónala nuevamente.', {}, 409);
+        if (oferta.version !== l.oferta_version) fallo('La oferta cambió. Selecciónala nuevamente para revisar su referencia.', {}, 409);
+        if (l.presentacion !== oferta.presentacion || l.contenido !== oferta.cantidad || l.unidad_medida_id !== oferta.unidad_medida_id) fallo('La presentación de la oferta cambió. Selecciónala nuevamente o utiliza una presentación personalizada.', {}, 409);
+      }
+      const u = unidad(db, l.unidad_medida_id), base = unidad(db, i.unidad_medida_id);
+      const contenido = cantidad(l.contenido), n = cantidad(l.cantidad);
+      const ingresada = calcular(() => multiplicar(contenido, n));
+      const convertida = calcular(() => convertir(ingresada, u, base));
+      cantidad(ingresada); cantidad(convertida);
+      if ((unidadConteo(u.nombre, u.abreviatura) && !Number.isSafeInteger(ingresada)) ||
+          (unidadConteo(base.nombre, base.abreviatura) && !Number.isSafeInteger(convertida))) fallo(`«${i.nombre}»: la cantidad física de unidades debe ser entera.`);
+      const precio = precioCentimos(l.precio_real);
+      const subtotal = calcular(() => multiplicar(precio, n));
+      if (!Number.isSafeInteger(subtotal) || subtotal > MAX_CENTIMOS) fallo(`«${i.nombre}»: el subtotal debe expresarse en céntimos completos y respetar el límite monetario. Ajusta cantidad o precio.`);
+      return { insumo_id: i.id, articulo: i.nombre, oferta_id: oferta?.id ?? null,
+        oferta_version: oferta?.version ?? null, presentacion: texto(l.presentacion, 150, true),
+        contenido, unidad_medida_id: u.id, unidad: u.abreviatura, cantidad: n,
+        cantidad_ingresada: ingresada, cantidad_base: convertida, unidad_base_id: base.id, unidad_base: base.abreviatura,
+        precio_referencial_centimos: oferta?.precio_centimos ?? null, precio_referencial_fecha: oferta?.precio_actualizado_en ?? null,
+        oferta_observaciones: oferta?.observaciones || '', precio_real_centimos: precio, subtotal_centimos: subtotal,
+        observacion: texto(l.observacion, 500) };
+    });
+    const total = lineas.reduce((n, l) => n + l.subtotal_centimos, 0);
+    if (!Number.isSafeInteger(total) || total > MAX_CENTIMOS) fallo('El importe total supera S/ 1 000 000 000.');
+    return { proveedor_id: p.id, proveedor_nombre: p.nombre,
+      proveedor_documento: `${p.documento_tipo} ${p.documento_numero}`.trim(), proveedor_observaciones: p.observaciones,
+      fecha: fecha(d.fecha), comprobante: texto(d.comprobante, 150), observaciones: texto(d.observaciones, 2000),
+      total_centimos: total, lineas };
+  }
+  function insertarLineas(id, lineas) {
+    for (const l of lineas) {
+      const campos = Object.keys(l);
+      db.prepare(`INSERT INTO compra_lineas(compra_id,${campos.join(',')}) VALUES (?,${campos.map(() => '?').join(',')})`).run(id, ...Object.values(l));
+    }
+  }
+  function operacion(tipo, id, d, responsable, ejecutar) {
+    objeto(d);
+    if (!responsable?.usuario) fallo('Responsable no identificado.', {}, 403);
+    if (typeof d.clave_operacion !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(d.clave_operacion)) fallo('Se requiere una clave única de operación.');
+    // Canonicalizar claves de objetos; el orden de líneas sí forma parte del borrador.
+    const canon = (v) => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().filter((k) => k !== 'clave_operacion').map((k) => [k, canon(v[k])])) : v;
+    const solicitud = JSON.stringify(canon({ tipo, id, datos: d, responsable }));
+    return transaccion(db, () => {
+      const anterior = db.prepare('SELECT * FROM operaciones_compra WHERE clave=?').get(d.clave_operacion);
+      if (anterior) {
+        if (anterior.solicitud !== solicitud) fallo('La clave de operación corresponde a otros datos. Reabre la compra antes de continuar.', {}, 409);
+        return obtener(anterior.compra_id);
+      }
+      const compraId = ejecutar();
+      db.prepare('INSERT INTO operaciones_compra(clave,solicitud,compra_id) VALUES (?,?,?)').run(d.clave_operacion, solicitud, compraId);
+      return obtener(compraId);
+    });
+  }
+  function prepararRecepcion(c) {
+    const impedimentos = [], grupos = new Map(), lineas = [];
+    const p = proveedores.obtener(c.proveedor_id);
+    if (!p.estado) impedimentos.push('Proveedor inactivo: reactívalo en Proveedores para recibir la compra.');
+    for (const l of c.lineas) {
+      try {
+        const i = db.prepare('SELECT * FROM insumos WHERE id=?').get(l.insumo_id);
+        if (!i?.estado) fallo(`«${l.articulo}»: artículo inactivo. Reactívalo en Inventario.`);
+        const u = unidad(db, l.unidad_medida_id), base = unidad(db, i.unidad_medida_id);
+        const q = calcular(() => convertir(l.cantidad_ingresada, u, base));
+        cantidad(q);
+        if (unidadConteo(base.nombre, base.abreviatura) && !Number.isSafeInteger(q)) fallo(`«${l.articulo}»: equivalencia no entera en unidades.`);
+        const costo_linea = calcular(() => costoAdquisicion(l.subtotal_centimos, q));
+        lineas.push({ ...l, recepcion_cantidad: q, recepcion_unidad: base.abreviatura, costo_linea });
+        let g = grupos.get(i.id);
+        if (!g) {
+          g = { insumo_id: i.id, articulo: l.articulo, unidad_base_id: base.id, unidad_base: base.abreviatura,
+            cantidad: 0, importe_centimos: 0, stock_anterior: i.stock_actual, costo_anterior: i.costo_unitario };
+          grupos.set(i.id, g);
+        }
+        g.cantidad = calcular(() => sumar(g.cantidad, q)); g.importe_centimos += l.subtotal_centimos;
+      } catch (error) { impedimentos.push(error.message); }
+    }
+    for (const g of grupos.values()) {
+      try {
+        if (g.stock_anterior > 0 && g.costo_anterior === null) fallo(`«${g.articulo}»: tiene existencias positivas con costo desconocido. Informa el costo por unidad base en Inventario con sustento real y vuelve a revisar la recepción. No se asumirá cero.`);
+        g.stock_resultante = calcular(() => sumar(g.stock_anterior, g.cantidad));
+        if (g.cantidad > 1e12 || g.stock_resultante > 1e12) fallo(`«${g.articulo}»: la recepción excede el límite de existencias.`);
+        g.costo_adquisicion = calcular(() => costoAdquisicion(g.importe_centimos, g.cantidad));
+        g.costo_resultante = calcular(() => promedio(g.stock_anterior, g.costo_anterior, g.importe_centimos, g.cantidad));
+      } catch (error) { impedimentos.push(error.message); }
+    }
+    return { puede_recibir: impedimentos.length === 0, impedimentos, lineas, valoracion: [...grupos.values()] };
+  }
+  function recibirDentro(c, d, responsable) {
+    const previa = prepararRecepcion(c);
+    if (!previa.puede_recibir) fallo('No se puede recibir la compra. ' + previa.impedimentos.join(' '), { recepcion: previa.impedimentos }, 409);
+    const observaciones = texto(d.observaciones_recepcion, 2000);
+    for (const l of previa.lineas) {
+      registrarDentro(db, { insumo_id: l.insumo_id, tipo: 'entrada', cantidad: l.cantidad_ingresada,
+        unidad_medida_id: l.unidad_medida_id, motivo: `Recepción ${c.codigo}`,
+        observacion: observaciones, clave_operacion: `compra-${c.id}-linea-${l.id}` }, responsable, `compra:${c.id}`,
+      { adquisicion: { costo_unitario: l.costo_linea, costo_total: l.subtotal_centimos / 100 } });
+    }
+    // Promedio por artículo, incluyendo todas sus presentaciones en esta recepción.
+    for (const g of previa.valoracion) {
+      db.prepare("UPDATE insumos SET costo_unitario=?,actualizado_en=datetime('now') WHERE id=?").run(g.costo_resultante, g.insumo_id);
+      db.prepare(`INSERT INTO recepciones_compra(compra_id,insumo_id,unidad_base_id,unidad_base,cantidad,importe_centimos,
+        stock_anterior,stock_resultante,costo_anterior,costo_adquisicion,costo_resultante) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(c.id, g.insumo_id, g.unidad_base_id, g.unidad_base, g.cantidad, g.importe_centimos,
+          g.stock_anterior, g.stock_resultante, g.costo_anterior, g.costo_adquisicion, g.costo_resultante);
+    }
+    db.prepare(`UPDATE compras SET estado='recibida',recibido_en=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+      recibido_por=?,observaciones_recepcion=?,modificado_por=?,version=version+1,
+      actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(responsable.usuario, observaciones, responsable.usuario, c.id);
+  }
+  function guardar(id, d, responsable) {
+    return operacion(id === null ? 'crear' : 'editar', id, d, responsable, () => {
+      if (d.recibir !== undefined && typeof d.recibir !== 'boolean') fallo('Indicador de recepción inválido.');
+      if (id !== null) pendiente(id, d.version);
+      const v = validar(d), { lineas, ...cabecera } = v;
+      if (id === null) {
+        const campos = Object.keys(cabecera);
+        id = Number(db.prepare(`INSERT INTO compras(${campos.join(',')},administrador_id,usuario,modificado_por) VALUES (${campos.map(() => '?').join(',')},?,?,?)`)
+          .run(...Object.values(cabecera), responsable.id ?? null, responsable.usuario, responsable.usuario).lastInsertRowid);
+      } else {
+        const campos = Object.keys(cabecera);
+        db.prepare(`UPDATE compras SET ${campos.map((k) => `${k}=?`).join(',')},modificado_por=?,version=version+1,
+          actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(...Object.values(cabecera), responsable.usuario, id);
+        db.prepare('DELETE FROM compra_lineas WHERE compra_id=?').run(id);
+      }
+      insertarLineas(id, lineas);
+      if (d.recibir) recibirDentro(obtener(id), d, responsable);
+      return id;
+    });
+  }
+  function recibir(id, d, r) {
+    return operacion('recibir', id, d, r, () => { recibirDentro(pendiente(id, d.version), d, r); return id; });
+  }
+  function cancelar(id, d, r) {
+    return operacion('cancelar', id, d, r, () => {
+      pendiente(id, d.version);
+      db.prepare(`UPDATE compras SET estado='cancelada',cancelado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+        cancelado_por=?,modificado_por=?,version=version+1,actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(r.usuario, r.usuario, id);
+      return id;
+    });
+  }
+  function listar(q = {}) {
+    const condiciones = [], params = [];
+    if (q.q) {
+      const buscar = texto(q.q, 150);
+      condiciones.push("(instr(clave_categoria(proveedor_nombre),clave_categoria(?))>0 OR instr('CMP-'||printf('%06d',c.id),upper(?))>0)");
+      params.push(buscar, buscar);
+    }
+    if (q.estado) { if (!ESTADOS.includes(q.estado)) fallo('Estado inválido.'); condiciones.push('c.estado=?'); params.push(q.estado); }
+    if (q.desde) { condiciones.push('fecha>=?'); params.push(fecha(q.desde)); }
+    if (q.hasta) { condiciones.push('fecha<=?'); params.push(fecha(q.hasta)); }
+    if (q.desde && q.hasta && q.desde > q.hasta) fallo('El rango de fechas es inválido.');
+    const where = condiciones.length ? ` WHERE ${condiciones.join(' AND ')}` : '';
+    const total = db.prepare(`SELECT count(*) n FROM compras c${where}`).get(...params).n;
+    const paginas = Math.max(1, Math.ceil(total / 10)), pagina = Math.min(entero(q.pagina, 1), paginas);
+    const datos = db.prepare(`SELECT c.*,(SELECT count(DISTINCT insumo_id) FROM compra_lineas WHERE compra_id=c.id) articulos,
+      (SELECT count(*) FROM compra_lineas WHERE compra_id=c.id) lineas FROM compras c${where} ORDER BY fecha DESC,c.id DESC LIMIT 10 OFFSET ?`)
+      .all(...params, (pagina - 1) * 10).map((c) => ({ ...c, codigo: `CMP-${String(c.id).padStart(6, '0')}` }));
+    return { datos, total, pagina, paginas, limite: 10 };
+  }
+  function resumen() {
+    // Fechas de compra son días comerciales sin zona; mes calendario de Perú.
+    const mes = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit' }).format(new Date());
+    return { ...db.prepare(`SELECT count(CASE WHEN substr(fecha,1,7)=? THEN 1 END) compras_mes,
+      coalesce(sum(CASE WHEN substr(fecha,1,7)=? AND estado<>'cancelada' THEN total_centimos ELSE 0 END),0) importe_mes_centimos,
+      count(CASE WHEN estado='pendiente' THEN 1 END) pendientes,
+      count(CASE WHEN estado='recibida' THEN 1 END) recibidas FROM compras`).get(mes, mes), mes };
+  }
+  return { obtener, listar, resumen, guardar, recibir, cancelar,
+    calcular: (d) => { const c = validar(d); return { ...c, recepcion: prepararRecepcion(c) }; },
+    recepcion: (id) => { const c = obtener(id); if (c.estado !== 'pendiente') fallo('La compra no está pendiente de recepción.', {}, 409); return prepararRecepcion(c); } };
+}
+module.exports = { crearServicioCompras };

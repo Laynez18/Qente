@@ -1,5 +1,53 @@
 # QENTE-007 — Proveedores y catálogo de abastecimiento
 
+## Cierre documental antes de `/clean` — 2026-12-02
+
+**Proveedores queda pausado funcionalmente.** Próxima intervención planificada:
+**QENTE-UI-005 — Adaptación visual de Productos**, sin iniciarla aquí.
+No iniciar Compras ni Ventas. Recetas/006-A se conserva como referencia aprobada.
+La indicación final histórica de no iniciar adaptaciones queda sustituida por
+esta nueva planificación, no por una autorización de implementación en este cierre.
+
+| Entrega | Implementado | Aprobación/evidencia real |
+|---|---|---|
+| QENTE-007 | Catálogo independiente, proveedores/ofertas, persistencia y gestión | Alcance autorizado; propietario informa que funciona. Sin aceptación integral registrada |
+| FIX-01, antes denominado LAYOUT-01 | Ancho disponible, grids, filtros, tablas/acciones, formulario y móvil | Corrección solicitada e implementada; validación visual pendiente |
+| FIX-02 | Jerarquía de Recetas, secciones, ficha/editor amplio, resumen, contexto y páginas visuales de cinco | Experiencia solicitada como referencia; implementación pendiente de validación manual |
+| Complemento de FIX-02 | «Artículos relacionados» permanente, búsqueda independiente, conteos por artículo, nuevas presentaciones y acceso a reactivación | Solicitado e implementado junto a FIX-02; sin confirmación de aceptación posterior |
+
+**Nomenclatura:** FIX-01 y QENTE-007-LAYOUT-01 identifican la misma corrección de
+distribución, no dos cambios diferentes. No consta otro complemento independiente
+de FIX-01. El complemento de artículos relacionados forma parte de FIX-02 y está
+descrito abajo; no debe registrarse como pendiente de implementación.
+
+**Archivos de las correcciones:** FIX-01: `public/css/proveedores.css`,
+`public/admin.html`, este informe y estado. FIX-02/complemento: además
+`public/js/proveedores.js` y versionado en `public/js/admin.js`. La lista de backend,
+migración, API y comprobación aislada corresponde solo a la implementación base
+(sección Archivos), no a los fixes visuales. Contratos, reglas, Inventario,
+Productos, Recetas y persistencia no se cambiaron en estos fixes.
+
+**Comprobaciones ya realizadas, no repetidas:** base: sintaxis, referencias,
+montaje autenticado revisado estáticamente e integridad técnica en SQLite
+`:memory:`; FIX-01: CSS/referencias y `git diff --check`; FIX-02/complemento:
+sintaxis ES, referencias/importaciones/IDs, delimitadores CSS, versionado y
+`git diff --check`. Sin ejecución de interfaz, E2E, suites o base operativa.
+El cierre solo lee/actualiza documentos y consulta Git; **no añade pruebas**.
+
+**Incidencias:** estrechez/desbordamiento y experiencia fragmentada cuentan con
+correcciones de código, no con cierre visual aceptado. Pendientes: escritorio/
+móvil/zoom, scroll de tablas, grupos dinámicos, más de diez ofertas y resultados
+divididos de cinco, buscadores independientes, nuevas presentaciones y coincidencias
+inactivas, retorno/posición, descarte, borrador durante cambios de estado, errores,
+concurrencia, precio desconocido/cero y skeletons/toast. Se conservan los pendientes
+de la entrega base. Leer todas las páginas del proveedor implica más consultas;
+no se midió su rendimiento ni se autorizó cambiar el contrato para optimizarlo.
+
+No nuevos bloqueos técnicos conocidos ni cambios en incidencias de infraestructura.
+Git estaba limpio al comenzar este cierre; no inferir de ello publicación remota.
+Sin cambios de código/BD/infraestructura, pruebas adicionales, commits, push o
+despliegues durante el cierre. Continuidad actualizada en estado/plan/guía.
+
 ## QENTE-007-FIX-02 — Cohesión de ficha, formularios y relaciones
 
 Referencia directa: `docs/QENTE-006-A.md` y editor/CSS actuales de Recetas,
@@ -44,7 +92,7 @@ independientes, selección y nuevas presentaciones, coincidencia inactiva, edici
 cancelación con retorno, cambios de estado sin perder borrador, errores y móvil.
 Sin commits, push ni despliegues; detenerse para validación del propietario.
 
-## Corrección visual de distribución — QENTE-007-LAYOUT-01
+## QENTE-007-FIX-01 — Corrección visual de distribución (antes LAYOUT-01)
 
 Se corrige exclusivamente `public/css/proveedores.css` (versionado en
 `public/admin.html`): módulo al 100% del área disponible, grid principal con
@@ -209,5 +257,6 @@ confirmación de borrado/descarte, enlaces, ofertas múltiples y equivalencias,
 precio vacío/cero, desactivación/reactivación, error/conexión, doble envío y
 conflicto entre dos editores. Verificar visualmente skeletons/toast/dialog.
 
-Sin bloqueos técnicos conocidos. No se declara aprobación. Detenerse y esperar
-validación manual; no iniciar Compras/QENTE-008 ni adaptaciones visuales.
+Sin bloqueos técnicos conocidos. No se declara aprobación. Proveedores pausado,
+con validación manual pendiente; no iniciar Compras/QENTE-008 ni Ventas.
+La siguiente intervención planificada es UI-005, según el cierre documental superior.

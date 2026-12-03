@@ -2,13 +2,14 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-ui-003';
+import { cargarInventario } from './inventario.js?v=qente-ui-006';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
-import { abrirPresentaciones, presentacionesOcupadas } from './presentaciones.js?v=qente-ui-003';
-import { cargarRecetas } from './recetas.js?v=qente-ui-003';
+import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-005';
+import { cargarRecetas } from './recetas.js?v=qente-ui-007';
 import { cargarProveedores } from './proveedores.js?v=qente-007-fix-02';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 iniciarToastAdmin();
 
@@ -266,6 +267,7 @@ let totalPresentaciones = 0;
 let categoriasComerciales = [];
 let imagenOriginalProducto = '';
 let guardandoProducto = false;
+let finalizarCargaProductos = () => {};
 const PRODUCTOS_POR_PAGINA = 10;
 
 function urlImagenProducto(valor) {
@@ -285,7 +287,7 @@ function renderizarProductos() {
   const inicio = (listaProductos.pagina - 1) * listaProductos.limite;
   const visibles = listaProductos.datos;
   contenedor.innerHTML = `
-    <table class="inventario-table">
+    <table class="q-tabla">
       <caption class="sr-only">Catálogo comercial</caption>
       <thead><tr>
         <th scope="col">Imagen</th><th scope="col">Nombre del producto</th>
@@ -294,8 +296,8 @@ function renderizarProductos() {
         <th scope="col">Estado</th><th scope="col">Acciones</th>
       </tr></thead>
       <tbody>${visibles.length ? visibles.map((p) => `
-        <tr>
-          <td><span class="producto-miniatura" data-producto-imagen="${p.id}" role="img" aria-label="Sin imagen">
+        <tr class="${p.estado ? '' : 'q-fila--inactiva'}">
+          <td><span class="producto-miniatura q-miniatura" data-producto-imagen="${p.id}" role="img" aria-label="Sin imagen">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg>
           </span></td>
           <td><strong>${escapar(p.nombre)}</strong>
@@ -303,20 +305,28 @@ function renderizarProductos() {
             <span class="producto-descripcion">${escapar(p.descripcion)}</span>
           </td>
           <td>${escapar(p.categoria)}</td>
-          <td>${p.tipo === 'directo' ? 'Venta directa' : p.tipo === 'preparado' ? 'Preparado' : '<span class="producto-pendiente">Sin clasificar</span>'}</td>
+          <td><span class="q-estado q-tono--${p.tipo === 'directo' ? 'info' : p.tipo === 'preparado' ? 'exito' : 'advertencia'}">${p.tipo === 'directo' ? '↗ Venta directa' : p.tipo === 'preparado' ? '✓ Preparado' : '◷ Sin clasificar'}</span></td>
           <td>${p.presentaciones_activas} ${p.presentaciones_activas === 1 ? 'activa' : 'activas'}</td>
-          <td>${p.minimo_centimos === null ? 'Sin presentaciones activas'
+          <td class="q-importe">${p.minimo_centimos === null ? 'Sin presentaciones activas'
             : p.minimo_centimos === p.maximo_centimos ? formatoMoneda.format(p.minimo_centimos / 100)
               : `${formatoMoneda.format(p.minimo_centimos / 100)}–${formatoMoneda.format(p.maximo_centimos / 100)}`}</td>
-          <td><span class="badge ${p.estado ? 'badge--activo' : 'badge--inactivo'}">${p.estado ? 'Activo' : 'Inactivo'}</span>
+          <td><span class="q-estado q-tono--${p.estado ? 'exito' : 'neutral'}">${p.estado ? '✓ Activo' : '— Inactivo'}</span>
             <small class="producto-descripcion">${p.estado ? (p.disponible ? 'Disponible' : 'No disponible') : 'Fuera de la vitrina'}</small></td>
-          <td><div class="acciones">
-            <button type="button" class="icono-btn" data-editar="${p.id}" aria-label="Editar producto" title="Editar">✏️</button>
-            <button type="button" class="icono-btn" data-estado-producto="${p.id}" aria-label="${p.estado ? 'Desactivar' : 'Reactivar'} producto" title="${p.estado ? 'Desactivar' : 'Reactivar'}">${p.estado ? '⏸' : '▶'}</button>
+          <td><div class="q-acciones">
+            <button type="button" class="q-btn q-btn--compacto" data-editar="${p.id}">Editar / presentaciones</button>
+            <button type="button" class="q-btn q-btn--compacto q-btn--${p.estado ? 'destructivo' : 'reactivar'}" data-estado-producto="${p.id}">${p.estado ? 'Desactivar' : 'Reactivar'}</button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="8" class="inventario-empty-cell">No hay productos que coincidan con la búsqueda y los filtros.</td></tr>'}
       </tbody>
     </table>`;
+  if (!visibles.length) {
+    contenedor.replaceChildren(crearEstado(totalProductos ? 'sin-coincidencias' : 'vacio', {
+      mensaje: totalProductos ? 'Prueba otra búsqueda o limpia los filtros.' : 'Agrega tu primer producto para configurar su carta comercial.',
+      accion: () => document.getElementById(totalProductos ? 'productos-limpiar' : 'btn-nuevo-producto').click(),
+      textoAccion: totalProductos ? 'Limpiar filtros' : 'Agregar producto',
+    }));
+  }
+  contenedor.dataset.qEstado = 'disponible';
 
   // Crear imágenes solo para esta página; el resto del catálogo no tiene nodos img.
   visibles.forEach((producto) => {
@@ -357,6 +367,7 @@ function renderizarProductos() {
     }
     const boton = document.createElement('button');
     boton.type = 'button';
+    boton.className = 'q-btn q-btn--compacto';
     boton.textContent = n;
     boton.dataset.pagina = n;
     boton.setAttribute('aria-label', `Página ${n}`);
@@ -375,9 +386,11 @@ async function cargarProductos() {
   productosListos = false;
   const contenedor = document.getElementById('tabla-productos');
   contenedor._productos = [];
-  contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
-  document.getElementById('productos-total').textContent = '—';
-  document.getElementById('productos-total-presentaciones').textContent = '—';
+  finalizarCargaProductos();
+  const finalizar = iniciarCarga(contenedor, { tipo: 'catalogo', filas: 5, mensaje: 'Cargando catálogo comercial' });
+  finalizarCargaProductos = finalizar;
+  const indicadores = ['productos-total', 'productos-total-presentaciones'].map((id) =>
+    iniciarCarga(document.getElementById(id), { tipo: 'valor' }));
   document.getElementById('productos-resultados').textContent = 'Cargando catálogo…';
   document.getElementById('productos-anterior').disabled = true;
   document.getElementById('productos-siguiente').disabled = true;
@@ -413,12 +426,16 @@ async function cargarProductos() {
   } catch (error) {
     if (version !== versionProductos || error.name === 'AbortError') return;
     const mensaje = error.status ? error.message : 'No se pudo conectar con el servidor.';
-    contenedor.innerHTML = `<p>${escapar(mensaje)}</p>`;
+    contenedor.replaceChildren(crearEstado('conexion', { mensaje, accion: cargarProductos, textoAccion: 'Reintentar', anunciar: false }));
     const aviso = document.getElementById('productos-error');
     aviso.textContent = mensaje;
     aviso.classList.remove('oculto');
     document.getElementById('productos-total').textContent = '—';
+    document.getElementById('productos-total-presentaciones').textContent = '—';
     document.getElementById('productos-resultados').textContent = 'No se pudo cargar el catálogo.';
+  } finally {
+    finalizar();
+    indicadores.forEach((limpiar) => limpiar());
   }
 }
 
@@ -431,6 +448,7 @@ busquedaProductos.addEventListener('input', () => {
   paginaProductos = 1;
   versionProductos++;
   peticionProductos?.abort();
+  finalizarCargaProductos();
   clearTimeout(temporizadorProductos);
   temporizadorProductos = setTimeout(cargarProductos, 300);
 });
@@ -465,23 +483,25 @@ document.getElementById('tabla-productos')?.addEventListener('click', async (eve
 
   const editar = evento.target.closest('[data-editar]');
   if (editar) {
+    if (editar.disabled) return;
     const id = Number(editar.dataset.editar);
-    editar.disabled = true;
+    const restaurar = ocuparBoton(editar, 'Abriendo…');
     try { abrirModalProducto(await apiAdmin.obtenerProducto(id)); }
     catch (error) { toast(error.message, 'error'); }
-    finally { editar.disabled = false; }
+    finally { restaurar(); }
     return;
   }
 
   const borrar = evento.target.closest('[data-estado-producto]');
   if (borrar) {
+    if (borrar.disabled) return;
     const id = Number(borrar.dataset.estadoProducto);
     const producto = (contenedor._productos || []).find((p) => p.id === id);
     if (!producto) return;
 
     if (producto.estado && !confirm(`¿Desactivar "${producto.nombre}"? Se conservará el registro y dejará de aparecer en la vitrina.`)) return;
 
-    borrar.disabled = true;
+    const restaurar = ocuparBoton(borrar);
     try {
       await apiAdmin.estadoProducto(id, producto.estado ? 0 : 1);
       toast(producto.estado ? 'Producto desactivado' : 'Producto reactivado', 'exito');
@@ -489,13 +509,51 @@ document.getElementById('tabla-productos')?.addEventListener('click', async (eve
       cargarResumen();
     } catch (error) {
       toast(error.message, 'error');
-    } finally { borrar.disabled = false; }
+    } finally { restaurar(); }
   }
 });
 
 // --------------------------------------------------- Modal de producto ---
 const modalProducto = document.getElementById('modal-producto');
 const formProducto = document.getElementById('form-producto');
+// Adopción acotada: los IDs y validaciones heredadas se mantienen.
+document.querySelectorAll('#modulo-productos input, #modulo-productos select, #modal-producto input:not([type="checkbox"]):not([type="hidden"]), #modal-producto select, #modal-producto textarea')
+  .forEach((e) => e.classList.add('q-control'));
+document.querySelectorAll('#modal-producto .campo__error').forEach((e, i) => {
+  e.id = `producto-campo-error-${i}`;
+  const control = e.closest('.campo').querySelector('input,select,textarea');
+  control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), e.id].filter(Boolean).join(' '));
+});
+let borradorProductoInicial = '';
+let focoProducto;
+const borradorProducto = () => JSON.stringify([...formProducto.elements]
+  .filter((e) => e.id && e.id !== 'p-precio' && e.type !== 'hidden')
+  .map((e) => [e.id, e.type === 'checkbox' ? e.checked : e.value]));
+function actualizarVistaProducto() {
+  const tipo = document.getElementById('p-tipo').value;
+  document.getElementById('p-tipo-ayuda').textContent = tipo === 'preparado'
+    ? 'Configura los ingredientes de cada presentación con el editor de Recetas.'
+    : tipo === 'directo' ? 'Vincula cada presentación a su artículo de Inventario.'
+      : 'Pendiente de clasificación. No se inventará una composición.';
+  const contenedor = document.getElementById('producto-imagen-preview');
+  const url = urlImagenProducto(document.getElementById('p-imagen').value);
+  contenedor.textContent = url ? '' : 'Sin imagen';
+  contenedor.setAttribute('aria-label', url ? 'Vista previa del producto' : 'Sin imagen');
+  if (!url) return;
+  const imagen = new Image();
+  imagen.alt = '';
+  imagen.referrerPolicy = 'no-referrer';
+  imagen.addEventListener('error', () => {
+    if (imagen.parentNode === contenedor) {
+      contenedor.textContent = 'Imagen no disponible';
+      contenedor.setAttribute('aria-label', 'Imagen no disponible');
+    }
+  }, { once: true });
+  imagen.src = url;
+  contenedor.append(imagen);
+}
+document.getElementById('p-imagen').addEventListener('change', actualizarVistaProducto);
+document.getElementById('p-tipo').addEventListener('change', actualizarVistaProducto);
 function actualizarCategoriasFormulario(seleccion = '') {
   const selector = document.getElementById('p-categoria');
   selector.replaceChildren(new Option('Selecciona una categoría', ''));
@@ -532,8 +590,10 @@ function mostrarPrecioComercial(producto) {
 }
 
 function abrirModalProducto(producto = null) {
+  focoProducto = document.activeElement;
   formProducto.reset();
   formProducto.querySelectorAll('.campo').forEach((c) => c.classList.remove('invalido'));
+  formProducto.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'));
 
   document.getElementById('producto-id').value = producto?.id ?? '';
   document.getElementById('p-nombre').value = producto?.nombre ?? '';
@@ -548,22 +608,50 @@ function abrirModalProducto(producto = null) {
   document.getElementById('producto-form-error').classList.add('oculto');
   document.getElementById('p-disponible').checked = producto ? !!producto.disponible : true;
   document.getElementById('p-destacado').checked = producto ? !!producto.destacado : false;
+  document.getElementById('producto-presentaciones-ayuda').textContent = producto
+    ? 'Administra las presentaciones en este mismo editor. Cada operación se guarda por separado.'
+    : 'Guarda el producto para administrar sus presentaciones. Se creará Individual automáticamente.';
+  document.getElementById('p-tipo').options[0].hidden = !producto;
+  modalProducto.classList.toggle('producto-nuevo', !producto);
+  actualizarVistaProducto();
+  borradorProductoInicial = borradorProducto();
+  precioInicialProducto = document.getElementById('p-precio').value;
 
   document.getElementById('titulo-modal-producto').textContent = producto
-    ? 'Editar producto'
+    ? `Editar · ${producto.nombre}`
     : 'Nuevo producto';
 
   modalProducto.classList.add('abierto');
   document.body.style.overflow = 'hidden';
   abrirPresentaciones(producto?.id ?? null);
+  document.getElementById('p-nombre').focus();
 }
 
-function cerrarModalProducto() {
+let precioInicialProducto = '';
+function cerrarModalProducto(forzar = false) {
+  if (guardandoProducto && forzar !== true) return;
   if (presentacionesOcupadas()) { toast('Espera a que termine la operación de presentaciones.'); return; }
+  const precioNuevo = !document.getElementById('producto-id').value
+    && document.getElementById('p-precio').value !== precioInicialProducto;
+  if (forzar !== true && (borradorProducto() !== borradorProductoInicial || precioNuevo || presentacionesConCambios())
+    && !confirm('¿Descartar los cambios sin guardar del producto y la presentación? Las operaciones ya guardadas se conservarán.')) return;
   abrirPresentaciones(null);
   modalProducto.classList.remove('abierto');
   document.body.style.overflow = '';
+  const id = document.getElementById('producto-id').value;
+  (focoProducto?.isConnected ? focoProducto
+    : document.querySelector(`[data-editar="${Number(id)}"]`) || document.getElementById('btn-nuevo-producto')).focus();
 }
+modalProducto.addEventListener('keydown', (evento) => {
+  if (document.querySelector('dialog[open]')) return;
+  if (evento.key === 'Escape') { evento.preventDefault(); cerrarModalProducto(); }
+  if (evento.key !== 'Tab') return;
+  const elementos = [...modalProducto.querySelectorAll('button,input,select,textarea,[tabindex="0"]')]
+    .filter((e) => !e.disabled && e.getClientRects().length);
+  const primero = elementos[0], ultimo = elementos.at(-1);
+  if (evento.shiftKey && document.activeElement === primero) { evento.preventDefault(); ultimo?.focus(); }
+  else if (!evento.shiftKey && document.activeElement === ultimo) { evento.preventDefault(); primero?.focus(); }
+});
 
 document.getElementById('btn-nuevo-producto')?.addEventListener('click', () => abrirModalProducto());
 document.getElementById('cerrar-modal-producto')?.addEventListener('click', cerrarModalProducto);
@@ -600,8 +688,12 @@ formProducto?.addEventListener('submit', async (evento) => {
   campoPrecio.classList.toggle('invalido', !precioValido);
   campoCategoria.classList.toggle('invalido', !categoria);
   campoImagen.classList.toggle('invalido', !imagenValida);
+  for (const campo of formProducto.querySelectorAll('.campo')) {
+    campo.querySelector('input,select,textarea')?.setAttribute('aria-invalid', String(campo.classList.contains('invalido')));
+  }
 
   if (!nombre || !precioValido || !categoria || !imagenValida) {
+    formProducto.querySelector('.invalido input, .invalido select')?.focus();
     toast('Revisa los campos marcados', 'error');
     return;
   }
@@ -620,9 +712,12 @@ formProducto?.addEventListener('submit', async (evento) => {
   if (id) delete datos.precio;
 
   const boton = formProducto.querySelector('button[type="submit"]');
+  if (presentacionesConCambios() && !confirm('Hay una presentación sin guardar. ¿Guardar el producto y descartar ese borrador?')) return;
   guardandoProducto = true;
-  boton.disabled = true;
-  boton.textContent = 'Guardando…';
+  const restaurar = ocuparBoton(boton, 'Guardando…');
+  const controles = [...formProducto.querySelectorAll('input,select,textarea')].map((e) => [e, e.disabled]);
+  controles.forEach(([e]) => { e.disabled = true; });
+  formProducto.setAttribute('aria-busy', 'true');
 
   try {
     if (id) {
@@ -634,10 +729,15 @@ formProducto?.addEventListener('submit', async (evento) => {
       paginaProductos = 1;
     }
 
-    cerrarModalProducto();
-    cargarProductos();
+    cerrarModalProducto(true);
+    cargarProductos().then(() => {
+      if (!modalProducto.classList.contains('abierto') && !document.querySelector('dialog[open]')) {
+        (document.querySelector(`[data-editar="${Number(id)}"]`) || document.getElementById('btn-nuevo-producto')).focus();
+      }
+    });
     cargarResumen();
   } catch (error) {
+    controles.forEach(([e, disabled]) => { e.disabled = disabled; });
     const mensaje = document.getElementById('producto-form-error');
     mensaje.textContent = [error.message, ...Object.values(error.datos?.campos || {})].join(' ');
     mensaje.classList.remove('oculto');
@@ -647,14 +747,16 @@ formProducto?.addEventListener('submit', async (evento) => {
     Object.keys(error.datos?.campos || {}).forEach((campo) => {
       const elemento = document.getElementById(ids[campo] || '');
       elemento?.closest('.campo')?.classList.add('invalido');
+      elemento?.setAttribute('aria-invalid', 'true');
       if (!primero && elemento) primero = elemento;
     });
     primero?.focus();
     toast(error.message, 'error');
   } finally {
     guardandoProducto = false;
-    boton.disabled = false;
-    boton.textContent = 'Guardar';
+    restaurar();
+    controles.forEach(([e, disabled]) => { e.disabled = disabled; });
+    formProducto.removeAttribute('aria-busy');
   }
 });
 

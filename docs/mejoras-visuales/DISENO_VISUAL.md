@@ -20,8 +20,26 @@ el panel. Ningún estándar visual autoriza cambios de datos/reglas o API.
 **Actualización UI-003:** [infraestructura dinámica disponible](QENTE-UI-003.md):
 skeletons, mensajes de contenido, feedback de botones, microanimaciones y toast
 administrativo compatible. No incluye controladores genéricos ni adaptación integral.
-UI-005/006/007 quedan aplazadas hasta finalizar las funcionalidades principales.
-La siguiente etapa funcional será Proveedores, con alcance/autorización separados.
+**Decisión vigente al cierre de QENTE-007/FIX-01/FIX-02:** desarrollo funcional de
+Proveedores pausado; siguiente intervención planificada UI-005 — Adaptación visual
+de Productos. Sustituye su aplazamiento anterior hasta completar funcionalidades;
+UI-006/UI-007 siguen aplazadas. No iniciar Compras ni Ventas. Recetas/006-A conserva
+su condición de referencia visual/dinámica aprobada, sin implicar aceptación
+integral de las implementaciones.
+**Evolución posterior UI-005:** alcance autorizado e implementado localmente;
+catálogo, editor, presentaciones y categorías comerciales adoptan componentes
+y dinámica compartidos. [Informe](QENTE-UI-005.md); pendiente validación manual,
+sin aprobación ni publicación. No se adaptaron Inventario ni Recetas.
+**Evolución posterior UI-006:** Inventario autorizado y adaptado localmente,
+incluyendo categorías propias, mermas/ajustes e historial informativo.
+Adaptadores en `public/css/inventario-ui.css`, sin modificar la base compartida.
+[Informe y limitaciones](QENTE-UI-006.md): sin cambios de cálculos, API o reglas;
+pendiente validación manual. UI-007 sigue aplazada.
+**Evolución posterior UI-007:** Recetas autorizada y consolidada localmente con
+componentes compartidos, preservando la referencia 006-A/FIX-01. Se retiran estilos
+genéricos duplicados; quedan distribución/detalle/resumen propios.
+[Informe](QENTE-UI-007.md). Validación manual pendiente; no implica aceptación de
+otras entregas ni cierre/aprobación de Mejoras visuales.
 
 ### Obligatorio para nuevos módulos
 
@@ -31,8 +49,8 @@ feedback de operaciones, microanimaciones discretas, filtros/paginación coheren
 y accesibilidad/adaptación. No duplicar componentes disponibles ni reconstruir la
 base. Evitar skeleton de formulario completo durante recálculos parciales.
 Los gestores conservan negocio, API, borradores, guardas y limpieza de cada carga.
-La homogeneización de módulos antiguos se retoma después de las funcionalidades
-principales, no como trabajo automático previo a Proveedores.
+Productos ya tiene adopción local UI-005 pendiente de validación, según el plan
+vigente; no ejecutar otras adaptaciones ni reanudar Proveedores.
 
 ## 1. Identidad y valores reales (E)
 

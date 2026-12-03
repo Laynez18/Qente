@@ -1,0 +1,55 @@
+/* UI-006: adopción optativa. No modifica la base .inventario compartida. */
+.inventario-visual { width: 100%; min-width: 0; --inventario-acento: var(--cafe); }
+.inventario-visual .q-encabezado__identidad { flex-direction: column; gap: 0; }
+.inventario-visual .inventario-layout { grid-template-columns: minmax(0, 1fr); }
+.inventario-visual .inventario-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.inventario-visual .inventario-list { padding: 16px; }
+.inventario-visual .inventario-barra > div { flex: 1 1 200px; min-width: 0; }
+.inventario-visual .inventario-barra .inventario-search { flex-grow: 2; }
+.inventario-visual .inventario-barra label { display: block; margin-bottom: 8px; font-size: .875rem; font-weight: 600; }
+.inventario-visual .inventario-filter-panel { display: grid; grid-template-columns: auto minmax(140px, 1fr) auto minmax(140px, 1fr); align-items: center; gap: 12px; padding: 20px; }
+.inventario-visual .inventario-filter-panel.oculto { display: none; }
+.inventario-visual .q-tabla { min-width: 1100px; }
+.inventario-visual .q-tabla td:first-child { min-width: 160px; font-weight: 600; overflow-wrap: anywhere; }
+.inventario-visual .q-tabla td:last-child { min-width: 210px; }
+.inventario-visual .q-tabla .q-acciones { align-items: stretch; flex-direction: column; }
+.inventario-visual .q-tabla .inventario-inactivo { background: var(--crema-humo); color: var(--gris); }
+.inventario-visual .q-cifras { font-variant-numeric: tabular-nums; }
+.inventario-visual .inventario-list__footer, .inventario-visual .inventario-legend { padding-inline: 0; font-size: .875rem; }
+.inventario-visual .inventario-alerts li { font-size: .875rem; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.inventario-visual .inventario-alerts small, .inventario-visual .inventario-quick-actions small,
+.inventario-visual .inventario-modal small { font-size: .8125rem; }
+.inventario-visual .inventario-quick-actions .q-btn { justify-content: flex-start; text-align: left; }
+.inventario-visual .inventario-quick-actions .q-btn > :first-child { flex-shrink: 0; }
+.inventario-visual .inventario-modal { width: min(960px, calc(100% - 32px)); padding: 24px; }
+.inventario-visual .historial-modal { width: min(1440px, calc(100% - 32px)); max-width: calc(100% - 32px); }
+.inventario-visual .inventario-modal__header { padding: 16px; background: var(--crema-humo); border-radius: var(--radio-sm); }
+.inventario-visual .q-panel .campo:last-child { margin-bottom: 0; }
+.inventario-visual .inventario-modal__footer { flex-wrap: wrap; padding-top: 16px; }
+.inventario-visual #mov-disponible { font-weight: 600; font-variant-numeric: tabular-nums; }
+.inventario-visual .movimiento-consecuencias { border-left: 4px solid var(--q-tono); background: var(--crema); }
+.inventario-visual .movimiento-consecuencias > p + p { margin-top: 12px; }
+.inventario-visual #mov-costo { font-size: 1rem; font-weight: 600; color: var(--negro); }
+.inventario-visual #historial-filtros label { flex: 1 1 180px; font-size: .875rem; }
+.inventario-visual #historial-modal .q-tabla { min-width: 1400px; }
+.inventario-visual #historial-modal .q-tabla td { min-width: 130px; }
+.inventario-visual #historial-modal .q-tabla td:last-child { min-width: 240px; overflow-wrap: anywhere; }
+.inventario-visual #historial-pagina { font-size: .875rem; }
+.inventario-visual :is(input, select, textarea, button):focus-visible,
+.categorias-inventario :is(input, button):focus-visible { outline: 3px solid var(--info); outline-offset: 3px; }
+.inventario .categorias-inventario { width: min(960px, calc(100% - 32px)); max-width: calc(100% - 32px); padding: 24px; }
+.categorias-inventario .inventario-modal__header { padding: 16px; background: var(--crema-humo); border-radius: var(--radio-sm); }
+.categorias-inventario .inventario-table-wrap { max-width: 100%; }
+.categorias-inventario .categorias-table { min-width: 640px; }
+.categorias-inventario .categorias-table td:last-child { display: table-cell; min-width: 230px; }
+.categorias-inventario .categorias-table button + button { margin-left: 8px; }
+.categorias-inventario .q-paginacion[hidden] { display: none; }
+@media (max-width: 1000px) {
+  .inventario-visual .q-indicadores--cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .inventario-visual .inventario-aside, .inventario-visual .q-indicadores--cuatro,
+  .inventario-visual .inventario-filter-panel { grid-template-columns: minmax(0, 1fr); }
+  .inventario-visual .inventario-modal, .inventario .categorias-inventario { padding: 12px; }
+  .inventario-visual .q-panel { padding: 12px; }
+}

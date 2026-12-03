@@ -5,6 +5,21 @@ implementados localmente, pendientes de validación manual de esta entrega.**
 UI-003 implementado localmente como última intervención transversal; pendiente
 de validación manual. No autoriza implementar otros alcances automáticamente.
 Base: [UI-001](QENTE-UI-001.md), [Diseño visual](DISENO_VISUAL.md).
+**Actualización UI-007:** Recetas autorizada e implementada localmente preservando
+006-A/FIX-01; [informe/checklist](QENTE-UI-007.md). Detenerse para validación manual.
+**Mejoras visuales no está cerrada ni aprobada**; UI-005/UI-006 siguen pendientes
+de aceptación. No iniciar Compras, Ventas ni Reportes.
+**Actualización UI-006:** adaptación integral de Inventario autorizada expresamente
+e implementada localmente; [informe/checklist](QENTE-UI-006.md). Esperar validación
+manual. UI-007 permanece aplazada; no iniciar Compras, Ventas ni Reportes.
+**Actualización UI-005:** alcance explícito autorizado e implementado localmente:
+Productos, presentaciones y categorías comerciales. Pendiente validación manual
+y aceptación; detenerse. [Informe y checklist](QENTE-UI-005.md).
+**Antecedente de replanificación al cierre de QENTE-007:** siguiente intervención
+**QENTE-UI-005 — Adaptación visual de Productos**. Proveedores funcional pausado;
+no iniciar Compras ni Ventas. Sustituye el aplazamiento anterior de UI-005 hasta
+completar funcionalidades. La autorización e implementación posteriores de UI-005
+se registran arriba; su aceptación sigue pendiente.
 Todas las implementaciones futuras requieren autorización explícita y validación
 manual por el propietario con asistencia de ChatGPT. Sin publicación automática.
 
@@ -16,16 +31,18 @@ manual por el propietario con asistencia de ChatGPT. Sin publicación automátic
 | UI-002 | **Base CSS implementada**, opt-in solo en encabezado/indicadores Recetas; [informe](QENTE-UI-002.md) | UI-001 aprobado | Pendiente: apariencia, contraste/teclado/densidad; módulos sin opt-in y vitrina intactos |
 | UI-003 | **Infraestructura implementada**, integración mínima Recetas y toast administrativo; [informe](QENTE-UI-003.md) | Base UI-002/núcleo UI-004 | Pendiente: carga/cancelación/error, reduced-motion, feedback, toast móvil/dialog y default3600ms |
 | UI-004 | **Núcleo visual/documental implementado**: ocho estructuras HTML sobre CSS UI-002; [informe](QENTE-UI-004.md). Sin utilidades JS ni adopción integral | UI-002; UI-003 para futuras cargas | Validar uso en cada adopción futura; no declarar UI-004 completo |
-| UI-005 | **Aplazada:** adaptación completa de Productos/Presentaciones/categorías | Funcionalidades principales completas y autorización posterior | Checklist comercial conservada para futura homogeneización |
-| UI-006 | **Aplazada:** adaptación completa de Inventario | Funcionalidades principales completas y autorización posterior | Checklist operativa de stock/alertas, sin cambios de reglas |
-| UI-007 | **Aplazada:** homogeneización completa de Recetas | Funcionalidades principales completas y autorización posterior | Referencia 006-A, borradores/cálculos/cancelación intactos |
+| UI-005 | **Autorizada e implementada localmente:** Productos, editor por secciones, Presentaciones (cinco) y categorías comerciales (diez); overlay conservado | UI-002/003/núcleo UI-004 y Recetas/006-A | Pendiente validación manual: ancho/foco/móvil, cargas, filtros/páginas10, borradores, precios/predeterminada, composición y aislamiento de categorías |
+| UI-006 | **Autorizada e implementada localmente:** Inventario, categorías, mermas/ajustes y Kardex | UI-002/003/núcleo UI-004 y referencias Recetas/Productos | Pendiente validación manual; cálculos/reglas intactos, equivalencia/saldo previo a confirmación pendientes sin API de vista previa |
+| UI-007 | **Autorizada e implementada localmente:** consolidación de Recetas con componentes compartidos, preservando 006-A | UI-002/003/núcleo UI-004 y autorización específica | Pendiente validación manual: 10/5/5, borrador/copia/cálculos/cancelación, directo, foco, sticky/móvil, acceso desde Productos |
 
-Orden vigente: **validar UI-003 → desarrollo funcional de Proveedores con alcance
-autorizado → funcionalidades principales → homogeneización final UI-005/006/007**.
-No hay más intervenciones transversales previstas antes de retomar funcionalidad.
+Orden vigente: **UI-005 → UI-006 → UI-007 (autorizaciones sucesivas)
+→ validación manual**. No declarar cierre ni reordenar
+otras funcionalidades automáticamente. Las validaciones anteriores de UI-002/003/
+núcleo UI-004 y QENTE-007/FIX-01/FIX-02/complemento siguen pendientes donde no
+consta aceptación expresa; no confundir la siguiente prioridad con su aprobación.
 Nuevos módulos deben adoptar estándares, plantillas y dinámica desde su creación;
 no acumular componentes duplicados para corregirlos al final.
-No iniciar Proveedores ni adaptaciones automáticamente.
+No reanudar Proveedores, Compras o Ventas ni iniciar adaptaciones en este cierre.
 
 ## 2. Agrupaciones para ahorrar tiempo
 
@@ -99,8 +116,12 @@ diagnóstico; los informes previos no son evidencias nuevas.
 
 ## 6. Continuidad
 
-Próxima acción: propietario valida UI-003 y confirma aceptación/correcciones.
-La siguiente etapa será Proveedores, solo al recibir su alcance/autorización.
-UI-005/006/007 aplazadas; homogeneización final después de las funcionalidades
-principales. Hasta entonces, **detenerse**, sin más trabajo transversal automático.
+Próxima acción: **validar manualmente QENTE-UI-007**; UI-005/UI-006 mantienen validación y
+aceptación pendientes. Las tres implementadas localmente
+tras autorización explícita. Componentes existentes y experiencia visual/dinámica
+de Recetas reutilizados, preservando su UX de referencia. Contratos, datos y reglas conservados.
+No iniciar otra implementación. Proveedores funcional pausado;
+no iniciar Compras, Ventas ni Reportes. Mejoras visuales sigue pendiente de aprobación.
+UI-005/UI-006/UI-007 solo tuvieron comprobaciones estáticas; validaciones manuales previas y de esta
+entrega siguen pendientes. Estado e informes contienen archivos/evidencias.
 No hacer commits, push, despliegues ni activar nuevos estilos automáticamente.

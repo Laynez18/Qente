@@ -1,10 +1,85 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-007**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-02, QENTE-UI-007 implementado localmente**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
+
+**QENTE-UI-007 — Adaptación visual de Recetas autorizada e implementada localmente.
+Detenerse para validación manual del propietario junto con ChatGPT. No declarar
+cerrada ni aprobada la etapa de Mejoras visuales.** Se preservó la UX 006-A/FIX-01:
+distribución, directo/preparado, cinco artículos/ingredientes, borrador completo,
+copia, cálculo backend y cancelación. Componentes compartidos sustituyen estilos
+genéricos duplicados; costos/precio/margen del listado usan datos API existentes.
+[Informe, archivos, limitaciones y checklist](mejoras-visuales/QENTE-UI-007.md).
+
+Solo sintaxis JS, HTML/DOM/IDs/importaciones/CSS/diff y comparación estática de
+payload/huella/resumen/cierre con HEAD. Sin servidor, pruebas funcionales/UI/E2E/
+suites, bases, commits, push ni despliegues. Sin cambios backend/API/reglas o
+otros módulos. Cambios previos conservados. UI-005/UI-006 y validaciones anteriores
+siguen pendientes; autorizar UI-007 no las acepta. No iniciar Compras, Ventas ni
+Reportes; Proveedores funcional permanece pausado.
+
+### Intervención previa UI-006 (aceptación pendiente)
+
+**QENTE-UI-006 — Adaptación visual de Inventario autorizada e implementada
+localmente. Detenerse para validación manual del propietario junto con ChatGPT.**
+Catálogo/indicadores/alertas, formulario por secciones, categorías, mermas,
+ajustes y Kardex adoptan UI-002/003/núcleo UI-004, con Recetas/Productos como
+referencia. Equivalencia y saldo posterior de vista previa quedan pendientes por
+falta de datos API; sin añadir fórmulas ni cambiar backend/API/BD/reglas.
+Informe/archivos/checklist: [QENTE-UI-006](mejoras-visuales/QENTE-UI-006.md).
+
+Solo comprobaciones estáticas: sintaxis JS, HTML/IDs/referencias/import map,
+CSS e imports y diff. Sin servidor, pruebas funcionales/UI/E2E/suites, bases,
+commits, push ni despliegues. Cambios anteriores conservados. UI-005 sigue
+pendiente de aceptación; autorizar UI-006 no la aprueba. Proveedores pausado;
+no iniciar Compras, Ventas ni Reportes. UI-007 fue autorizada posteriormente,
+según la continuidad vigente anterior.
+
+### Intervención previa UI-005 (aceptación pendiente)
+
+**QENTE-UI-005 — Adaptación visual de Productos autorizada e implementada
+localmente; detenerse para validación manual del propietario.** Catálogo, editor
+por secciones, presentaciones (cinco por página) y categorías comerciales (diez),
+componentes UI-002/003/núcleo UI-004 y Recetas/006-A como referencia. Overlay
+conservado, borradores/descartes, foco, cargas y procesamiento; sin cambios
+backend/API/BD/reglas ni otros módulos. Detalle, archivos, limitaciones y checklist:
+[QENTE-UI-005](mejoras-visuales/QENTE-UI-005.md).
+
+Solo comprobaciones estáticas: sintaxis de tres JS, HTML/IDs/referencias/import
+map, CSS y diff. Sin servidor, pruebas funcionales/UI/E2E/suites ni bases.
+Cambios documentales anteriores conservados. Sin commits, push o despliegues.
+Implementado no significa aprobado, validado visualmente ni publicado.
+Proveedores permanece pausado; no iniciar Compras, Ventas ni UI-007.
+UI-006 fue autorizada después, según la continuidad vigente anterior.
+Recetas/006-A sigue como referencia, no se ha modificado su editor.
+
+### Cierre documental previo de QENTE-007 (histórico conservado)
+
+**Estado real:** QENTE-007 y sus correcciones están implementados; el propietario
+manifestó que el módulo funciona, pero no confirmó aceptación integral de FIX-01,
+FIX-02 ni del complemento de artículos relacionados. Sus recorridos visuales,
+formularios, paginación de cinco, retorno/contexto y errores siguen pendientes
+de validación manual. FIX-01 corresponde a la corrección documentada originalmente
+como **QENTE-007-LAYOUT-01**; no son dos implementaciones distintas.
+
+**Evidencia y archivos:** implementación base, archivos y comprobación técnica
+SQLite `:memory:` en [QENTE-007](QENTE-007.md). FIX-01 modificó CSS propio y versión
+en HTML; FIX-02/complemento modificaron gestor/CSS de Proveedores y versiones de
+`admin.js`/`admin.html`, más informe y estado. En los fixes solo se hicieron
+comprobaciones estáticas/sintaxis; no pruebas UI/funcionales ni BD operativa.
+Incidencias visuales atendidas en código, no cerradas como aceptadas. Sin nuevos
+bloqueos técnicos conocidos; las incidencias históricas de §6 conservan su estado.
+
+**Este cierre es solo documental:** actualiza estado, informe de 007, plan,
+diseño y guía de continuidad; no modifica código, datos o infraestructura ni
+ejecuta pruebas adicionales. `git status --short` estaba limpio al iniciar el
+cierre: las modificaciones de implementación anteriores ya no aparecen como
+pendientes en el árbol. Esto no prueba publicación, despliegue ni aprobación.
+El agente no realizó commits, push ni despliegues; conservar las nuevas ediciones
+documentales. Preparado para `/clean`, sin ejecutar automáticamente la siguiente etapa.
 
 **QENTE-007-FIX-02:** integración visual/dinámica de Proveedores tomando Recetas
 como referencia. Ficha cohesionada, formularios por secciones y editor amplio con
@@ -45,7 +120,7 @@ Solo comprobaciones estáticas; sin pruebas funcionales/visuales/UI/E2E/suites,
 servidor, bases, commits, push o despliegues. **Pendiente de validación manual.**
 Se conservaron los cambios locales previos de UI-002/núcleo UI-004 sin descartarlos.
 
-**Decisión del propietario en UI-003:** UI-005/006/007 quedan **aplazadas** hasta
+**Decisión histórica del propietario en UI-003 (UI-005 reprogramada en este cierre):** UI-005/006/007 quedaban **aplazadas** hasta
 finalizar las funcionalidades principales. Homogeneización final posteriormente.
 Los nuevos módulos deben usar los componentes, plantillas, skeletons, notificaciones,
 estados y feedback compartidos desde su creación. Siguiente etapa: desarrollo
@@ -164,8 +239,13 @@ para dar aceptación integral por el propietario a todas las entregas.
 | [QENTE-UI-001](mejoras-visuales/QENTE-UI-001.md) | Diagnóstico, identidad/estándares y plan progresivo, solo documentación | Aprobado al autorizar UI-002 + núcleo visual UI-004; otras etapas requieren autorización |
 | [QENTE-UI-002](mejoras-visuales/QENTE-UI-002.md) | Base CSS optativa, consumidor acotado en Recetas | Local; validación manual pendiente |
 | [QENTE-UI-004](mejoras-visuales/QENTE-UI-004.md) | Solo núcleo visual y ocho plantillas documentadas | Parcial; sin controladores ni adopción integral |
-| [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) | Infraestructura dinámica y adopción mínima Recetas/toast | Local; validación manual pendiente; UI-005/006/007 aplazadas |
+| [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) | Infraestructura dinámica y adopción mínima Recetas/toast | Validación manual pendiente; UI-005 implementada después, UI-006/007 aplazadas |
+| [QENTE-UI-005](mejoras-visuales/QENTE-UI-005.md) | Productos, presentaciones y categorías comerciales adaptados localmente; comprobaciones estáticas | Autorizada/implementada, pendiente validación manual y aceptación; detenerse |
+| [QENTE-UI-006](mejoras-visuales/QENTE-UI-006.md) | Inventario/categorías/mermas/ajustes/Kardex adaptados localmente; solo comprobaciones estáticas | Autorizada/implementada; validación manual y aceptación pendientes; UI-007 autorizada después |
+| [QENTE-UI-007](mejoras-visuales/QENTE-UI-007.md) | Recetas consolidada sobre 006-A y componentes compartidos; solo comprobaciones estáticas | Autorizada/implementada; pendiente validación manual y aceptación, Mejoras visuales no cerrada |
 | [QENTE-007](QENTE-007.md) | Proveedores y catálogo referencial; migración/integridad aislada | Local; validación manual pendiente; sin Compras/Reportes |
+| QENTE-007-FIX-01 / LAYOUT-01 | Distribución/ancho, tablas y formularios | Implementado; validación visual pendiente |
+| QENTE-007-FIX-02 + complemento | Cohesión, editor único y artículos relacionados, páginas visuales de cinco | Implementado; validación manual pendiente; desarrollo funcional pausado |
 
 **Aprobaciones explícitas disponibles:** organización modular y separación
 producto/artículo; diseño futuro documentado en 003-A; conservar SQLite y
@@ -308,10 +388,12 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-007 por el propietario y confirmación
-de aceptación/correcciones; también siguen pendientes las aceptaciones visuales previas.
-No iniciar Compras/QENTE-008 ni definir valoración automáticamente.
-No ejecutar UI-005/006/007: aplazadas hasta funcionalidades principales completas.
+**Próxima acción:** validación manual de QENTE-UI-007 por el propietario junto
+con ChatGPT, siguiendo su informe. UI-005/UI-006 conservan su aceptación pendiente.
+Alcance UI-007 autorizado e implementado localmente; Mejoras visuales no cerrada;
+no iniciar otra intervención. Proveedores queda pausado y sus
+validaciones manuales no se dan por aprobadas. No iniciar Compras/QENTE-008,
+Ventas ni definir valoración. No iniciar Reportes ni otra intervención automáticamente.
 No ejecutar ninguna implementación del plan automáticamente. FIX-01 y aspectos
 funcionales anteriores sin aceptación expresa conservan su validación manual
 pendiente; 006-A se toma como referencia visual confirmada. No implementar Ventas ni

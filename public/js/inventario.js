@@ -2,9 +2,10 @@
  * QENTE-004-B — Insumos. La API es la única fuente de estados e indicadores.
  */
 import { apiInventario } from './api.js?v=qente-004-c';
-import './movimientos.js?v=qente-ui-003';
+import './movimientos.js?v=qente-ui-006';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { toast } from './util.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 const porId = (id) => document.getElementById(id);
 const tabla = porId('inventario-filas');
@@ -21,9 +22,9 @@ const campo = (nombre) => formulario.elements.namedItem(nombre);
 const cantidades = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
 const dinero = (v) => v === null ? 'Desconocido' : `S/ ${cantidades.format(v)}`;
 const ESTADOS = {
-  en_stock: { texto: 'En stock', clase: 'inventario-tone-green' },
-  stock_bajo: { texto: 'Stock bajo', clase: 'inventario-tone-yellow' },
-  sin_stock: { texto: 'Sin stock', clase: 'inventario-tone-red' },
+  en_stock: { texto: '✓ Stock suficiente', clase: 'q-tono--exito' },
+  stock_bajo: { texto: '! Stock bajo', clase: 'q-tono--advertencia' },
+  sin_stock: { texto: '— Sin stock', clase: 'q-tono--error' },
 };
 let pagina = 1;
 let paginas = 1;
@@ -37,6 +38,19 @@ let guardando = false;
 let temporizadorBusqueda;
 let claveAlta, solicitudAlta;
 let unidadOriginal;
+let abriendo = false;
+let borradorInicial = '';
+let limpiarCargas = () => {};
+const indicadores = ['inventario-total', 'inventario-en-stock', 'inventario-stock-bajo', 'inventario-sin-stock'];
+const borrador = () => JSON.stringify([...formulario.elements]
+  .filter((e) => e.name && !e.disabled).map((e) => [e.name, e.value]));
+// Adopción limitada al módulo, sin tocar controles de otras pantallas.
+document.querySelectorAll('#modulo-inventario input, #modulo-inventario select, #modulo-inventario textarea')
+  .forEach((e) => e.classList.add('q-control'));
+document.querySelectorAll('#modulo-inventario button').forEach((e) => {
+  e.classList.add('q-btn');
+  if (e.type === 'submit') e.classList.add('q-btn--principal');
+});
 document.addEventListener('qente:inventario-actualizado', () => cargarInventario());
 
 function mensajeError(error) {
@@ -84,19 +98,23 @@ document.addEventListener('qente:categorias-actualizadas', async (evento) => {
   } catch (e) { mostrarError(errorVista, mensajeError(e)); }
 });
 
-function mensajeTabla(texto) {
+function mensajeTabla(texto, tipo = 'sin-coincidencias', accion = nuevaBusqueda, textoAccion = 'Reintentar') {
   const fila = document.createElement('tr');
   const celda = document.createElement('td');
   celda.colSpan = 8;
   celda.className = 'inventario-empty-cell';
-  celda.textContent = texto;
+  celda.append(crearEstado(tipo, { mensaje: texto, accion, textoAccion }));
   fila.append(celda);
   tabla.replaceChildren(fila);
 }
 
 function renderizarFilas(datos) {
   if (!datos.length) {
-    mensajeTabla('No hay artículos para esta búsqueda. Puedes agregar un artículo o cambiar los filtros.');
+    const filtrado = busqueda.value.trim() || categoria.value || estadoStock.value || porId('inventario-actividad').value !== 'todos';
+    mensajeTabla(filtrado ? 'Prueba otra búsqueda o limpia los filtros.' : 'Agrega un artículo para comenzar.',
+      filtrado ? 'sin-coincidencias' : 'vacio',
+      () => porId(filtrado ? 'inventario-limpiar' : 'inventario-agregar').click(),
+      filtrado ? 'Limpiar filtros' : 'Agregar artículo');
     return;
   }
   const filas = datos.map((insumo) => {
@@ -108,16 +126,19 @@ function renderizarFilas(datos) {
     dato('stock-minimo').textContent = `${cantidades.format(insumo.stock_minimo)} ${insumo.unidad_abreviatura}`;
     dato('costo').textContent = `${dinero(insumo.costo_unitario)} por ${insumo.unidad_abreviatura}`;
     dato('valor').textContent = dinero(insumo.valor_existencias);
+    ['stock-actual', 'stock-minimo', 'costo', 'valor'].forEach((n) => dato(n).classList.add('q-cifras'));
     const estado = ESTADOS[insumo.estado_stock];
     dato('estado').textContent = estado.texto;
     dato('estado').classList.add(estado.clase);
     if (!insumo.estado) {
       fila.classList.add('inventario-inactivo');
-      dato('estado').textContent = 'Inactivo';
+      dato('estado').className = 'q-estado q-tono--neutral';
+      dato('estado').textContent = '— Inactivo';
       fila.querySelector('[data-accion="editar"]').disabled = true;
       const reactivar = fila.querySelector('[data-accion="desactivar"]');
       reactivar.dataset.accion = 'reactivar';
       reactivar.textContent = 'Reactivar';
+      reactivar.classList.replace('q-btn--destructivo', 'q-btn--reactivar');
       reactivar.title = 'Reactivar artículo';
       reactivar.setAttribute('aria-label', 'Reactivar artículo');
     }
@@ -134,10 +155,12 @@ function renderizarResumen(datos) {
   porId('inventario-total').textContent = datos.indicadores.total;
   porId('inventario-en-stock').textContent = datos.indicadores.en_stock;
   porId('inventario-stock-bajo').textContent = datos.indicadores.stock_bajo;
+  porId('inventario-sin-stock').textContent = datos.indicadores.sin_stock;
   const alertas = datos.alertas.map((alerta) => {
     const fila = document.createElement('li');
     const icono = document.createElement('span');
-    icono.className = `inventario-alert-dot ${ESTADOS[alerta.estado_stock].clase}`;
+    icono.className = `q-estado ${ESTADOS[alerta.estado_stock].clase}`;
+    icono.textContent = '!';
     icono.setAttribute('aria-hidden', 'true');
     const contenido = document.createElement('span');
     contenido.textContent = alerta.nombre;
@@ -161,7 +184,16 @@ export async function cargarInventario() {
   peticionActual = new AbortController();
   const { signal } = peticionActual;
   mostrarError(errorVista, '');
-  mensajeTabla('Cargando artículos…');
+  limpiarCargas();
+  const limpiezas = [iniciarCarga(porId('inventario-carga'), { tipo: 'tabla', filas: 5, columnas: 8 }),
+    ...indicadores.map((id) => iniciarCarga(porId(id), { tipo: 'valor' }))];
+  const alertaCarga = document.createElement('li');
+  porId('inventario-alertas').replaceChildren(alertaCarga);
+  limpiezas.push(iniciarCarga(alertaCarga, { tipo: 'listado', filas: 3 }));
+  const finalizar = () => limpiezas.forEach((limpiar) => limpiar());
+  limpiarCargas = finalizar;
+  porId('inventario-tabla-contenedor').classList.add('oculto');
+  porId('inventario-registros').textContent = 'Cargando artículos…';
   porId('inventario-anterior').disabled = true;
   porId('inventario-siguiente').disabled = true;
   const params = { pagina, limite: 10 };
@@ -178,20 +210,26 @@ export async function cargarInventario() {
     paginas = lista.paginas;
     renderizarFilas(lista.datos);
     renderizarResumen(resumen);
-    porId('inventario-registros').textContent = `Registros: ${lista.total}`;
+    porId('inventario-tabla-contenedor').dataset.qEstado = 'disponible';
+    porId('inventario-registros').textContent = lista.total
+      ? `${(pagina - 1) * 10 + 1}–${(pagina - 1) * 10 + lista.datos.length} de ${lista.total} registros`
+      : '0 registros';
     porId('inventario-pagina').textContent = `Página ${pagina} de ${paginas}`;
     porId('inventario-anterior').disabled = pagina <= 1;
     porId('inventario-siguiente').disabled = pagina >= paginas;
   } catch (error) {
     if (actual !== version || error.name === 'AbortError') return;
     mostrarError(errorVista, mensajeError(error));
-    mensajeTabla('No se pudieron cargar los artículos.');
-    ['inventario-total', 'inventario-en-stock', 'inventario-stock-bajo'].forEach((id) => { porId(id).textContent = '—'; });
+    mensajeTabla('No se pudieron cargar los artículos.', 'conexion', cargarInventario, 'Reintentar lectura');
+    indicadores.forEach((id) => { porId(id).textContent = '—'; });
     porId('inventario-registros').textContent = 'Registros: —';
     porId('inventario-pagina').textContent = 'Página —';
     const aviso = document.createElement('li');
     aviso.textContent = 'No se pudieron cargar las alertas.';
     porId('inventario-alertas').replaceChildren(aviso);
+  } finally {
+    finalizar();
+    if (actual === version) porId('inventario-tabla-contenedor').classList.remove('oculto');
   }
 }
 
@@ -201,12 +239,22 @@ function nuevaBusqueda() {
   cargarInventario();
 }
 busqueda.addEventListener('input', () => {
+  version++;
+  peticionActual?.abort();
+  limpiarCargas();
   clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(nuevaBusqueda, 300);
 });
 categoria.addEventListener('change', nuevaBusqueda);
 estadoStock.addEventListener('change', nuevaBusqueda);
 porId('inventario-actividad').addEventListener('change', nuevaBusqueda);
+porId('inventario-limpiar').addEventListener('click', () => {
+  busqueda.value = '';
+  categoria.value = '';
+  estadoStock.value = '';
+  porId('inventario-actividad').value = 'todos';
+  nuevaBusqueda();
+});
 porId('inventario-toggle-filtros').addEventListener('click', (evento) => {
   const oculto = porId('inventario-filtros').classList.toggle('oculto');
   evento.currentTarget.setAttribute('aria-expanded', String(!oculto));
@@ -219,6 +267,9 @@ porId('inventario-siguiente').addEventListener('click', () => {
 });
 
 async function abrirFormulario(id = null) {
+  if (abriendo || guardando || modal.open) return;
+  abriendo = true;
+  try {
   await cargarCatalogos();
   const insumo = id ? await apiInventario.obtener(id) : null;
   if (porId('modulo-inventario').classList.contains('oculto')) return;
@@ -233,7 +284,10 @@ async function abrirFormulario(id = null) {
   campo('stock_inicial').disabled = Boolean(id);
   campo('stock_inicial').required = !id;
   porId('insumo-stock-label').textContent = id ? 'Stock actual (solo lectura)' : 'Stock inicial *';
-  porId('inventario-modal-titulo').textContent = id ? 'Editar artículo' : 'Agregar artículo';
+  porId('inventario-modal-titulo').textContent = id ? `Editar · ${insumo.nombre}` : 'Agregar artículo';
+  porId('inventario-form-estado').textContent = id
+    ? `${insumo.estado ? 'Artículo activo' : 'Artículo inactivo'}. La baja y reactivación se gestionan desde el listado; la edición no ajusta existencias.`
+    : 'El artículo se registrará activo. El stock inicial se conserva como movimiento.';
   guardar.textContent = id ? 'Guardar cambios' : 'Guardar artículo';
   if (insumo) {
     ['nombre', 'categoria_id', 'unidad_medida_id', 'stock_minimo', 'costo_unitario', 'descripcion']
@@ -241,15 +295,18 @@ async function abrirFormulario(id = null) {
     campo('stock_inicial').value = insumo.stock_actual;
   }
   actualizarEtiquetaCosto();
+  borradorInicial = borrador();
   if (!modal.open) modal.showModal();
+  campo('nombre').focus();
+  } finally { abriendo = false; }
 }
 
 porId('inventario-agregar').addEventListener('click', async (evento) => {
   const boton = evento.currentTarget;
-  boton.disabled = true;
+  const restaurar = ocuparBoton(boton, 'Abriendo…');
   try { await abrirFormulario(); }
   catch (error) { mostrarError(errorVista, mensajeError(error)); }
-  finally { boton.disabled = false; }
+  finally { restaurar(); }
 });
 
 tabla.addEventListener('click', async (evento) => {
@@ -258,7 +315,7 @@ tabla.addEventListener('click', async (evento) => {
   const id = Number(boton.dataset.id);
   if (boton.dataset.accion === 'desactivar' &&
       !confirm(`¿Desactivar "${boton.dataset.nombre}"? Se conservará el registro y dejará de aparecer en el inventario activo.`)) return;
-  boton.disabled = true;
+  const restaurar = ocuparBoton(boton);
   try {
     if (boton.dataset.accion === 'editar') await abrirFormulario(id);
     else {
@@ -267,17 +324,23 @@ tabla.addEventListener('click', async (evento) => {
       else await apiInventario.desactivar(id);
       toast(reactivar ? 'Artículo reactivado.' : 'Artículo desactivado.', 'exito');
       await cargarInventario();
+      enfocarFila(id);
     }
   } catch (error) { mostrarError(errorVista, mensajeError(error)); }
-  finally { boton.disabled = false; }
+  finally { restaurar(); }
 });
 
 function cerrarFormulario() {
-  if (!guardando) modal.close();
+  if (!guardando && (borrador() === borradorInicial || confirm('¿Descartar los cambios sin guardar del artículo?'))) modal.close();
+}
+function enfocarFila(id) {
+  if (document.querySelector('dialog[open]') || porId('modulo-inventario').classList.contains('oculto')) return;
+  const botones = [...tabla.querySelectorAll(`[data-id="${Number(id)}"]`)];
+  (botones.find((e) => !e.disabled) || porId('inventario-agregar')).focus();
 }
 porId('inventario-cerrar').addEventListener('click', cerrarFormulario);
 porId('inventario-cancelar').addEventListener('click', cerrarFormulario);
-modal.addEventListener('cancel', (evento) => { if (guardando) evento.preventDefault(); });
+modal.addEventListener('cancel', (evento) => { evento.preventDefault(); cerrarFormulario(); });
 formulario.addEventListener('input', (evento) => evento.target.setCustomValidity?.(''));
 formulario.addEventListener('change', (evento) => evento.target.setCustomValidity?.(''));
 
@@ -302,8 +365,9 @@ formulario.addEventListener('submit', async (evento) => {
     datos.clave_operacion = claveAlta;
   }
   guardando = true;
-  guardar.disabled = true;
-  guardar.textContent = 'Guardando…';
+  const restaurar = ocuparBoton(guardar, 'Guardando…');
+  const controles = [...formulario.querySelectorAll('input,select,textarea')].map((e) => [e, e.disabled]);
+  controles.forEach(([e]) => { e.disabled = true; });
   formulario.setAttribute('aria-busy', 'true');
   mostrarError(errorFormulario, '');
   try {
@@ -313,7 +377,9 @@ formulario.addEventListener('submit', async (evento) => {
     toast(idEdicion ? 'Artículo actualizado.' : 'Artículo registrado.', 'exito');
     if (!idEdicion) pagina = 1;
     await cargarInventario();
+    enfocarFila(idEdicion);
   } catch (error) {
+    controles.forEach(([e, disabled]) => { e.disabled = disabled; });
     mostrarError(errorFormulario, mensajeError(error));
     Object.entries(error.datos?.campos || {}).forEach(([nombre, mensaje]) => {
       campo(nombre)?.setCustomValidity(mensaje);
@@ -321,8 +387,8 @@ formulario.addEventListener('submit', async (evento) => {
     formulario.reportValidity();
   } finally {
     guardando = false;
-    guardar.disabled = false;
-    guardar.textContent = idEdicion ? 'Guardar cambios' : 'Guardar artículo';
+    restaurar();
+    controles.forEach(([e, disabled]) => { e.disabled = disabled; });
     formulario.removeAttribute('aria-busy');
   }
 });

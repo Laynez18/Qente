@@ -24,8 +24,16 @@ automáticamente la vitrina en punto de venta ni inventario.
   [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) añade skeletons, feedback,
   estados de contenido, movimiento y toast administrativo compatible. Nuevos módulos
   deben adoptar estos estándares/plantillas desde su creación, sin duplicarlos.
-  UI-005/006/007 aplazadas hasta terminar funcionalidades principales; homogeneización
-  final después. Siguiente etapa funcional: Proveedores, no iniciar sin alcance.
+  Actualización al cierre de QENTE-007/FIX-01/FIX-02: Proveedores funcional pausado;
+   UI-005 — Adaptación visual de Productos posteriormente autorizada e implementada
+   localmente; [informe](mejoras-visuales/QENTE-UI-005.md). Esperar validación manual
+   del propietario. UI-006 posteriormente autorizada e implementada localmente;
+   [informe](mejoras-visuales/QENTE-UI-006.md). Esperar validación manual de ambas;
+   UI-007 posteriormente autorizada e implementada localmente, preservando 006-A;
+   [informe](mejoras-visuales/QENTE-UI-007.md). Esperar validación manual y aceptación;
+   Mejoras visuales no está cerrada ni aprobada. No iniciar otra intervención ni Reportes.
+  No iniciar Compras ni Ventas. Esta decisión sustituye la secuencia histórica
+  de completar funcionalidades antes de UI-005; consultar estado/plan vigentes.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.

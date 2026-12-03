@@ -1,5 +1,6 @@
 import { apiInventario } from './api.js?v=qente-004-c';
 import { toast } from './util.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
 
 const $ = (id) => document.getElementById(id);
 const form = $('movimiento-form'), modal = $('movimiento-modal');
@@ -12,6 +13,10 @@ const tipos = { stock_inicial: 'Stock inicial', saldo_apertura: 'Saldo de apertu
   salida: 'Salida', ajuste_positivo: 'Ajuste positivo', ajuste_negativo: 'Ajuste negativo', merma: 'Merma' };
 let articulos = [], catalogo = [], esMerma = false, guardando = false;
 let clave, solicitudAnterior;
+let versionApertura = 0, cargandoMovimiento = false;
+let finalizarMovimiento = () => {};
+let borradorInicial = '';
+const borrador = () => JSON.stringify([...new FormData(form)]);
 function error(id, mensaje = '') {
   $(id).textContent = mensaje;
   $(id).classList.toggle('oculto', !mensaje);
@@ -44,11 +49,30 @@ function estimar() {
     if (Number.isFinite(total)) texto = `Costo estimado ${esMerma ? 'de la pérdida' : 'del ajuste'}: ${dinero(total)}`;
   }
   $('mov-costo').textContent = `${texto}. Vista orientativa; el servidor valida y conserva el costo al confirmar.`;
+  const entrada = !esMerma && campo('tipo').value === 'ajuste_positivo';
+  const consecuencias = $('mov-consecuencia').closest('section');
+  consecuencias.classList.toggle('q-tono--exito', entrada);
+  consecuencias.classList.toggle('q-tono--error', !entrada);
+  $('mov-consecuencia').textContent = esMerma
+    ? '↓ Merma: descontará existencias del artículo seleccionado y registrará una pérdida con su motivo. No puede deshacerse desde el historial.'
+    : entrada ? '↑ Ajuste positivo: aumentará las existencias y conservará un movimiento con su motivo.'
+      : '↓ Ajuste negativo: descontará existencias y conservará un movimiento con su motivo.';
 }
 async function abrir(merma) {
+  if (guardando || cargandoMovimiento || modal.open && !form.classList.contains('oculto')) return;
+  const actual = ++versionApertura;
+  cargandoMovimiento = true;
+  esMerma = merma;
+  $('movimiento-titulo').textContent = merma ? 'Registrar merma' : 'Ajustar existencias';
+  form.classList.add('oculto');
+  error('mov-error');
+  if (!modal.open) modal.showModal();
+  const finalizar = iniciarCarga($('movimiento-carga'), { tipo: 'formulario', filas: 4 });
+  finalizarMovimiento = finalizar;
   error('inventario-error');
   try {
     const [lista, datos] = await Promise.all([apiInventario.selector(), apiInventario.catalogos()]);
+    if (actual !== versionApertura) return;
     articulos = lista; catalogo = datos.unidades;
     esMerma = merma;
     form.reset(); clave = null; solicitudAnterior = null;
@@ -61,19 +85,40 @@ async function abrir(merma) {
     $('mov-motivo-ajuste').classList.toggle('oculto', merma);
     campo('motivo_ajuste').required = !merma;
     actualizarArticulo();
-    if (!modal.open) modal.showModal();
-  } catch (e) { error('inventario-error', e.message); }
+    borradorInicial = borrador();
+    form.classList.remove('oculto');
+    campo('insumo_id').focus();
+  } catch (e) {
+    if (actual === versionApertura) $('movimiento-carga').replaceChildren(crearEstado('conexion', {
+      mensaje: e.status ? e.message : 'No se pudo cargar el formulario.',
+      accion: () => abrir(merma), textoAccion: 'Reintentar lectura',
+    }));
+  } finally {
+    finalizar();
+    if (actual === versionApertura) cargandoMovimiento = false;
+  }
 }
 $('inventario-merma').addEventListener('click', () => abrir(true));
 $('inventario-ajuste').addEventListener('click', () => abrir(false));
 campo('insumo_id').addEventListener('change', actualizarArticulo);
 campo('unidad_medida_id').addEventListener('change', estimar);
 campo('cantidad').addEventListener('input', estimar);
-$('mov-cancelar').addEventListener('click', () => { if (!guardando) modal.close(); });
-modal.addEventListener('cancel', (e) => { if (guardando) e.preventDefault(); });
+campo('tipo').addEventListener('change', estimar);
+function cerrarMovimiento() {
+  if (guardando) return;
+  if (!form.classList.contains('oculto') && borrador() !== borradorInicial
+    && !confirm('¿Descartar el movimiento sin registrar? No se modificarán las existencias.')) return;
+  versionApertura++;
+  finalizarMovimiento();
+  cargandoMovimiento = false;
+  modal.close();
+}
+$('mov-cancelar').addEventListener('click', cerrarMovimiento);
+$('movimiento-cerrar').addEventListener('click', cerrarMovimiento);
+modal.addEventListener('cancel', (e) => { e.preventDefault(); cerrarMovimiento(); });
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (guardando || !form.reportValidity()) return;
+  if (guardando || cargandoMovimiento || form.classList.contains('oculto') || !form.reportValidity()) return;
   const datos = { insumo_id: Number(campo('insumo_id').value),
     tipo: esMerma ? 'merma' : campo('tipo').value,
     cantidad: Number(campo('cantidad').value), unidad_medida_id: Number(campo('unidad_medida_id').value),
@@ -85,6 +130,9 @@ form.addEventListener('submit', async (e) => {
   if (solicitud !== solicitudAnterior) { clave = crypto.randomUUID(); solicitudAnterior = solicitud; }
   datos.clave_operacion = clave;
   guardando = true;
+  $('movimiento-cerrar').disabled = true;
+  const restaurar = ocuparBoton($('mov-guardar'), 'Registrando…');
+  form.setAttribute('aria-busy', 'true');
   // Bloquear cambios mientras la solicitud está en vuelo.
   [...form.elements].forEach((el) => { el.disabled = true; });
   error('mov-error');
@@ -96,12 +144,19 @@ form.addEventListener('submit', async (e) => {
   } catch (e) { error('mov-error', e.message); }
   finally {
     guardando = false;
+    $('movimiento-cerrar').disabled = false;
     [...form.elements].forEach((el) => { el.disabled = false; });
+    restaurar();
+    form.removeAttribute('aria-busy');
   }
 });
 
 let pagina = 1, paginas = 1, version = 0;
+let abriendoHistorial = false;
+let finalizarHistorial = () => {};
 const historial = $('historial-modal'), filtros = $('historial-filtros');
+const tonoMovimiento = (tipo) => ['stock_inicial', 'saldo_apertura', 'entrada', 'ajuste_positivo'].includes(tipo)
+  ? { tono: 'exito', signo: '↑ Entrada' } : { tono: tipo === 'merma' ? 'error' : 'advertencia', signo: '↓ Salida' };
 async function cargarHistorial() {
   const actual = ++version;
   const params = Object.fromEntries([...new FormData(filtros)].filter(([, v]) => v));
@@ -110,6 +165,11 @@ async function cargarHistorial() {
   $('historial-anterior').disabled = true;
   $('historial-siguiente').disabled = true;
   $('historial-filas').replaceChildren();
+  $('historial-pagina').textContent = 'Cargando movimientos…';
+  finalizarHistorial();
+  const finalizar = iniciarCarga($('historial-carga'), { tipo: 'tabla', filas: 5, columnas: 8 });
+  finalizarHistorial = finalizar;
+  $('historial-filas').closest('.q-tabla-contenedor').classList.add('oculto');
   try {
     const lista = await apiInventario.movimientos(params);
     if (actual !== version) return;
@@ -123,21 +183,46 @@ async function cargarHistorial() {
         m.usuario, `${m.motivo}${m.observacion ? ` · ${m.observacion}` : ''}`].forEach((texto) => {
         const td = document.createElement('td'); td.textContent = texto; tr.append(td);
       });
+      const tipo = tonoMovimiento(m.tipo);
+      const etiqueta = document.createElement('span');
+      etiqueta.className = `q-estado q-tono--${tipo.tono}`;
+      etiqueta.textContent = `${tipo.signo} · ${tipos[m.tipo] || m.tipo}`;
+      const origen = document.createElement('small');
+      origen.className = 'q-ayuda';
+      origen.textContent = `Origen: ${m.origen}`;
+      tr.cells[1].replaceChildren(etiqueta, origen);
+      [3, 4, 5].forEach((n) => tr.cells[n].classList.add('q-cifras'));
+      tr.cells[4].textContent = `Anterior: ${cantidad(m.stock_anterior)} → Posterior: ${cantidad(m.stock_resultante)} ${m.unidad_base}`;
       return tr;
     });
     if (!filas.length) {
       const tr = document.createElement('tr'), td = document.createElement('td');
-      td.colSpan = 8; td.textContent = 'No hay movimientos para estos filtros.'; tr.append(td); filas.push(tr);
+      td.colSpan = 8;
+      td.append(crearEstado('vacio', { mensaje: 'No hay movimientos para estos filtros. Prueba otro período o limpia los filtros.' }));
+      tr.append(td); filas.push(tr);
     }
     $('historial-filas').replaceChildren(...filas);
     $('historial-pagina').textContent = `Página ${pagina} de ${paginas} · ${lista.total} registros`;
     $('historial-anterior').disabled = pagina <= 1;
     $('historial-siguiente').disabled = pagina >= paginas;
   } catch (e) {
-    if (actual === version) { error('historial-error', e.message); $('historial-pagina').textContent = 'Sin datos disponibles'; }
+    if (actual === version) {
+      error('historial-error', e.message);
+      $('historial-pagina').textContent = 'Sin datos disponibles';
+      $('historial-carga').replaceChildren(crearEstado('conexion', { mensaje: 'No se pudo cargar el Kardex.',
+        accion: cargarHistorial, textoAccion: 'Reintentar lectura', anunciar: false }));
+    }
+  } finally {
+    finalizar();
+    if (actual === version && !$('historial-carga').childElementCount) {
+      $('historial-filas').closest('.q-tabla-contenedor').classList.remove('oculto');
+    }
   }
 }
 $('inventario-historial').addEventListener('click', async () => {
+  if (abriendoHistorial || historial.open) return;
+  abriendoHistorial = true;
+  const restaurar = ocuparBoton($('inventario-historial'), 'Abriendo…');
   try {
     const lista = await apiInventario.selector(true);
     $('historial-articulo').replaceChildren(new Option('Todos', ''),
@@ -146,8 +231,11 @@ $('inventario-historial').addEventListener('click', async () => {
     if (!historial.open) historial.showModal();
     await cargarHistorial();
   } catch (e) { error('inventario-error', e.message); }
+  finally { abriendoHistorial = false; restaurar(); }
 });
 filtros.addEventListener('submit', (e) => { e.preventDefault(); pagina = 1; cargarHistorial(); });
 $('historial-anterior').addEventListener('click', () => { if (pagina > 1) { pagina--; cargarHistorial(); } });
 $('historial-siguiente').addEventListener('click', () => { if (pagina < paginas) { pagina++; cargarHistorial(); } });
+$('historial-limpiar').addEventListener('click', () => { filtros.reset(); pagina = 1; cargarHistorial(); });
 $('historial-cerrar').addEventListener('click', () => historial.close());
+historial.addEventListener('close', () => { version++; finalizarHistorial(); });

@@ -15,8 +15,9 @@
   <link rel="stylesheet" href="/css/admin.css?v=qente-003-a">
   <link rel="stylesheet" href="/css/inventario.css?v=qente-006">
   <link rel="stylesheet" href="/css/admin-componentes.css?v=qente-ui-003">
-  <link rel="stylesheet" href="/css/productos.css?v=qente-005-c">
-  <link rel="stylesheet" href="/css/recetas.css?v=qente-ui-002">
+  <link rel="stylesheet" href="/css/productos.css?v=qente-ui-005">
+  <link rel="stylesheet" href="/css/inventario-ui.css?v=qente-ui-006">
+  <link rel="stylesheet" href="/css/recetas.css?v=qente-ui-007">
   <link rel="stylesheet" href="/css/proveedores.css?v=qente-007-fix-02">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
@@ -212,29 +213,29 @@
         </div>
 
         <!-- Catálogo comercial único, reubicado desde Dashboard. -->
-        <section id="modulo-productos" class="inventario productos-comerciales oculto" data-admin-modulo aria-label="Productos">
-          <header class="inventario-header">
-            <p>Administra la carta comercial, sus precios, imágenes y disponibilidad.</p>
+        <section id="modulo-productos" class="inventario productos-comerciales q-ui oculto" data-admin-modulo aria-label="Productos">
+          <header class="q-encabezado">
+            <div class="q-encabezado__identidad"><h2 class="q-encabezado__titulo">Catálogo comercial</h2><p class="q-encabezado__descripcion">Productos, presentaciones y precios de tu carta.</p></div>
             <div class="productos-header-actions">
-              <button type="button" class="inventario-secondary" id="productos-gestionar-categorias">Gestionar categorías</button>
-              <button type="button" class="inventario-primary" id="btn-nuevo-producto">+ Agregar producto</button>
+              <button type="button" class="q-btn" id="productos-gestionar-categorias">Gestionar categorías</button>
+              <button type="button" class="q-btn q-btn--principal" id="btn-nuevo-producto">+ Agregar producto</button>
             </div>
           </header>
           <p id="productos-pendiente" class="inventario-note">Configura las recetas y vinculaciones con Inventario desde cada presentación. No se descuentan existencias.</p>
           <p id="productos-error" class="inventario-error oculto" role="alert"></p>
-          <div class="inventario-stats">
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg></span>
-              <div><h2>Productos registrados</h2><strong id="productos-total">—</strong></div>
+          <div class="q-indicadores productos-indicadores">
+            <article class="q-indicador">
+              <span class="q-indicador__icono"><svg class="admin-icon" aria-hidden="true"><use href="#icon-productos"></use></svg></span>
+              <div><h3 class="q-indicador__etiqueta">Productos registrados</h3><strong class="q-indicador__valor" id="productos-total">—</strong><small class="q-indicador__ayuda">Activos e inactivos · global</small></div>
             </article>
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span>
-              <div><h2>Presentaciones activas</h2><strong id="productos-total-presentaciones">—</strong><small>Todos los productos registrados</small></div>
+            <article class="q-indicador q-tono--info">
+              <span class="q-indicador__icono"><svg class="admin-icon" aria-hidden="true"><use href="#icon-recetas"></use></svg></span>
+              <div><h3 class="q-indicador__etiqueta">Presentaciones activas</h3><strong class="q-indicador__valor" id="productos-total-presentaciones">—</strong><small class="q-indicador__ayuda">Todos los productos registrados · global</small></div>
             </article>
           </div>
         <section id="vista-productos">
-          <div class="inventario-card inventario-list">
-            <div class="inventario-toolbar productos-toolbar">
+          <div class="q-panel inventario-list">
+            <div class="q-filtros productos-toolbar">
               <div class="inventario-search">
                 <label for="productos-busqueda">Buscar por nombre</label>
                 <input type="search" id="productos-busqueda" placeholder="Buscar producto…">
@@ -261,15 +262,15 @@
                   <option value="">Todas las presentaciones</option><option value="unica">Presentación única</option><option value="multiples">Presentaciones múltiples</option>
                 </select>
               </div>
-              <button type="button" class="inventario-secondary" id="productos-limpiar">Limpiar filtros</button>
+              <button type="button" class="q-btn" id="productos-limpiar">Limpiar filtros</button>
             </div>
-            <div class="inventario-table-wrap" id="tabla-productos"></div>
+            <div class="q-tabla-contenedor q-contenido" id="tabla-productos" role="region" aria-label="Catálogo de productos" tabindex="0"></div>
             <footer class="inventario-list__footer">
               <span id="productos-resultados" role="status">Sin datos cargados.</span>
-              <nav class="inventario-pagination" aria-label="Paginación de productos">
-                <button type="button" id="productos-anterior" disabled>Anterior</button>
+              <nav class="q-paginacion" aria-label="Paginación de productos">
+                <button type="button" class="q-btn" id="productos-anterior" disabled>Anterior</button>
                 <span id="productos-numeros" class="productos-page-numbers"></span>
-                <button type="button" id="productos-siguiente" disabled>Siguiente</button>
+                <button type="button" class="q-btn" id="productos-siguiente" disabled>Siguiente</button>
               </nav>
             </footer>
           </div>
@@ -291,39 +292,39 @@
         </section>
         </section>
 
-        <section id="modulo-inventario" class="inventario oculto" data-admin-modulo aria-label="Inventario">
-          <header class="inventario-header">
-            <p>Administra los artículos físicos y existencias de la cafetería.</p>
+        <section id="modulo-inventario" class="inventario inventario-visual q-ui oculto" data-admin-modulo aria-label="Inventario">
+          <header class="q-encabezado">
+            <div class="q-encabezado__identidad"><h2 class="q-encabezado__titulo">Artículos y existencias</h2><p class="q-encabezado__descripcion">Control físico, movimientos y alertas de la cafetería.</p></div>
             <div class="productos-header-actions">
-              <button type="button" class="inventario-secondary" id="inventario-gestionar-categorias">Gestionar categorías</button>
-              <button type="button" class="inventario-primary" id="inventario-agregar">+ Agregar artículo</button>
+              <button type="button" class="q-btn" id="inventario-gestionar-categorias">Gestionar categorías</button>
+              <button type="button" class="q-btn q-btn--principal" id="inventario-agregar">+ Agregar artículo</button>
             </div>
           </header>
-          <p class="inventario-note">Los artículos de inventario y la carta comercial tienen responsabilidades distintas. Su vinculación está pendiente.</p>
+          <p class="q-ayuda">Artículos físicos independientes de la carta comercial. Las composiciones se gestionan por presentación en Recetas; este módulo conserva el control de existencias.</p>
           <p id="inventario-error" role="alert" class="inventario-error oculto"></p>
 
-          <div class="inventario-stats" aria-label="Indicadores de inventario">
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
-              <div><h2>Total de artículos activos</h2><strong id="inventario-total">—</strong></div>
+          <div class="q-indicadores q-indicadores--cuatro" aria-label="Indicadores globales de artículos activos">
+            <article class="q-indicador">
+              <span class="q-indicador__icono"><svg class="admin-icon" aria-hidden="true"><use href="#icon-inventario"></use></svg></span>
+              <div><h3 class="q-indicador__etiqueta">Artículos activos</h3><strong class="q-indicador__valor" id="inventario-total">—</strong><small class="q-indicador__ayuda">Total global</small></div>
             </article>
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon inventario-tone-green"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
-              <div><h2>Stock en buen estado</h2><strong id="inventario-en-stock">—</strong></div>
+            <article class="q-indicador q-tono--exito">
+              <span class="q-indicador__icono" aria-hidden="true">✓</span>
+              <div><h3 class="q-indicador__etiqueta">Stock suficiente</h3><strong class="q-indicador__valor" id="inventario-en-stock">—</strong><small class="q-indicador__ayuda">Según estado del servidor</small></div>
             </article>
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon inventario-tone-yellow"><svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2L12 3ZM12 9v5m0 3h.01"/></svg></span>
-              <div><h2>Stock bajo</h2><strong id="inventario-stock-bajo">—</strong></div>
+            <article class="q-indicador q-tono--advertencia">
+              <span class="q-indicador__icono" aria-hidden="true">!</span>
+              <div><h3 class="q-indicador__etiqueta">Stock bajo</h3><strong class="q-indicador__valor" id="inventario-stock-bajo">—</strong><small class="q-indicador__ayuda">Requieren atención</small></div>
             </article>
-            <article class="inventario-stat">
-              <span class="inventario-stat__icon"><svg class="admin-icon" aria-hidden="true"><use href="#icon-compras"></use></svg></span>
-              <div><h2>Próximos pedidos</h2><strong aria-label="Pendiente de Compras">—</strong><small>Pendiente de Compras</small></div>
+            <article class="q-indicador q-tono--error">
+              <span class="q-indicador__icono" aria-hidden="true">—</span>
+              <div><h3 class="q-indicador__etiqueta">Sin stock</h3><strong class="q-indicador__valor" id="inventario-sin-stock">—</strong><small class="q-indicador__ayuda">Sin existencias disponibles</small></div>
             </article>
           </div>
 
           <div class="inventario-layout">
-            <div class="inventario-card inventario-list">
-              <div class="inventario-toolbar">
+            <div class="q-panel inventario-list">
+              <div class="q-filtros inventario-barra">
                 <div class="inventario-search">
                   <label for="inventario-busqueda">Buscar artículos</label>
                   <input type="search" id="inventario-busqueda" maxlength="150" placeholder="Buscar por nombre…">
@@ -332,9 +333,10 @@
                   <label for="inventario-categoria">Categoría</label>
                   <select id="inventario-categoria"><option value="">Todas las categorías</option></select>
                 </div>
-                <button type="button" id="inventario-toggle-filtros" class="inventario-secondary" aria-expanded="false" aria-controls="inventario-filtros">
+                <button type="button" id="inventario-toggle-filtros" class="q-btn" aria-expanded="false" aria-controls="inventario-filtros">
                   <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg>Filtros
                 </button>
+                <button type="button" class="q-btn" id="inventario-limpiar">Limpiar filtros</button>
               </div>
               <div id="inventario-filtros" class="inventario-filter-panel oculto">
                 <label for="inventario-actividad">Actividad</label>
@@ -347,8 +349,9 @@
                   <option value="sin_stock">Sin stock</option>
                 </select>
               </div>
-              <div class="inventario-table-wrap">
-                <table class="inventario-table" aria-label="Inventario de artículos">
+              <div id="inventario-carga"></div>
+              <div class="q-tabla-contenedor q-contenido" id="inventario-tabla-contenedor" role="region" aria-label="Inventario de artículos" tabindex="0">
+                <table class="q-tabla" aria-label="Inventario de artículos">
                   <thead><tr>
                     <th scope="col">Artículo</th>
                     <th scope="col">Categoría</th>
@@ -382,12 +385,12 @@
                   <td data-campo="stock-minimo"></td>
                   <td data-campo="costo"></td>
                   <td data-campo="valor"></td>
-                  <td><span class="inventario-status" data-campo="estado"></span></td>
-                  <td><div class="inventario-row-actions">
-                    <button type="button" data-accion="editar" aria-label="Editar artículo" title="Editar artículo">
-                      <svg class="admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 15 16 3a2 2 0 0 1 5 5L9 20l-6 1 1-6Z"/></svg>
+                    <td><span class="q-estado" data-campo="estado"></span></td>
+                    <td><div class="q-acciones">
+                    <button type="button" class="q-btn q-btn--compacto" data-accion="editar" aria-label="Editar artículo" title="Editar artículo">
+                      Editar
                     </button>
-                    <button type="button" data-accion="desactivar" aria-label="Desactivar artículo" title="Desactivar artículo">
+                    <button type="button" class="q-btn q-btn--compacto q-btn--destructivo" data-accion="desactivar" aria-label="Desactivar artículo" title="Desactivar artículo">
                       Desactivar
                     </button>
                   </div></td>
@@ -395,33 +398,34 @@
               </template>
               <div class="inventario-legend" aria-label="Leyenda de estados">
                 <span>Leyenda:</span>
-                <span class="inventario-status inventario-tone-green">En stock</span>
-                <span class="inventario-status inventario-tone-yellow">Stock bajo</span>
-                <span class="inventario-status inventario-tone-red">Sin stock</span>
+                <span class="q-estado q-tono--exito">✓ Stock suficiente</span>
+                <span class="q-estado q-tono--advertencia">! Stock bajo</span>
+                <span class="q-estado q-tono--error">— Sin stock</span>
+                <span class="q-estado q-tono--neutral">— Inactivo</span>
               </div>
               <footer class="inventario-list__footer">
-                <span id="inventario-registros">Registros: —</span>
-                <nav class="inventario-pagination" aria-label="Paginación de inventario">
-                  <button type="button" id="inventario-anterior" disabled>Anterior</button><span id="inventario-pagina">Página —</span><button type="button" id="inventario-siguiente" disabled>Siguiente</button>
+                <span id="inventario-registros" role="status">Registros: —</span>
+                <nav class="q-paginacion" aria-label="Paginación de inventario">
+                  <button type="button" class="q-btn" id="inventario-anterior" disabled>Anterior</button><span id="inventario-pagina">Página —</span><button type="button" class="q-btn" id="inventario-siguiente" disabled>Siguiente</button>
                 </nav>
               </footer>
             </div>
 
             <aside class="inventario-aside" aria-label="Alertas y acciones de inventario">
-              <section class="inventario-card inventario-side-card">
+              <section class="q-panel inventario-side-card">
                 <h2>Alertas recientes</h2>
                 <p class="inventario-note">Hasta 10 artículos activos, por última actualización.</p>
                 <ul id="inventario-alertas" class="inventario-alerts"><li>Sin datos cargados.</li></ul>
                 <p class="inventario-note inventario-expiraciones">Próximos vencimientos: pendiente.</p>
               </section>
-              <section class="inventario-card inventario-side-card">
+              <section class="q-panel inventario-side-card">
                 <h2>Acciones rápidas</h2>
                 <div class="inventario-quick-actions">
-                  <button type="button" id="inventario-entradas"><span>Entrada de artículos<small>Compras · recepción pendiente</small></span></button>
-                  <button type="button" id="inventario-consultar-mermas"><span>Consultar mermas<small>Reportes · análisis pendiente</small></span></button>
-                  <button type="button" id="inventario-merma">Registrar merma</button>
-                  <button type="button" id="inventario-ajuste">Ajustar existencias</button>
-                  <button type="button" id="inventario-historial">Historial de movimientos</button>
+                  <button type="button" id="inventario-entradas"><span aria-hidden="true">↓</span><span>Entrada de artículos<small>Compras · recepción pendiente</small></span></button>
+                  <button type="button" id="inventario-merma"><span aria-hidden="true">!</span><span>Registrar merma<small>Descontar una pérdida justificada</small></span></button>
+                  <button type="button" id="inventario-ajuste"><span aria-hidden="true">±</span><span>Ajustar existencias<small>Corregir una diferencia con motivo</small></span></button>
+                  <button type="button" id="inventario-historial"><span aria-hidden="true">↕</span><span>Historial de movimientos<small>Consultar el Kardex, sin editarlo</small></span></button>
+                  <button type="button" id="inventario-consultar-mermas"><span aria-hidden="true">⌕</span><span>Consultar mermas<small>Reportes · análisis pendiente</small></span></button>
                   <button type="button" id="inventario-proveedores">
                     <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
                     <span>Gestionar proveedores<small>Abrir catálogo de abastecimiento</small></span>
@@ -430,64 +434,88 @@
               </section>
             </aside>
           </div>
-          <dialog id="inventario-modal" class="inventario-modal" aria-labelledby="inventario-modal-titulo">
+          <dialog id="inventario-modal" class="inventario-modal q-ui q-modal--animado" aria-labelledby="inventario-modal-titulo">
             <div class="inventario-modal__header">
               <h2 id="inventario-modal-titulo">Agregar artículo</h2>
               <button type="button" id="inventario-cerrar" aria-label="Cerrar formulario">✕</button>
             </div>
-            <form id="inventario-form">
-              <div class="form-grilla">
+            <form id="inventario-form" class="q-formulario">
+              <section class="q-panel"><h3 class="q-panel__titulo">Información general</h3>
                 <div class="campo"><label for="insumo-nombre">Nombre del artículo *</label>
                   <input id="insumo-nombre" name="nombre" maxlength="150" required></div>
+              </section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Categoría y unidad de medida</h3><div class="q-grupo">
                 <div class="campo"><label for="insumo-categoria">Categoría *</label>
                   <select id="insumo-categoria" name="categoria_id" required><option value="">Selecciona una categoría</option></select></div>
                 <div class="campo"><label for="insumo-unidad">Unidad de medida *</label>
                   <select id="insumo-unidad" name="unidad_medida_id" required><option value="">Selecciona una unidad</option></select>
                   <small>Al cambiar la base se convierten automáticamente stock, mínimo y costo. No cambies mínimo o costo a la vez; los campos siguen expresados en la unidad anterior hasta guardar.</small></div>
+              </div></section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Existencias y stock mínimo</h3><div class="q-grupo">
                 <div class="campo"><label for="insumo-stock" id="insumo-stock-label">Stock inicial *</label>
                   <input id="insumo-stock" name="stock_inicial" type="number" min="0" max="1000000000000" step="any" required>
                   <small id="insumo-stock-nota">El stock posterior solo cambia mediante movimientos.</small></div>
                 <div class="campo"><label for="insumo-minimo">Stock mínimo *</label>
                   <input id="insumo-minimo" name="stock_minimo" type="number" min="0" max="1000000000000" step="any" required></div>
+              </div></section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Costo por unidad base</h3>
                 <div class="campo"><label for="insumo-costo" id="insumo-costo-label">Costo por unidad base (S/)</label>
                   <input id="insumo-costo" name="costo_unitario" type="number" min="0" max="1000000000000" step="any">
                   <small>Vacío: desconocido. Cero: costo informado igual a cero.</small></div>
-              </div>
+              </section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Descripción</h3>
               <div class="campo"><label for="insumo-descripcion">Descripción</label>
                 <textarea id="insumo-descripcion" name="descripcion" maxlength="2000"></textarea></div>
+              </section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Estado y acciones</h3><p id="inventario-form-estado" class="q-ayuda"></p>
               <p id="inventario-form-error" class="inventario-error oculto" role="alert"></p>
               <div class="inventario-modal__footer">
-                <button type="button" class="inventario-secondary" id="inventario-cancelar">Cancelar</button>
-                <button type="submit" class="inventario-primary" id="inventario-guardar">Guardar artículo</button>
+                <button type="button" class="q-btn" id="inventario-cancelar">Cancelar</button>
+                <button type="submit" class="q-btn q-btn--principal" id="inventario-guardar">Guardar artículo</button>
               </div>
+              </section>
             </form>
           </dialog>
-          <dialog id="movimiento-modal" class="inventario-modal" aria-labelledby="movimiento-titulo">
-            <h2 id="movimiento-titulo">Registrar movimiento</h2>
-            <form id="movimiento-form">
+          <dialog id="movimiento-modal" class="inventario-modal q-ui q-modal--animado" aria-labelledby="movimiento-titulo">
+            <div class="inventario-modal__header"><h2 id="movimiento-titulo">Registrar movimiento</h2><button type="button" id="movimiento-cerrar" aria-label="Cerrar movimiento">✕</button></div>
+            <div id="movimiento-carga"></div>
+            <form id="movimiento-form" class="q-formulario">
+              <section class="q-panel"><h3 class="q-panel__titulo">Artículo y existencias</h3>
               <div class="campo"><label for="mov-articulo">Artículo *</label><select id="mov-articulo" name="insumo_id" required></select></div>
               <p id="mov-disponible"></p>
+              </section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Cantidad y unidad</h3><div class="q-grupo">
               <div class="campo" id="mov-tipo-campo"><label for="mov-tipo">Tipo de ajuste *</label><select id="mov-tipo" name="tipo"><option value="ajuste_positivo">Ajuste positivo</option><option value="ajuste_negativo">Ajuste negativo</option></select></div>
               <div class="campo"><label for="mov-cantidad" id="mov-cantidad-label">Cantidad *</label><input id="mov-cantidad" name="cantidad" type="number" min="0" max="1000000000000" step="any" required></div>
               <div class="campo"><label for="mov-unidad">Unidad compatible *</label><select id="mov-unidad" name="unidad_medida_id" required></select></div>
+              </div><p id="mov-equivalencia" class="q-ayuda">Equivalencia en unidad base: pendiente de vista previa. Se confirma al registrar y se consulta en el historial.</p></section>
+              <section class="q-panel"><h3 class="q-panel__titulo">Justificación del movimiento</h3>
               <div class="campo" id="mov-motivo-merma"><label for="mov-motivo">Motivo *</label><select id="mov-motivo" name="motivo_merma"><option>Vencimiento</option><option>Derrame</option><option>Deterioro</option><option>Rotura</option><option>Error de preparación</option><option>Otros</option></select></div>
               <div class="campo" id="mov-motivo-ajuste"><label for="mov-motivo-texto">Motivo del ajuste *</label><input id="mov-motivo-texto" name="motivo_ajuste" maxlength="500"></div>
               <div class="campo"><label for="mov-observacion">Observación</label><textarea id="mov-observacion" name="observacion" maxlength="2000"></textarea></div>
+              </section>
+              <section class="q-panel movimiento-consecuencias" aria-label="Consecuencias de la operación">
+              <p id="mov-consecuencia"></p>
+              <p class="q-ayuda">Saldo posterior: se confirma al registrar. El servidor valida la operación y evita existencias negativas.</p>
               <p id="mov-costo" class="inventario-note"></p>
+              </section>
               <p id="mov-error" class="inventario-error oculto" role="alert"></p>
               <div class="inventario-modal__footer"><button type="button" id="mov-cancelar">Cancelar</button><button type="submit" id="mov-guardar">Confirmar registro</button></div>
             </form>
           </dialog>
-          <dialog id="historial-modal" class="inventario-modal historial-modal" aria-labelledby="historial-titulo">
+          <dialog id="historial-modal" class="inventario-modal historial-modal q-ui q-modal--animado" aria-labelledby="historial-titulo">
             <h2 id="historial-titulo">Historial de movimientos</h2>
-            <form id="historial-filtros">
+            <p class="q-ayuda">Kardex informativo · registros inmutables. Los filtros de fecha usan días UTC; las fechas se muestran en hora local.</p>
+            <form id="historial-filtros" class="q-filtros">
               <label>Artículo <select name="insumo_id" id="historial-articulo"><option value="">Todos</option></select></label>
               <label>Tipo <select name="tipo"><option value="">Todos</option><option value="stock_inicial">Stock inicial</option><option value="saldo_apertura">Saldo de apertura</option><option value="entrada">Entrada</option><option value="salida">Salida</option><option value="ajuste_positivo">Ajuste positivo</option><option value="ajuste_negativo">Ajuste negativo</option><option value="merma">Merma</option></select></label>
               <label>Desde (UTC) <input type="date" name="desde"></label><label>Hasta (UTC) <input type="date" name="hasta"></label>
               <button type="submit">Filtrar</button>
+              <button type="button" id="historial-limpiar">Limpiar filtros</button>
             </form>
             <p id="historial-error" class="inventario-error oculto" role="alert"></p>
-            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Artículo</th><th>Tipo / origen</th><th>Fecha (local)</th><th>Cantidad / conversión</th><th>Stock anterior → resultante</th><th>Costo aplicado / total</th><th>Usuario</th><th>Motivo / observación</th></tr></thead><tbody id="historial-filas"></tbody></table></div>
+            <div id="historial-carga"></div>
+            <div class="q-tabla-contenedor" role="region" aria-label="Kardex" tabindex="0"><table class="q-tabla"><thead><tr><th scope="col">Artículo</th><th scope="col">Tipo / origen</th><th scope="col">Fecha (local)</th><th scope="col">Cantidad / conversión</th><th scope="col">Stock anterior → resultante</th><th scope="col">Costo aplicado / total</th><th scope="col">Responsable</th><th scope="col">Motivo / observación</th></tr></thead><tbody id="historial-filas"></tbody></table></div>
             <div class="inventario-modal__footer"><button type="button" id="historial-anterior">Anterior</button><span id="historial-pagina"></span><button type="button" id="historial-siguiente">Siguiente</button><button type="button" id="historial-cerrar">Cerrar</button></div>
           </dialog>
         </section>
@@ -497,7 +525,7 @@
           <p>Gestiona órdenes, adquisiciones, recepción física y reposición de artículos.</p>
           <p>Módulo pendiente de desarrollo.</p>
         </section>
-        <section id="modulo-recetas" class="inventario oculto" data-admin-modulo aria-label="Recetas">
+        <section id="modulo-recetas" class="inventario q-ui oculto" data-admin-modulo aria-label="Recetas">
           <header class="q-ui q-encabezado"><div><h2 class="q-encabezado__titulo">Recetas y composición comercial</h2><p class="q-encabezado__descripcion">Define qué consume cada presentación: recetas para preparados y un artículo vinculado para venta directa. Configurar no modifica existencias.</p></div><button type="button" class="q-btn q-btn--principal" id="recetas-crear">+ Configurar presentación</button></header>
           <div class="q-ui q-indicadores q-indicadores--cuatro">
             <article class="q-indicador"><span class="q-indicador__icono"><svg class="q-icono" aria-hidden="true"><use href="#icon-recetas"></use></svg></span><div><h3 class="q-indicador__etiqueta">Productos preparados</h3><strong class="q-indicador__valor" id="recetas-productos">—</strong><small class="q-indicador__ayuda">Carta activa</small></div></article>
@@ -507,18 +535,18 @@
           </div>
           <p class="inventario-note">Indicadores globales sobre productos y presentaciones activos. Una configuración puede requerir revisión si un artículo se desactiva. El listado muestra todas las presentaciones comerciales activas.</p>
           <p id="recetas-error" class="inventario-error oculto" role="alert"></p>
-          <div class="inventario-card">
+          <div class="q-panel recetas-listado">
             <h3 class="recetas-seccion-titulo">Presentaciones y su configuración</h3>
-            <form id="recetas-filtros" class="inventario-toolbar">
+            <form id="recetas-filtros" class="q-filtros">
               <label>Buscar <input type="search" name="q" maxlength="150" placeholder="Producto o presentación"></label>
               <label>Producto <select name="producto_id" id="recetas-producto"><option value="">Todos</option></select></label>
               <label>Categoría <select name="categoria_id" id="recetas-categoria"><option value="">Todas</option></select></label>
               <label>Tipo <select name="tipo" id="recetas-tipo"><option value="">Todos</option><option value="preparado">Preparados</option><option value="directo">Venta directa</option></select></label>
               <label>Configuración <select name="estado"><option value="">Todas</option><option value="pendiente">Pendiente</option><option value="configurada">Configurada</option><option value="inactiva">Desactivada</option><option value="invalida">Requiere revisión</option></select></label>
-              <div class="recetas-filtro-acciones"><button class="inventario-primary" type="submit">Filtrar</button><button class="inventario-secondary" type="button" id="recetas-limpiar">Limpiar filtros</button></div>
+              <div class="recetas-filtro-acciones"><button class="q-btn q-btn--principal" type="submit">Filtrar</button><button class="q-btn" type="button" id="recetas-limpiar">Limpiar filtros</button></div>
             </form>
-            <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Producto / tipo</th><th>Presentación</th><th>Artículos</th><th>Costo estimado</th><th>Configuración</th><th>Acciones</th></tr></thead><tbody id="recetas-filas" class="q-ui q-contenido"></tbody></table></div>
-            <footer class="inventario-list__footer"><span id="recetas-registros"></span><nav class="inventario-pagination" aria-label="Paginación de recetas"><button type="button" id="recetas-anterior">Anterior</button><span id="recetas-pagina"></span><button type="button" id="recetas-siguiente">Siguiente</button></nav></footer>
+            <div class="q-tabla-contenedor" role="region" aria-label="Presentaciones y configuración" tabindex="0"><table class="q-tabla"><thead><tr><th scope="col">Producto / tipo</th><th scope="col">Presentación</th><th scope="col">Artículos</th><th scope="col">Costo / precio / margen estimado</th><th scope="col">Configuración</th><th scope="col">Acciones</th></tr></thead><tbody id="recetas-filas" class="q-contenido"></tbody></table></div>
+            <footer class="inventario-list__footer"><span id="recetas-registros" role="status"></span><nav class="q-paginacion" aria-label="Paginación de recetas"><button type="button" class="q-btn" id="recetas-anterior">Anterior</button><span id="recetas-pagina"></span><button type="button" class="q-btn" id="recetas-siguiente">Siguiente</button></nav></footer>
           </div>
         </section>
         <section id="modulo-usuarios" class="admin-placeholder oculto" data-admin-modulo aria-label="Usuarios y roles">
@@ -541,16 +569,16 @@
   </div>
 
   <!-- ================================================ Modal producto -->
-  <div class="modal-overlay" id="modal-producto">
-    <div class="modal">
+  <div class="modal-overlay q-ui" id="modal-producto">
+    <div class="modal producto-editor" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-producto" tabindex="-1">
       <div class="modal__header">
         <h3 id="titulo-modal-producto">Nuevo producto</h3>
         <button class="carrito-cerrar modal__cerrar" id="cerrar-modal-producto" aria-label="Cerrar">✕</button>
       </div>
       <div class="modal__body">
-        <form id="form-producto">
+        <form id="form-producto" class="q-formulario">
           <input type="hidden" id="producto-id">
-
+          <section class="producto-seccion"><h4>Información general</h4>
           <div class="campo">
             <label for="p-nombre">Nombre *</label>
             <input type="text" id="p-nombre" maxlength="150" required>
@@ -561,34 +589,44 @@
             <label for="p-descripcion">Descripción</label>
             <textarea id="p-descripcion" rows="3" maxlength="2000"></textarea>
           </div>
+          </section>
+          <section class="producto-seccion"><h4>Categoría comercial</h4>
+            <div class="campo">
+              <label for="p-categoria">Categoría *</label>
+              <select id="p-categoria" required><option value="">Selecciona una categoría</option></select>
+              <div class="campo__error">La categoría es obligatoria.</div>
+            </div>
+          </section>
+          <section class="producto-seccion"><h4>Imagen y vista previa</h4>
           <div class="campo">
             <label for="p-imagen">URL de imagen</label>
             <input type="text" id="p-imagen" maxlength="2048" placeholder="https://…" aria-describedby="p-imagen-nota">
             <small id="p-imagen-nota">URL HTTP/HTTPS opcional. Se conservan rutas locales legadas sin cambios.</small>
             <div class="campo__error">Utiliza una URL absoluta HTTP/HTTPS válida.</div>
           </div>
-
-          <div class="form-grilla">
+          <div id="producto-imagen-preview" class="producto-preview" role="img" aria-label="Sin imagen">Sin imagen</div>
+          </section>
+          <section class="producto-seccion"><h4>Tipo de producto</h4>
+            <div class="campo">
+              <label for="p-tipo">Tipo de producto</label>
+              <select id="p-tipo" aria-describedby="p-tipo-ayuda"><option value="">Sin clasificar</option><option value="directo">Venta directa</option><option value="preparado">Preparado</option></select>
+              <small id="p-tipo-ayuda"></small>
+            </div>
+          </section>
+          <section class="producto-seccion"><h4>Presentaciones comerciales · precio de referencia</h4>
             <div class="campo">
               <label for="p-precio" id="p-precio-label">Precio inicial Individual (S/) *</label>
               <input type="number" id="p-precio" step="0.01" min="0" max="1000000000" required>
               <small id="p-precio-nota">Al registrar se crea Individual: 1 unidad, activa y predeterminada.</small>
               <div class="campo__error">Ingresa un precio válido.</div>
             </div>
-            <div class="campo">
-              <label for="p-categoria">Categoría *</label>
-              <select id="p-categoria" required><option value="">Selecciona una categoría</option></select>
-              <div class="campo__error">La categoría es obligatoria.</div>
-            </div>
-            <div class="campo">
-              <label for="p-tipo">Tipo de producto</label>
-              <select id="p-tipo"><option value="">Sin clasificar</option><option value="directo">Venta directa</option><option value="preparado">Preparado</option></select>
-            </div>
+          <p class="q-ayuda" id="producto-presentaciones-ayuda">Guarda el producto para administrar sus presentaciones. Se creará Individual automáticamente.</p>
+          </section>
+          <section class="producto-seccion"><h4>Estado y acciones del producto</h4>
             <div class="campo">
               <label for="p-estado">Estado</label>
               <select id="p-estado"><option value="1">Activo</option><option value="0">Inactivo</option></select>
             </div>
-          </div>
           <p id="producto-form-error" class="oculto" role="alert"></p>
 
           <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:22px">
@@ -602,35 +640,43 @@
             </label>
           </div>
 
-          <div style="display:flex;gap:12px">
-            <button type="submit" class="btn btn--primario" style="flex:1">Guardar</button>
-            <button type="button" class="btn btn--secundario" id="cancelar-producto">Cancelar</button>
+          <div class="q-formulario__acciones">
+            <button type="button" class="q-btn" id="cancelar-producto">Cancelar</button>
+            <button type="submit" class="q-btn q-btn--principal">Guardar producto</button>
           </div>
+          </section>
         </form>
         <section id="producto-presentaciones" class="inventario presentaciones-detalle oculto" aria-labelledby="presentaciones-titulo">
           <h3 id="presentaciones-titulo">Presentaciones comerciales</h3>
           <p class="inventario-note">El precio de la predeterminada es el utilizado por la carta actual. Estas capacidades no modifican inventario.</p>
           <p id="presentaciones-error" class="inventario-error oculto" role="alert"></p>
-          <div class="inventario-table-wrap">
-            <table class="inventario-table">
-              <thead><tr><th scope="col">Nombre</th><th scope="col">Cantidad/capacidad</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Predeterminada</th><th scope="col">Configuración de Inventario</th><th scope="col">Acciones</th></tr></thead>
-              <tbody id="presentaciones-filas"></tbody>
-            </table>
-          </div>
-          <form id="presentacion-form">
+          <form id="presentacion-form" class="q-formulario q-panel">
             <h4 id="presentacion-form-titulo">Agregar presentación</h4>
-            <div class="form-grilla">
+            <fieldset id="presentacion-campos" class="form-grilla">
               <div class="campo"><label for="pre-nombre">Nombre *</label><input id="pre-nombre" maxlength="100" required></div>
               <div class="campo"><label for="pre-cantidad">Cantidad o capacidad *</label><input id="pre-cantidad" type="number" min="0" max="1000000000000" step="any" required></div>
               <div class="campo"><label for="pre-unidad">Unidad *</label><select id="pre-unidad" required><option value="">Selecciona una unidad</option></select></div>
               <div class="campo"><label for="pre-precio">Precio de venta (S/) *</label><input id="pre-precio" type="number" min="0" max="1000000000" step="0.01" required></div>
               <div class="campo"><label for="pre-estado">Estado</label><select id="pre-estado"><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
-            </div>
+            </fieldset>
             <div class="inventario-modal__footer">
-              <button type="button" id="presentacion-cancelar" class="inventario-secondary">Cancelar edición</button>
-              <button type="submit" id="presentacion-guardar" class="inventario-primary">Guardar presentación</button>
+              <button type="button" id="presentacion-cancelar" class="q-btn">Cancelar edición</button>
+              <button type="submit" id="presentacion-guardar" class="q-btn q-btn--principal">Guardar presentación</button>
             </div>
           </form>
+          <h4 class="producto-lista-titulo">Presentaciones registradas</h4>
+          <div id="presentaciones-carga"></div>
+          <div class="q-tabla-contenedor" role="region" aria-label="Presentaciones registradas" tabindex="0">
+            <table class="q-tabla">
+              <thead><tr><th scope="col">Nombre</th><th scope="col">Cantidad/capacidad</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Predeterminada</th><th scope="col">Composición comercial</th><th scope="col">Acciones</th></tr></thead>
+              <tbody id="presentaciones-filas"></tbody>
+            </table>
+          </div>
+          <nav class="q-paginacion" aria-label="Paginación de presentaciones">
+            <span id="presentaciones-contador" role="status"></span>
+            <button type="button" class="q-btn" id="presentaciones-anterior">Anterior</button>
+            <button type="button" class="q-btn" id="presentaciones-siguiente">Siguiente</button>
+          </nav>
         </section>
       </div>
     </div>
@@ -665,9 +711,10 @@
     <dialog id="receta-modal" class="inventario-modal receta-modal q-ui q-modal--animado" aria-labelledby="receta-titulo">
       <div class="inventario-modal__header"><h2 id="receta-titulo">Configurar receta</h2><button type="button" id="receta-cerrar" aria-label="Cerrar composición">✕</button></div>
       <div id="receta-carga" hidden></div>
-      <form id="receta-form">
+      <form id="receta-form" class="q-formulario">
         <fieldset id="receta-campos">
-          <section class="receta-identidad" aria-label="Presentación comercial">
+          <section class="q-panel receta-identidad" aria-label="Presentación comercial">
+          <h3>Producto y presentación comercial</h3>
           <div class="form-grilla">
             <div class="campo"><label for="receta-producto">Producto comercial *</label><select id="receta-producto" required></select></div>
             <div class="campo"><label for="receta-presentacion">Presentación *</label><select id="receta-presentacion" required></select></div>
@@ -676,40 +723,43 @@
           </section>
           <div class="receta-editor-layout">
           <div class="receta-editor-contenido">
-          <div id="receta-copia" class="receta-panel"><label for="receta-origen">Copiar composición de otra presentación del mismo producto</label><select id="receta-origen"><option value="">Selecciona origen</option></select><button type="button" id="receta-copiar" class="inventario-secondary">Copiar a este borrador</button></div>
-          <section class="receta-panel" aria-labelledby="receta-busqueda-titulo">
+          <div id="receta-copia" class="q-panel"><label for="receta-origen">Copiar composición de otra presentación del mismo producto</label><select id="receta-origen"><option value="">Selecciona origen</option></select><button type="button" id="receta-copiar" class="q-btn">Copiar a este borrador</button></div>
+          <section class="q-panel" aria-labelledby="receta-busqueda-titulo">
           <h3 id="receta-busqueda-titulo">Añadir artículos de Inventario</h3>
           <div class="campo"><label for="receta-buscar">Buscar artículo activo de Inventario</label><input type="search" id="receta-buscar" maxlength="150" placeholder="Buscar por nombre…"></div>
           <div id="receta-resultados" aria-live="polite"></div>
-          <nav class="inventario-pagination" aria-label="Búsqueda de artículos"><button type="button" id="receta-art-anterior">Anterior</button><span id="receta-art-pagina"></span><button type="button" id="receta-art-siguiente">Siguiente</button></nav>
+          <nav class="q-paginacion" aria-label="Búsqueda de artículos"><button type="button" class="q-btn" id="receta-art-anterior">Anterior</button><span id="receta-art-pagina"></span><button type="button" class="q-btn" id="receta-art-siguiente">Siguiente</button></nav>
           <p class="inventario-note" id="receta-nota-articulos">Las cantidades representan consumo por una presentación vendida, no su capacidad comercial. Se permite configurar sin stock disponible.</p>
           </section>
-          <section class="receta-panel receta-ingredientes-panel" aria-labelledby="receta-ingredientes-titulo">
+          <section class="q-panel receta-ingredientes-panel" aria-labelledby="receta-ingredientes-titulo">
           <h3 id="receta-ingredientes-titulo">Composición por presentación</h3>
-          <div class="inventario-table-wrap"><table class="inventario-table"><thead><tr><th>Artículo</th><th>Cantidad requerida</th><th>Unidad</th><th>Equivalencia / costo unitario / costo calculado</th><th>Acción</th></tr></thead><tbody id="receta-ingredientes"></tbody></table></div>
+          <p class="q-ayuda receta-consumo-ayuda">Configura cantidades y unidades por presentación. El cálculo y el guardado incluyen todos los artículos, también los de otras páginas.</p>
+          <div class="q-tabla-contenedor" role="region" aria-label="Composición y consumo por presentación" tabindex="0"><table class="q-tabla"><thead><tr><th scope="col">Artículo</th><th scope="col">Cantidad consumida</th><th scope="col">Unidad</th><th scope="col">Equivalencia / costo unitario / costo calculado</th><th scope="col">Acción</th></tr></thead><tbody id="receta-ingredientes"></tbody></table></div>
           <div class="receta-paginacion">
             <span id="receta-ing-contador" class="inventario-note" aria-live="polite"></span>
-            <nav class="inventario-pagination" aria-label="Paginación de ingredientes">
-              <button type="button" id="receta-ing-anterior">Anterior</button>
+            <nav class="q-paginacion" aria-label="Paginación de ingredientes">
+              <button type="button" class="q-btn" id="receta-ing-anterior">Anterior</button>
               <label>Página <select id="receta-ing-pagina" aria-label="Página de ingredientes"></select></label><span id="receta-ing-paginas"></span>
-              <button type="button" id="receta-ing-siguiente">Siguiente</button>
+              <button type="button" class="q-btn" id="receta-ing-siguiente">Siguiente</button>
             </nav>
           </div>
           </section>
           </div>
-          <aside class="receta-panel receta-resumen" aria-labelledby="receta-resumen-titulo">
+          <aside class="q-panel receta-resumen" aria-labelledby="receta-resumen-titulo">
           <h3 id="receta-resumen-titulo">Estimación económica</h3>
           <div id="receta-totales" aria-live="polite"></div>
           <p class="inventario-note">Considera todos los ingredientes, incluso los no visibles. La ganancia bruta y el margen estimados <strong>no son utilidad neta</strong>: no incluyen mano de obra, servicios ni otros gastos. El precio se edita en Productos.</p>
-          <button type="button" id="receta-calcular" class="inventario-secondary">Consultar costos vigentes</button>
+          <button type="button" id="receta-calcular" class="q-btn">Consultar costos vigentes</button>
           </aside>
           </div>
           <p id="receta-error" class="inventario-error oculto" role="alert"></p>
-          <div class="inventario-modal__footer"><button type="button" id="receta-desactivar" class="inventario-secondary">Desactivar</button><button type="button" id="receta-cancelar" class="inventario-secondary">Cancelar</button><button type="submit" id="receta-guardar" class="inventario-primary">Guardar composición</button></div>
+          <div class="inventario-modal__footer"><button type="button" id="receta-desactivar" class="q-btn q-btn--destructivo">Desactivar</button><button type="button" id="receta-cancelar" class="q-btn">Cancelar</button><button type="submit" id="receta-guardar" class="q-btn q-btn--principal">Guardar composición</button></div>
         </fieldset>
       </form>
     </dialog>
   </div>
-  <script type="module" src="/js/admin.js?v=qente-007-fix-02"></script>
+  <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
+  <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
+  <script type="module" src="/js/admin.js?v=qente-ui-007"></script>
 </body>
 </html>

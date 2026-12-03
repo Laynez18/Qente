@@ -7,7 +7,7 @@ const numero = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });
 const n = (v) => numero.format(v);
 const dinero = (v) => v === null ? 'Desconocido / incompleto' : `S/ ${n(v)}`;
 const estados = { pendiente: 'Pendiente de configuración', configurada: 'Configurada',
-  inactiva: 'Desactivada', invalida: 'Requiere revisión' };
+  inactiva: 'Desactivada', invalida: 'Pendiente de revisión' };
 const filtros = $('recetas-filtros'), tabla = $('recetas-filas');
 const modal = $('receta-modal'), form = $('receta-form');
 let pagina = 1, paginas = 1, versionLista = 0, controladorLista, timerLista;
@@ -18,6 +18,12 @@ const VISIBLES = 5;
 let paginaIngredientes = 1, ultimoCalculo = null;
 let composicionGuardada = '[]';
 let finalizarCargaLista = null, finalizarCargaEditor = null;
+let finalizarCargaArticulos = null;
+// Adopción acotada: conserva IDs, eventos y restricciones del editor de 006-A.
+document.querySelectorAll('#modulo-recetas input, #modulo-recetas select, #receta-modal input, #receta-modal select')
+  .forEach((e) => e.classList.add('q-control'));
+document.querySelectorAll('#receta-modal button').forEach((e) => e.classList.add('q-btn'));
+$('receta-cerrar').classList.add('q-cierre');
 function huellaComposicion() {
   // Solo datos de composición: búsqueda, paginación y recálculos no son cambios
   // guardables. Incluye ingredientes fuera de la página visible y cantidades vacías.
@@ -31,9 +37,11 @@ const tipos = {
 };
 const tonosEstado = { configurada: ['✓', 'tono-exito'], pendiente: ['◷', 'tono-alerta'],
   invalida: ['!', 'tono-error'], inactiva: ['—', 'tono-neutro'] };
+const clasesTono = { 'tono-exito': 'q-tono--exito', 'tono-info': 'q-tono--info',
+  'tono-alerta': 'q-tono--advertencia', 'tono-error': 'q-tono--error', 'tono-neutro': 'q-tono--neutral' };
 
 function etiqueta(texto, tono = '', simbolo = '') {
-  const span = document.createElement('span'); span.className = `receta-badge ${tono}`;
+  const span = document.createElement('span'); span.className = `q-estado ${clasesTono[tono] || ''}`;
   const icono = document.createElement('span'); icono.setAttribute('aria-hidden', 'true'); icono.textContent = simbolo;
   span.append(icono, document.createTextNode(texto)); return span;
 }
@@ -48,7 +56,7 @@ function etiquetaTipo(tipo) {
 }
 function etiquetaEstado(estado) {
   const [simbolo, tono] = tonosEstado[estado];
-  return etiqueta(estado === 'configurada' ? 'Activa · válida' : estados[estado], tono, simbolo);
+  return etiqueta(estado === 'configurada' ? 'Configurada · válida' : estados[estado], tono, simbolo);
 }
 
 function error(id, mensaje = '') {
@@ -65,7 +73,7 @@ function mensajeTabla(texto, opciones = {}) {
 }
 function boton(texto, accion) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'inventario-secondary'; b.textContent = texto;
+  b.type = 'button'; b.className = 'q-btn'; b.textContent = texto;
   b.addEventListener('click', accion);
   return b;
 }
@@ -147,7 +155,15 @@ export async function cargarRecetas() {
       producto.append(nombre, etiquetaTipo(p.tipo)); tr.append(producto);
       [p.presentacion, p.cantidad_ingredientes, dinero(p.costo_total)].forEach((texto, indice) => {
         const td = document.createElement('td'); td.textContent = texto; tr.append(td);
-        if (indice === 2) td.className = 'receta-costo-tabla';
+        if (indice === 2) {
+          td.className = 'receta-costo-tabla';
+          const precio = document.createElement('small');
+          precio.textContent = `Precio: ${dinero(p.precio_centimos / 100)}`;
+          const margen = p.margen_bruto_porcentaje;
+          td.append(precio, etiqueta(margen === null ? 'Margen no calculable'
+            : `${margen === 0 ? '=' : margen < 0 ? '↘' : '↗'} Margen: ${n(margen)} %`,
+          margen === null ? 'tono-alerta' : margen === 0 ? 'tono-neutro' : margen < 0 ? 'tono-error' : 'tono-exito'));
+        }
       });
       const estado = document.createElement('td'); estado.append(etiquetaEstado(p.estado_configuracion));
       if (p.errores.length) {
@@ -158,14 +174,16 @@ export async function cargarRecetas() {
       const acciones = document.createElement('td');
       const contenedor = document.createElement('div'); contenedor.className = 'recetas-fila-acciones';
       const configurar = boton(p.revision_id ? 'Editar composición' : p.tipo === 'directo' ? 'Vincular artículo' : 'Configurar receta', () => abrirEditor(p.presentacion_id));
-      configurar.className = 'inventario-primary'; configurar.disabled = !tipos[p.tipo];
+       configurar.className = 'q-btn q-btn--principal'; configurar.disabled = !tipos[p.tipo];
       if (!tipos[p.tipo]) configurar.title = 'Clasifica el producto en Productos antes de configurar su composición.';
       contenedor.append(configurar,
         boton('Abrir producto', () => document.dispatchEvent(new CustomEvent('qente:abrir-producto-receta', { detail: { productoId: p.producto_id } }))));
       acciones.append(contenedor);
       tr.append(acciones); return tr;
     }));
-    $('recetas-registros').textContent = `${lista.total} presentaciones`;
+    $('recetas-registros').textContent = lista.total
+      ? `${(pagina - 1) * 10 + 1}–${(pagina - 1) * 10 + lista.datos.length} de ${lista.total} presentaciones`
+      : '0 presentaciones';
     $('recetas-pagina').textContent = `Página ${pagina} de ${paginas}`;
     $('recetas-anterior').disabled = pagina <= 1; $('recetas-siguiente').disabled = pagina >= paginas;
     tabla.dataset.qEstado = 'disponible';
@@ -214,6 +232,7 @@ async function abrirEditor(id = null) {
   if (ocupado) return;
   const actual = ++versionEditor;
   versionCalculo++; clearTimeout(timerCalculo);
+  actualizarModalidad();
   document.querySelector('label[for="receta-producto"]').textContent = 'Producto comercial *';
   fijo = Boolean(id); configuracion = null; ingredientes = [];
   composicionGuardada = huellaComposicion();
@@ -261,6 +280,7 @@ async function abrirEditor(id = null) {
     finalizar();
     if (actual === versionEditor) {
       finalizarCargaEditor = null; carga.hidden = true; form.hidden = false; bloquear(false);
+      if (document.activeElement === modal) (fijo ? $('receta-buscar') : $('receta-producto')).focus();
     }
   }
 }
@@ -269,6 +289,7 @@ function mostrarConfiguracion(datos) {
   composicionGuardada = huellaComposicion();
   paginaIngredientes = 1;
   const directo = datos.tipo === 'directo';
+  actualizarModalidad(datos.tipo);
   $('receta-titulo').textContent = directo ? 'Vinculación directa con Inventario' : 'Configurar receta';
   document.querySelector('label[for="receta-producto"]').textContent = directo ? 'Producto de venta directa' : 'Producto preparado *';
   $('receta-estado').replaceChildren(etiquetaTipo(datos.tipo), document.createTextNode(' '), etiquetaEstado(datos.estado_configuracion));
@@ -276,12 +297,25 @@ function mostrarConfiguracion(datos) {
   detalle.textContent = `${datos.errores.length ? `${datos.errores.join('. ')}. ` : ''}Cada guardado conserva una revisión anterior; no modifica existencias.`;
   $('receta-estado').append(detalle);
   $('receta-desactivar').textContent = datos.estado ? 'Desactivar composición' : 'Reactivar composición guardada';
-  $('receta-desactivar').classList.toggle('receta-destructiva', Boolean(datos.estado));
+  $('receta-desactivar').classList.toggle('q-btn--destructivo', Boolean(datos.estado));
+  $('receta-desactivar').classList.toggle('q-btn--reactivar', !datos.estado);
   $('receta-copia').classList.toggle('oculto', directo || !datos.presentacion_estado);
   $('receta-origen').replaceChildren(new Option('Selecciona origen', ''),
     ...catalogos.presentaciones.filter((p) => p.producto_id === datos.producto_id && p.id !== datos.presentacion_id)
       .map((p) => new Option(`${p.nombre}${p.estado ? '' : ' (inactiva)'}`, p.id)));
   ultimoCalculo = datos; renderIngredientes(); mostrarCalculo(datos); bloquear(false);
+}
+function actualizarModalidad(tipo = null) {
+  const directo = tipo === 'directo';
+  modal.classList.toggle('receta-modal--directo', directo);
+  $('receta-busqueda-titulo').textContent = directo ? 'Seleccionar artículo de Inventario' : 'Añadir artículos de Inventario';
+  $('receta-ingredientes-titulo').textContent = directo ? 'Artículo vinculado y consumo por presentación' : 'Ingredientes relacionados · cantidades y unidades';
+  $('receta-nota-articulos').textContent = directo
+    ? 'Venta directa: un único artículo vinculado. La cantidad indica consumo por presentación, no una receta de ingredientes. Se permite configurar sin stock.'
+    : 'Las cantidades representan consumo por una presentación vendida, no su capacidad comercial. Se permite configurar sin stock disponible.';
+  modal.querySelector('.receta-consumo-ayuda').textContent = directo
+    ? 'Configura el consumo del artículo vinculado. Equivalencia y costo estimado proceden del servidor.'
+    : 'Configura cantidades y unidades por presentación. El cálculo y el guardado incluyen todos los artículos, también los de otras páginas.';
 }
 function renderResumen(datos, mensaje = '') {
   const dl = document.createElement('dl'); dl.className = 'receta-metricas';
@@ -296,7 +330,7 @@ function renderResumen(datos, mensaje = '') {
     ['Margen bruto estimado', margen === null ? 'No calculable' : `${margen === 0 ? '=' : margen < 0 ? '↘' : '↗'} ${n(margen)} %`, tonoResultado(margen)],
   ];
   for (const [titulo, valor, tono] of metricas) {
-    const div = document.createElement('div'); div.className = `receta-metrica ${tono}`;
+    const div = document.createElement('div'); div.className = `receta-metrica ${clasesTono[tono] || ''}`;
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = titulo; dd.textContent = valor; div.append(dt, dd); dl.append(div);
   }
@@ -311,7 +345,10 @@ function renderResumen(datos, mensaje = '') {
   }
   $('receta-totales').replaceChildren(dl, aviso);
 }
-function resumenPendiente(mensaje) { renderResumen(null, mensaje); }
+function resumenPendiente(mensaje) {
+  $('receta-totales').removeAttribute('aria-busy');
+  renderResumen(null, mensaje);
+}
 function mostrarCalculo(datos) {
   ultimoCalculo = datos;
   renderResumen(datos);
@@ -343,12 +380,14 @@ function payload() {
     insumo_id: i.insumo_id, cantidad: i.cantidad, unidad_medida_id: i.unidad_medida_id,
   })) };
 }
-async function calcular() {
+async function calcular(disparador = null) {
   clearTimeout(timerCalculo);
   if (!configuracion || !modal.open || ocupado) return;
   const actual = ++versionCalculo;
   error('receta-error');
   if (!ingredientes.length) { resumenPendiente('Agrega al menos un artículo.'); return; }
+  const restaurar = disparador ? ocuparBoton(disparador, 'Consultando…') : () => {};
+  $('receta-totales').setAttribute('aria-busy', 'true');
   try {
     const datos = await apiRecetas.calcular(configuracion.presentacion_id, payload());
     if (actual === versionCalculo && modal.open) mostrarCalculo(datos);
@@ -356,6 +395,9 @@ async function calcular() {
     if (actual !== versionCalculo) return;
     error('receta-error', e.message);
     resumenPendiente('No se puede calcular la composición actual. Corrige los datos.');
+  } finally {
+    restaurar();
+    if (actual === versionCalculo) $('receta-totales').removeAttribute('aria-busy');
   }
 }
 function renderIngredientes() {
@@ -368,7 +410,9 @@ function renderIngredientes() {
   $('receta-ing-paginas').textContent = `de ${totalPaginas}`;
   $('receta-ing-anterior').disabled = paginaIngredientes <= 1;
   $('receta-ing-siguiente').disabled = paginaIngredientes >= totalPaginas;
-  $('receta-ing-contador').textContent = ingredientes.length
+  $('receta-ing-contador').textContent = configuracion?.tipo === 'directo'
+    ? `${ingredientes.length} artículo vinculado · consumo por presentación`
+    : ingredientes.length
     ? `Ingredientes ${inicio + 1}–${Math.min(inicio + VISIBLES, ingredientes.length)} de ${ingredientes.length}`
     : '0 ingredientes · añade artículos para configurar';
   $('receta-ingredientes').replaceChildren(...ingredientes.slice(inicio, inicio + VISIBLES).map((i, local) => {
@@ -377,10 +421,12 @@ function renderIngredientes() {
     articulo.textContent = i.articulo;
     const cantidad = document.createElement('input');
     cantidad.type = 'number'; cantidad.min = '0'; cantidad.max = '1000000000000';
+    cantidad.className = 'q-control';
     cantidad.step = 'any'; cantidad.required = true; cantidad.value = i.cantidadTexto ?? i.cantidad;
     cantidad.dataset.indice = indice;
     cantidad.setAttribute('aria-label', `Cantidad de ${i.articulo}`);
     const unidad = document.createElement('select');
+    unidad.className = 'q-control';
     unidad.required = true; unidad.setAttribute('aria-label', `Unidad de ${i.articulo}`);
     i.unidades_compatibles.forEach((u) => unidad.add(new Option(`${u.nombre} (${u.abreviatura})`, u.id)));
     // Permitir reconocer una unidad histórica inválida, sin ofrecerla como nueva.
@@ -398,9 +444,17 @@ function renderIngredientes() {
     const detalle = document.createElement('td'); detalle.className = 'receta-detalle'; detalle.dataset.detalle = indice; detalle.textContent = 'Pendiente de cálculo'; tr.append(detalle);
     const accion = document.createElement('td');
     const retirar = boton('Retirar', () => { ingredientes.splice(indice, 1); renderIngredientes(); actualizarSeleccionArticulos(); programarCalculo(); });
-    retirar.classList.add('receta-destructiva'); accion.append(retirar);
+    retirar.classList.add('q-btn--destructivo', 'q-btn--compacto'); accion.append(retirar);
     tr.append(accion); return tr;
   }));
+  if (!ingredientes.length) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = 5;
+    td.append(crearEstado('vacio', { mensaje: configuracion?.tipo === 'directo'
+      ? 'Selecciona el artículo a vincular desde el buscador superior.'
+      : 'Añade artículos desde el buscador superior para configurar la composición.' }));
+    tr.append(td); $('receta-ingredientes').append(tr);
+  }
   if (ultimoCalculo) mostrarCalculo(ultimoCalculo);
 }
 $('receta-ing-anterior').addEventListener('click', () => { if (paginaIngredientes > 1) { paginaIngredientes--; renderIngredientes(); } });
@@ -418,7 +472,9 @@ function actualizarSeleccionArticulos() {
 async function buscarArticulos() {
   const actual = ++versionArticulos;
   controladorArticulos?.abort(); controladorArticulos = new AbortController();
-  const finalizar = iniciarCarga($('receta-resultados'), { tipo: 'listado', filas: 3, mensaje: 'Buscando artículos activos' });
+  finalizarCargaArticulos?.();
+  const finalizar = iniciarCarga($('receta-resultados'), { tipo: 'listado', filas: 5, mensaje: 'Buscando artículos activos' });
+  finalizarCargaArticulos = finalizar;
   $('receta-art-anterior').disabled = true; $('receta-art-siguiente').disabled = true;
   try {
     // La API conserva sus 10 resultados: cada lote se presenta en dos páginas de 5.
@@ -454,10 +510,14 @@ async function buscarArticulos() {
   } catch (e) {
     if (actual === versionArticulos && e.name !== 'AbortError') $('receta-resultados').replaceChildren(
       crearEstado('conexion', { mensaje: e.message, accion: buscarArticulos, textoAccion: 'Reintentar búsqueda' }));
-  } finally { finalizar(); }
+  } finally {
+    finalizar();
+    if (finalizarCargaArticulos === finalizar) finalizarCargaArticulos = null;
+  }
 }
 $('receta-buscar').addEventListener('input', () => {
   controladorArticulos?.abort(); versionArticulos++;
+  finalizarCargaArticulos?.(); finalizarCargaArticulos = null;
   $('receta-resultados').textContent = 'Actualizando búsqueda…';
   $('receta-art-anterior').disabled = true; $('receta-art-siguiente').disabled = true;
   clearTimeout(timerArticulos); timerArticulos = setTimeout(() => { paginaArticulos = 1; buscarArticulos(); }, 300);
@@ -465,6 +525,7 @@ $('receta-buscar').addEventListener('input', () => {
 $('receta-art-anterior').addEventListener('click', () => { if (paginaArticulos > 1) { paginaArticulos--; buscarArticulos(); } });
 $('receta-art-siguiente').addEventListener('click', () => { paginaArticulos++; buscarArticulos(); });
 $('receta-producto').addEventListener('change', () => {
+  actualizarModalidad();
   configuracion = null; ingredientes = []; versionCalculo++; ultimoCalculo = null; paginaIngredientes = 1;
   composicionGuardada = huellaComposicion();
   seleccionarPresentaciones($('receta-producto').value);
@@ -529,13 +590,16 @@ $('receta-copiar').addEventListener('click', () => {
   if (!configuracion || !origen || !confirm('¿Reemplazar el borrador por una copia independiente? La receta de origen no cambiará.')) return;
   operacion(() => apiRecetas.copiar(configuracion.presentacion_id, origen), false, $('receta-copiar'));
 });
-$('receta-calcular').addEventListener('click', calcular);
+$('receta-calcular').addEventListener('click', () => calcular($('receta-calcular')));
 $('recetas-crear').addEventListener('click', () => { paginaArticulos = 1; abrirEditor(); });
 function limpiarEditor() {
   versionEditor++; versionCalculo++; versionArticulos++;
   clearTimeout(timerCalculo); clearTimeout(timerArticulos);
   controladorArticulos?.abort(); controladorArticulos = null;
   finalizarCargaEditor?.(); finalizarCargaEditor = null;
+  finalizarCargaArticulos?.(); finalizarCargaArticulos = null;
+  $('receta-totales').removeAttribute('aria-busy');
+  actualizarModalidad();
   $('receta-carga').hidden = true; form.hidden = false;
   configuracion = null; ingredientes = []; ultimoCalculo = null; fijo = false;
   composicionGuardada = huellaComposicion();

@@ -31,9 +31,15 @@ function crearServicioCompras(db) {
     idValido(id);
     const c = db.prepare('SELECT * FROM compras WHERE id=?').get(id);
     if (!c) fallo('Compra no encontrada.', {}, 404);
-    return { ...c, condiciones: JSON.parse(c.condiciones_adquisicion), codigo: `CMP-${String(id).padStart(6, '0')}`,
-      lineas: db.prepare('SELECT * FROM compra_lineas WHERE compra_id=? ORDER BY id').all(id),
-      valoracion: db.prepare('SELECT * FROM recepciones_compra WHERE compra_id=? ORDER BY insumo_id').all(id) };
+    const lineas = db.prepare(`SELECT l.*,r.recibido_en,r.recibido_por,r.movimiento_id
+      FROM compra_lineas l LEFT JOIN compra_linea_recepciones r ON r.linea_id=l.id WHERE compra_id=? ORDER BY l.id`).all(id);
+    return { ...c, comprobante: db.prepare('SELECT referencia FROM compra_comprobantes WHERE compra_id=?').get(id)?.referencia ?? c.comprobante,
+      condiciones: JSON.parse(c.condiciones_adquisicion), codigo: `CMP-${String(id).padStart(6, '0')}`,
+      lineas, recibidas: lineas.filter((l) => l.recibido_en).length,
+      adjuntos: db.prepare('SELECT id,nombre,mime,length(contenido) bytes,creado_en,usuario FROM compra_adjuntos WHERE compra_id=? ORDER BY id').all(id),
+      valoracion: [...db.prepare('SELECT * FROM recepciones_compra WHERE compra_id=? ORDER BY insumo_id').all(id),
+        ...db.prepare(`SELECT v.*,e.recibido_en,e.recibido_por FROM compra_recepcion_valoraciones v
+          JOIN compra_recepcion_eventos e ON e.id=v.evento_id WHERE e.compra_id=? ORDER BY e.id,v.insumo_id`).all(id)] };
   }
   function pendiente(id, version) {
     const c = obtener(id);
@@ -45,11 +51,6 @@ function crearServicioCompras(db) {
     objeto(d); idValido(d.proveedor_id);
     const p = proveedores.obtener(d.proveedor_id);
     if (!p.estado) fallo('El proveedor está inactivo. Reactívalo en Proveedores antes de registrar.', {}, 409);
-    const modalidad = d.modalidad === undefined ? anterior?.modalidad ?? null : d.modalidad;
-    if (modalidad !== null && (!MODALIDADES.includes(modalidad) || !p[modalidad])) fallo('Selecciona una modalidad vigente del proveedor.', {}, 409);
-    const condiciones = modalidad === 'presencial' ? { direccion: p.direccion, horario: p.horario, indicacion: 'Recojo en tienda; disponibilidad no confirmada' } :
-      modalidad === 'domicilio' ? { plazo_entrega: p.plazo_entrega } :
-      modalidad === 'en_linea' ? { web_url: p.web_url, catalogo_url: p.catalogo_url, medio_contacto: p.medio_contacto } : {};
     if (!Array.isArray(d.lineas) || !d.lineas.length || d.lineas.length > 200) fallo('Incorpora entre 1 y 200 líneas de compra.');
     const ofertasIncluidas = new Set();
     const lineas = d.lineas.map((l) => {
@@ -65,6 +66,13 @@ function crearServicioCompras(db) {
         if (oferta.version !== l.oferta_version) fallo('La oferta cambió. Selecciónala nuevamente para revisar su referencia.', {}, 409);
         if (l.presentacion !== oferta.presentacion || l.contenido !== oferta.cantidad || l.unidad_medida_id !== oferta.unidad_medida_id) fallo('La presentación de la oferta cambió. Selecciónala nuevamente o utiliza una presentación personalizada.', {}, 409);
       }
+      const modalidad = l.modalidad === undefined ? d.modalidad ?? null : l.modalidad;
+      // NULL solo permite consultar conversiones y conservar contratos legados.
+      if (modalidad !== null && (!MODALIDADES.includes(modalidad) || !p[modalidad] || oferta && !oferta[modalidad]))
+        fallo('Selecciona una modalidad habilitada y compatible para cada línea.', {}, 409);
+      const condiciones = modalidad === 'presencial' ? { direccion: p.direccion, horario: p.horario } :
+        modalidad === 'domicilio' ? { plazo_entrega: p.plazo_entrega } :
+        modalidad === 'en_linea' ? { web_url: p.web_url, catalogo_url: p.catalogo_url, medio_contacto: p.medio_contacto } : {};
       const u = unidad(db, l.unidad_medida_id), base = unidad(db, i.unidad_medida_id);
       const contenido = cantidad(l.contenido), n = cantidad(l.cantidad);
       const ingresada = calcular(() => multiplicar(contenido, n));
@@ -81,15 +89,16 @@ function crearServicioCompras(db) {
         cantidad_ingresada: ingresada, cantidad_base: convertida, unidad_base_id: base.id, unidad_base: base.abreviatura,
         precio_referencial_centimos: oferta?.precio_centimos ?? null, precio_referencial_fecha: oferta?.precio_actualizado_en ?? null,
         oferta_observaciones: oferta?.observaciones || '', precio_real_centimos: precio, subtotal_centimos: subtotal,
-        observacion: texto(l.observacion, 500),
+        observacion: texto(l.observacion, 500), modalidad, condiciones_adquisicion: JSON.stringify(condiciones),
         entrega_estimada_dias: modalidad === 'domicilio' ? oferta ? oferta.entrega_estimada_dias : dias(l.entrega_estimada_dias) : null };
     });
     const total = lineas.reduce((n, l) => n + l.subtotal_centimos, 0);
     if (!Number.isSafeInteger(total) || total > MAX_CENTIMOS) fallo('El importe total supera S/ 1 000 000 000.');
+    const modalidad = lineas.every((l) => l.modalidad === lineas[0].modalidad) ? lineas[0].modalidad : null;
     return { proveedor_id: p.id, proveedor_nombre: p.nombre,
       proveedor_documento: `${p.documento_tipo} ${p.documento_numero}`.trim(), proveedor_observaciones: p.observaciones,
       fecha: fecha(d.fecha), comprobante: texto(d.comprobante, 150), observaciones: texto(d.observaciones, 2000),
-      modalidad, condiciones_adquisicion: JSON.stringify(condiciones),
+      modalidad, condiciones_adquisicion: modalidad ? lineas[0].condiciones_adquisicion : '{}',
       entrega_estimada_dias: modalidad === 'domicilio' && lineas.every((l) => l.entrega_estimada_dias === lineas[0].entrega_estimada_dias)
         ? lineas[0].entrega_estimada_dias : null,
       total_centimos: total, lineas };
@@ -123,7 +132,7 @@ function crearServicioCompras(db) {
     const impedimentos = [], grupos = new Map(), lineas = [];
     const p = proveedores.obtener(c.proveedor_id);
     if (!p.estado) impedimentos.push('Proveedor inactivo: reactívalo en Proveedores para recibir la compra.');
-    for (const l of c.lineas) {
+    for (const l of c.lineas.filter((l) => !l.recibido_en)) {
       try {
         const i = db.prepare('SELECT * FROM insumos WHERE id=?').get(l.insumo_id);
         if (!i?.estado) fallo(`«${l.articulo}»: artículo inactivo. Reactívalo en Inventario.`);
@@ -154,31 +163,56 @@ function crearServicioCompras(db) {
     return { puede_recibir: impedimentos.length === 0, impedimentos, lineas, valoracion: [...grupos.values()] };
   }
   function recibirDentro(c, d, responsable) {
-    const previa = prepararRecepcion(c);
+    if (c.estado === 'cancelada') fallo('La compra está cancelada.', {}, 409);
+    let ids = d.lineas;
+    if (ids === undefined) ids = c.lineas.filter((l) => !l.recibido_en).map((l) => l.id);
+    if (!Array.isArray(ids) || ids.length > 200 || new Set(ids).size !== ids.length ||
+      ids.some((id) => !Number.isSafeInteger(id) || !c.lineas.some((l) => l.id === id))) fallo('Selección de líneas inválida.');
+    const seleccionadas = c.lineas.filter((l) => ids.includes(l.id) && !l.recibido_en);
+    // Una línea confirmada jamás produce otra entrada, incluso con clave nueva.
+    if (!seleccionadas.length) return;
+    for (const l of seleccionadas) {
+      if (db.prepare('SELECT 1 FROM movimientos_inventario WHERE clave_operacion=?').get(`compra-${c.id}-linea-${l.id}`))
+        fallo('Existe una entrada sin correspondencia de recepción; detener y revisar integridad.', {}, 409);
+    }
+    if (c.estado !== 'pendiente') fallo('La compra no está pendiente.', {}, 409);
+    if (d.version !== undefined && c.version !== d.version) fallo('La compra cambió; vuelve a revisar sus líneas.', {}, 409);
+    const previa = prepararRecepcion({ ...c, lineas: seleccionadas });
     if (!previa.puede_recibir) fallo('No se puede recibir la compra. ' + previa.impedimentos.join(' '), { recepcion: previa.impedimentos }, 409);
     const observaciones = texto(d.observaciones_recepcion, 2000);
+    const evento = Number(db.prepare('INSERT INTO compra_recepcion_eventos(compra_id,recibido_por) VALUES (?,?)').run(c.id, responsable.usuario).lastInsertRowid);
+    const instante = db.prepare('SELECT recibido_en FROM compra_recepcion_eventos WHERE id=?').get(evento).recibido_en;
     for (const l of previa.lineas) {
-      registrarDentro(db, { insumo_id: l.insumo_id, tipo: 'entrada', cantidad: l.cantidad_ingresada,
+      const movimiento = registrarDentro(db, { insumo_id: l.insumo_id, tipo: 'entrada', cantidad: l.cantidad_ingresada,
         unidad_medida_id: l.unidad_medida_id, motivo: `Recepción ${c.codigo}`,
         observacion: observaciones, clave_operacion: `compra-${c.id}-linea-${l.id}` }, responsable, `compra:${c.id}`,
       { adquisicion: { costo_unitario: l.costo_linea, costo_total: l.subtotal_centimos / 100 } });
+      db.prepare('INSERT INTO compra_linea_recepciones(linea_id,movimiento_id,recibido_en,recibido_por,observaciones) VALUES (?,?,?,?,?)')
+        .run(l.id, movimiento.id, instante, responsable.usuario, observaciones);
     }
     // Promedio por artículo, incluyendo todas sus presentaciones en esta recepción.
     for (const g of previa.valoracion) {
       db.prepare("UPDATE insumos SET costo_unitario=?,actualizado_en=datetime('now') WHERE id=?").run(g.costo_resultante, g.insumo_id);
-      db.prepare(`INSERT INTO recepciones_compra(compra_id,insumo_id,unidad_base_id,unidad_base,cantidad,importe_centimos,
+      db.prepare(`INSERT INTO compra_recepcion_valoraciones(evento_id,insumo_id,unidad_base_id,unidad_base,cantidad,importe_centimos,
         stock_anterior,stock_resultante,costo_anterior,costo_adquisicion,costo_resultante) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
-        .run(c.id, g.insumo_id, g.unidad_base_id, g.unidad_base, g.cantidad, g.importe_centimos,
+        .run(evento, g.insumo_id, g.unidad_base_id, g.unidad_base, g.cantidad, g.importe_centimos,
           g.stock_anterior, g.stock_resultante, g.costo_anterior, g.costo_adquisicion, g.costo_resultante);
     }
-    db.prepare(`UPDATE compras SET estado='recibida',recibido_en=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+    const completa = !db.prepare(`SELECT 1 FROM compra_lineas l LEFT JOIN compra_linea_recepciones r ON r.linea_id=l.id
+      WHERE l.compra_id=? AND r.linea_id IS NULL`).get(c.id);
+    if (completa) db.prepare(`UPDATE compras SET estado='recibida',recibido_en=?,
       recibido_por=?,observaciones_recepcion=?,modificado_por=?,version=version+1,
-      actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(responsable.usuario, observaciones, responsable.usuario, c.id);
+       actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(instante, responsable.usuario, observaciones, responsable.usuario, c.id);
+    else db.prepare(`UPDATE compras SET version=version+1,modificado_por=?,actualizado_en=? WHERE id=?`)
+      .run(responsable.usuario, instante, c.id);
   }
   function guardarDentro(id, d, responsable) {
       if (d.recibir !== undefined && typeof d.recibir !== 'boolean') fallo('Indicador de recepción inválido.');
       const anterior = id !== null ? pendiente(id, d.version) : null;
+      if (anterior?.recibidas) fallo('Una compra con recepciones conserva sus datos comerciales. Solo se permite recibir pendientes o actualizar comprobantes.', {}, 409);
+      if (anterior && anterior.proveedor_id !== d.proveedor_id) fallo('La edición conserva el proveedor de la compra.');
       const v = validar(d, anterior), { lineas, ...cabecera } = v;
+      if (lineas.some((l) => !l.modalidad)) fallo('Cada línea requiere una modalidad de adquisición.');
       if (id === null) {
         const campos = Object.keys(cabecera);
         id = Number(db.prepare(`INSERT INTO compras(${campos.join(',')},administrador_id,usuario,modificado_por) VALUES (${campos.map(() => '?').join(',')},?,?,?)`)
@@ -188,9 +222,18 @@ function crearServicioCompras(db) {
         db.prepare(`UPDATE compras SET ${campos.map((k) => `${k}=?`).join(',')},modificado_por=?,version=version+1,
           actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(...Object.values(cabecera), responsable.usuario, id);
         db.prepare('DELETE FROM compra_lineas WHERE compra_id=?').run(id);
+        db.prepare(`UPDATE compra_comprobantes SET referencia=?,actualizado_por=?,actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+          WHERE compra_id=?`).run(v.comprobante, responsable.usuario, id);
       }
       insertarLineas(id, lineas);
-      if (d.recibir) recibirDentro(obtener(id), d, responsable);
+      if (d.recibir_lineas !== undefined && (!Array.isArray(d.recibir_lineas) || new Set(d.recibir_lineas).size !== d.recibir_lineas.length ||
+        d.recibir_lineas.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= lineas.length))) fallo('Selección de recepción inválida.');
+      if (d.recibir || d.recibir_lineas?.length) {
+        const c = obtener(id);
+        let seleccion;
+        if (d.recibir_lineas !== undefined) seleccion = d.recibir_lineas.map((i) => c.lineas[i].id);
+        recibirDentro(c, { ...d, version: c.version, lineas: seleccion }, responsable);
+      }
       return id;
   }
   function guardar(id, d, responsable) {
@@ -203,13 +246,12 @@ function crearServicioCompras(db) {
     let cantidadLineas = 0;
     const grupos = d.grupos.map((g) => {
       objeto(g);
-      if (!MODALIDADES.includes(g.modalidad)) fallo('Cada grupo requiere una modalidad de adquisición.');
       if (g.recibir !== undefined && typeof g.recibir !== 'boolean') fallo('La recepción por grupo debe ser explícita.');
       const v = validar({ ...g, fecha: d.fecha, observaciones: d.observaciones });
       cantidadLineas += v.lineas.length;
-      if (v.modalidad === 'domicilio' && !v.lineas.every((l) => l.entrega_estimada_dias === v.lineas[0].entrega_estimada_dias)) fallo('Agrupa por separado las condiciones de entrega distintas.');
-      const clave = JSON.stringify([v.proveedor_id, v.modalidad, v.entrega_estimada_dias]);
-      if (claves.has(clave)) fallo('Hay grupos repetidos con el mismo proveedor, modalidad y plazo.');
+      if (v.lineas.some((l) => !l.modalidad)) fallo('Cada línea requiere una modalidad de adquisición.');
+      const clave = v.proveedor_id;
+      if (claves.has(clave)) fallo('Solo se permite una compra por proveedor dentro de la adquisición.');
       claves.add(clave);
       for (const l of v.lineas) {
         if (l.oferta_id !== null) {
@@ -217,7 +259,8 @@ function crearServicioCompras(db) {
           ofertas.add(l.oferta_id);
         }
       }
-      return { ...v, recibir: g.recibir === true, recepcion: prepararRecepcion(v) };
+      return { ...v, recibir: g.recibir === true, recepcion: prepararRecepcion(v),
+        recepcion_lineas: v.lineas.map((l) => prepararRecepcion({ ...v, lineas: [l] })) };
     });
     if (cantidadLineas > 200) fallo('La adquisición admite hasta 200 líneas en total.');
     const total = grupos.reduce((n, g) => n + g.total_centimos, 0);
@@ -247,11 +290,12 @@ function crearServicioCompras(db) {
     });
   }
   function recibir(id, d, r) {
-    return operacion('recibir', id, d, r, () => { recibirDentro(pendiente(id, d.version), d, r); return id; });
+    return operacion('recibir', id, d, r, () => { recibirDentro(obtener(id), d, r); return id; });
   }
   function cancelar(id, d, r) {
     return operacion('cancelar', id, d, r, () => {
-      pendiente(id, d.version);
+      const c = pendiente(id, d.version);
+      if (c.recibidas) fallo('No se permite cancelar una compra con recepciones confirmadas.', {}, 409);
       db.prepare(`UPDATE compras SET estado='cancelada',cancelado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
         cancelado_por=?,modificado_por=?,version=version+1,actualizado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(r.usuario, r.usuario, id);
       return id;
@@ -272,7 +316,9 @@ function crearServicioCompras(db) {
     const total = db.prepare(`SELECT count(*) n FROM compras c${where}`).get(...params).n;
     const paginas = Math.max(1, Math.ceil(total / 10)), pagina = Math.min(entero(q.pagina, 1), paginas);
     const datos = db.prepare(`SELECT c.*,(SELECT count(DISTINCT insumo_id) FROM compra_lineas WHERE compra_id=c.id) articulos,
-      (SELECT count(*) FROM compra_lineas WHERE compra_id=c.id) lineas FROM compras c${where} ORDER BY fecha DESC,c.id DESC LIMIT 10 OFFSET ?`)
+      (SELECT count(*) FROM compra_lineas WHERE compra_id=c.id) lineas,
+      (SELECT count(*) FROM compra_lineas l JOIN compra_linea_recepciones r ON r.linea_id=l.id WHERE l.compra_id=c.id) recibidas
+      FROM compras c${where} ORDER BY fecha DESC,c.id DESC LIMIT 10 OFFSET ?`)
       .all(...params, (pagina - 1) * 10).map((c) => ({ ...c, codigo: `CMP-${String(c.id).padStart(6, '0')}` }));
     return { datos, total, pagina, paginas, limite: 10 };
   }
@@ -285,7 +331,13 @@ function crearServicioCompras(db) {
       count(CASE WHEN estado='recibida' THEN 1 END) recibidas FROM compras`).get(mes, mes), mes };
   }
   return { obtener, listar, resumen, guardar, recibir, cancelar, guardarAdquisicion, calcularAdquisicion: validarAdquisicion,
-    calcular: (d) => { const c = validar(d); return { ...c, recepcion: prepararRecepcion(c) }; },
-    recepcion: (id) => { const c = obtener(id); if (c.estado !== 'pendiente') fallo('La compra no está pendiente de recepción.', {}, 409); return prepararRecepcion(c); } };
+    calcular: (d) => { const c = validar(d); return { ...c, recepcion: prepararRecepcion(c),
+      recepcion_lineas: c.lineas.map((l) => prepararRecepcion({ ...c, lineas: [l] })) }; },
+    recepcion: (id) => {
+      const c = obtener(id); if (c.estado !== 'pendiente') fallo('La compra no está pendiente de recepción.', {}, 409);
+      return { ...prepararRecepcion(c), pendientes: c.lineas.filter((l) => !l.recibido_en).map((l) => ({
+        id: l.id, ...prepararRecepcion({ ...c, lineas: [l] }),
+      })) };
+    } };
 }
 module.exports = { crearServicioCompras };

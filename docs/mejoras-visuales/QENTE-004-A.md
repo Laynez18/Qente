@@ -1,7 +1,7 @@
 # QENTE-004-A — Estructura visual de inventario
 
-> Etapa visual inicial. [QENTE-004-B](QENTE-004-B.md) incorporó la funcionalidad
-> actual, conservada por [QENTE-003-A](QENTE-003-A.md). Esta última cambia la
+> Etapa visual inicial. [QENTE-004-B](../implementaciones/QENTE-004-B.md) incorporó la funcionalidad
+> actual, conservada por [QENTE-003-A](../implementaciones/QENTE-003-A.md). Esta última cambia la
 > terminología visual a «artículos» y sitúa el catálogo comercial en Productos.
 
 ## Cambios realizados

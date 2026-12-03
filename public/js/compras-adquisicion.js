@@ -1,8 +1,8 @@
-// UI-008-A: un formulario, tres etapas; borrador solo en memoria. Contratos FIX-01 intactos.
-import { apiProveedores as proveedores, apiCompras as compras, apiInventario } from './api.js?v=qente-008-fix-01';
+// FIX-02: una compra por proveedor; modalidad y recepción por línea.
+import { apiProveedores as proveedores, apiCompras as compras, apiInventario } from './api.js?v=qente-008-fix-02';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
-import { e, dinero, numero, btn, campo, tabla, modalidades, diasTexto, condicionesHtml } from './compras-vistas.js?v=qente-008-fix-01';
+import { e, dinero, numero, btn, campo, tabla, modalidades, diasTexto, condicionesHtml } from './compras-vistas.js?v=qente-008-fix-02';
 
 export function crearAdquisicion(host, alGuardar) {
   const $ = (id) => document.getElementById(`adq-${id}`);
@@ -55,22 +55,23 @@ export function crearAdquisicion(host, alGuardar) {
     const n = Number(l.cantidad), p = Number(l.precio), v = n * p;
     return n > 0 && n <= 1e12 && p >= 0 && p <= 1e9 && Number.isFinite(v) && v <= 1e9 ? v : null;
   };
-  const claveGrupo = (l) => JSON.stringify([l.proveedor.id, l.modalidad, l.modalidad === 'domicilio' ? l.dias ?? null : null]);
+  const claveGrupo = (l) => String(l.proveedor.id);
   function grupos() {
     const map = new Map();
     for (const l of lineas) {
       const key = claveGrupo(l);
-      if (!map.has(key)) map.set(key, { key, proveedor: l.proveedor, modalidad: l.modalidad, dias: l.modalidad === 'domicilio' ? l.dias : null, lineas: [] });
+      if (!map.has(key)) map.set(key, { key, proveedor: l.proveedor, lineas: [] });
       map.get(key).lineas.push(l);
     }
     return [...map.values()];
   }
   function payload() {
     return { fecha: $('fecha').value, observaciones: $('observaciones').value, grupos: grupos().map((g) => ({
-      proveedor_id: g.proveedor.id, modalidad: g.modalidad, comprobante: comprobantes.get(g.key) || '', recibir: false,
+      proveedor_id: g.proveedor.id, comprobante: comprobantes.get(g.key) || '', recibir: false,
       lineas: g.lineas.map((l) => ({ insumo_id: l.articulo.id, oferta_id: l.ofertaId, oferta_version: l.ofertaVersion,
         presentacion: l.presentacion, contenido: Number(l.contenido), unidad_medida_id: Number(l.unidadId),
-        cantidad: Number(l.cantidad), precio_real: l.precio, entrega_estimada_dias: l.dias ?? null, observacion: l.nota || '' })),
+        cantidad: Number(l.cantidad), precio_real: l.precio, modalidad: l.modalidad || null,
+        entrega_estimada_dias: l.dias ?? null, observacion: l.nota || '' })),
     })) };
   }
   function huellaCfg() {
@@ -123,8 +124,8 @@ export function crearAdquisicion(host, alGuardar) {
     const invalido = [...$('etapa-3').querySelectorAll('input,select,textarea')].find((n) => n.willValidate && !n.validity.valid);
     if (invalido) { error('Revisa las condiciones de adquisición.'); invalido.focus(); return false; }
     if (!$('fecha').value || !$('fecha').validity.valid) return error('Indica una fecha de compra válida.', 'adq-fecha');
-    if (lineas.some((l) => !l.modalidad)) return error('Selecciona la modalidad de cada grupo de compra.');
-    if (editada && grupos().length !== 1) return error('La edición conserva una sola compra. Unifica modalidad y plazo, o crea otra adquisición.');
+    if (lineas.some((l) => !l.modalidad)) return error('Selecciona la modalidad de cada línea de compra.');
+    if (editada && grupos().length !== 1) return error('La edición conserva una sola compra y su proveedor.');
     return true;
   }
   function irEtapa(n) {
@@ -159,8 +160,8 @@ export function crearAdquisicion(host, alGuardar) {
     if (ocupado) { $('registrar').disabled = $('recibir').disabled = true; return; }
     const valida = revision && revision.huella === JSON.stringify(payload()) && !validando && !ocupado;
     $('registrar').disabled = $('recibir').disabled = !valida && !intento;
-    const n = grupos().filter((g) => recibidos.has(g.key)).length;
-    $('recibir').textContent = `Registrar y recibir${n ? ` (${n})` : ''}`;
+    const n = recibidos.size;
+    $('recibir').textContent = `Registrar y confirmar recepción${n ? ` (${n})` : ''}`;
     if (editada) $('registrar').textContent = 'Guardar pendiente';
     else $('registrar').textContent = 'Registrar pendiente';
     if (intento) {
@@ -363,7 +364,7 @@ export function crearAdquisicion(host, alGuardar) {
       return;
     }
     const valida = revision?.huella === JSON.stringify(payload()) && !validando;
-    $('resumen').innerHTML = `<dl class="adq-metricas"><div><dt>${editada ? 'Compras a actualizar' : 'Compras a generar'}</dt><dd>${grupos().length}</dd></div><div><dt>Artículos diferentes</dt><dd>${articulosN}</dd></div><div><dt>Grupos para recibir</dt><dd>${grupos().filter((g) => recibidos.has(g.key)).length}</dd></div></dl><span class="q-ayuda">Importe total definitivo</span><strong class="adq-total">${valida ? dinero(revision.calculo.total_centimos / 100) : validando ? 'Validando…' : 'Por validar'}</strong><p class="q-ayuda">Solo se registra al confirmar. Recibir aplica la política de valoración vigente.</p>`;
+    $('resumen').innerHTML = `<dl class="adq-metricas"><div><dt>${editada ? 'Compras a actualizar' : 'Compras a generar'}</dt><dd>${grupos().length}</dd></div><div><dt>Artículos diferentes</dt><dd>${articulosN}</dd></div><div><dt>Líneas para recibir</dt><dd>${recibidos.size} / ${lineas.length}</dd></div></dl><span class="q-ayuda">Importe total definitivo</span><strong class="adq-total">${valida ? dinero(revision.calculo.total_centimos / 100) : validando ? 'Validando…' : 'Por validar'}</strong><p class="q-ayuda">Solo se registra al confirmar. Cada proveedor genera una compra.</p>`;
   }
   async function prepararProveedores() {
     const v = sesion;
@@ -388,28 +389,24 @@ export function crearAdquisicion(host, alGuardar) {
   function renderGrupos() {
     $('grupos').innerHTML = grupos().map((g, i) => {
       const p = proveedoresActuales.get(g.proveedor.id) || g.proveedor;
-      const modos = Object.keys(modalidades).filter((m) => p[m] || p.modalidades?.includes(m));
       if (editada && !comprobantes.has(g.key)) comprobantes.set(g.key, editada.comprobante);
       const vals = g.lineas.map(subtotal), total = vals.every((v) => v !== null) ? vals.reduce((n, v) => n + v, 0) : null;
       return `<section class="adq-grupo"><div class="adq-fila"><h5>${e(g.proveedor.nombre)}</h5><strong id="adq-total-grupo-${i}">${dinero(total)}</strong></div>
-        <div class="q-grupo"><label class="q-campo"><span>Modalidad de adquisición</span><select class="q-control" data-modalidad-grupo="${e(g.key)}" ${!proveedoresActuales.has(g.proveedor.id) || g.lineas.some((l) => l.ofertaId && !ofertasActuales.has(l.ofertaId)) ? 'disabled' : ''}><option value="">Selecciona modalidad</option>${modos.map((m) => `<option value="${m}" ${m === g.modalidad ? 'selected' : ''}>${modalidades[m]}</option>`).join('')}</select></label>
-        <label class="q-campo"><span>Comprobante (opcional)</span><input class="q-control" maxlength="150" data-comprobante="${e(g.key)}" value="${e(comprobantes.get(g.key) || '')}"></label></div>
-        <div class="adq-condiciones">${g.modalidad ? condicionesHtml(g.modalidad, p, g.dias) : '<p class="q-ayuda">Selecciona una modalidad para este grupo o por línea.</p>'}</div>
-        ${tabla(['Artículo / presentación', 'Cantidad', 'Precio real', 'Subtotal', 'Modalidad por línea', ...(g.modalidad === 'domicilio' ? ['Entrega estimada (días)'] : [])],
-          g.lineas.map((l) => `<tr><td>${e(l.articulo.nombre)}<br><small>${e(l.presentacion)}</small>${l.nota ? `<details><summary>Nota histórica</summary>${e(l.nota)}</details>` : ''}</td><td>${e(l.cantidad)}</td><td>${dinero(Number(l.precio))}</td><td>${dinero(subtotal(l))}</td><td><label><span class="adq-sr">Modalidad de ${e(l.articulo.nombre)} ${e(l.presentacion)}</span><select class="q-control" data-modalidad-linea="${l.uid}" ${!proveedoresActuales.has(g.proveedor.id) || l.ofertaId && !ofertasActuales.has(l.ofertaId) ? 'disabled' : ''}><option value="">Selecciona</option>${modos.map((m) => `<option value="${m}" ${m === l.modalidad ? 'selected' : ''}>${modalidades[m]}</option>`).join('')}</select></label></td>${g.modalidad === 'domicilio' ? `<td>${l.ofertaId ? e(diasTexto(l.dias)) : `<label><span class="adq-sr">Días estimados de ${e(l.articulo.nombre)}</span><input class="q-control adq-numero" type="number" min="0" max="1000000000000" step="any" placeholder="Desconocido" value="${e(diasIngresados.get(l.uid) ?? l.dias ?? '')}" data-dias-linea="${l.uid}"></label>`}</td>` : ''}</tr>`).join(''), `Líneas del grupo ${i + 1}`)}
-        <div id="adq-recepcion-${i}" class="adq-recepcion"></div></section>`;
+        <label class="q-campo"><span>Referencia del comprobante (opcional)</span><input class="q-control" maxlength="150" data-comprobante="${e(g.key)}" value="${e(comprobantes.get(g.key) || '')}"></label>
+        <p class="q-ayuda">JPG, PNG o PDF: adjuntar desde la consulta tras registrar, también después de recibir.</p>
+        ${tabla(['Artículo / presentación', 'Cantidad', 'Precio real', 'Subtotal', 'Modalidad / condiciones', 'Recepción'],
+          g.lineas.map((l) => {
+            const o = ofertasActuales.get(l.ofertaId);
+            const modos = Object.keys(modalidades).filter((m) => (p[m] || p.modalidades?.includes(m)) && (!l.ofertaId || o?.[m]));
+            return `<tr><td>${e(l.articulo.nombre)}<br><small>${e(l.presentacion)}</small>${l.nota ? `<details><summary>Nota histórica</summary>${e(l.nota)}</details>` : ''}</td><td>${e(l.cantidad)}</td><td>${dinero(Number(l.precio))}</td><td>${dinero(subtotal(l))}</td><td><label><span class="adq-sr">Modalidad de ${e(l.articulo.nombre)} ${e(l.presentacion)}</span><select class="q-control" data-modalidad-linea="${l.uid}" ${!proveedoresActuales.has(g.proveedor.id) || l.ofertaId && !o ? 'disabled' : ''}><option value="">Selecciona</option>${modos.map((m) => `<option value="${m}" ${m === l.modalidad ? 'selected' : ''}>${modalidades[m]}</option>`).join('')}</select></label>
+              ${l.modalidad ? `<details><summary>Condiciones</summary>${condicionesHtml(l.modalidad, p, l.dias)}</details>` : ''}
+              ${l.modalidad === 'domicilio' ? l.ofertaId ? e(diasTexto(l.dias)) : `<label class="q-campo"><span>Días estimados (opcional)</span><input class="q-control adq-numero" type="number" min="0" max="1000000000000" step="any" placeholder="Desconocido" value="${e(diasIngresados.get(l.uid) ?? l.dias ?? '')}" data-dias-linea="${l.uid}"></label>` : ''}
+              </td><td id="adq-recepcion-linea-${l.uid}"><span class="q-ayuda">Pendiente de validar</span></td></tr>`;
+          }).join(''), `Líneas del proveedor ${i + 1}`)}</section>`;
     }).join('');
   }
   function cambiarCondicion(g, cambiar) {
-    const previos = g.lineas.map((l) => ({ l, modalidad: l.modalidad, dias: l.dias, diasManual: l.diasManual }));
-    const factura = comprobantes.get(g.key) || '';
     g.lineas.forEach(cambiar);
-    const destinos = [...new Set(g.lineas.map(claveGrupo))];
-    if (factura && destinos.some((key) => comprobantes.get(key) && comprobantes.get(key) !== factura)) {
-      previos.forEach(({ l, modalidad, dias, diasManual }) => Object.assign(l, { modalidad, dias, diasManual }));
-      renderGrupos(); error('Los grupos tienen comprobantes distintos. Unifícalos antes de combinar sus condiciones.'); return;
-    }
-    destinos.forEach((key) => { if (!comprobantes.has(key) || !comprobantes.get(key)) comprobantes.set(key, factura); });
     recibidos.clear(); renderGrupos(); programarRevision();
   }
   function programarRevision() {
@@ -425,7 +422,7 @@ export function crearAdquisicion(host, alGuardar) {
       return;
     }
     if (lineas.some((l) => !l.modalidad) || !$('fecha').value || editada && grupos().length !== 1) {
-      $('validacion').replaceChildren(crearEstado('pendiente', { mensaje: editada && grupos().length !== 1 ? 'La edición conserva una compra: unifica modalidad y plazo.' : 'Completa la fecha y las modalidades para validar el total.' }));
+      $('validacion').replaceChildren(crearEstado('pendiente', { titulo: 'Datos por completar', mensaje: 'Completa la fecha y las modalidades de cada línea para validar el total.' }));
       return;
     }
     validando = true;
@@ -449,12 +446,14 @@ export function crearAdquisicion(host, alGuardar) {
       const gs = grupos();
       d.grupos.forEach((g, i) => {
         $(`total-grupo-${i}`).textContent = dinero(g.total_centimos / 100);
-        if (!g.recepcion.puede_recibir) recibidos.delete(gs[i].key);
-        $(`recepcion-${i}`).innerHTML = `<label><input type="checkbox" data-recibir="${e(gs[i].key)}" ${g.recepcion.puede_recibir ? '' : 'disabled'} ${recibidos.has(gs[i].key) ? 'checked' : ''}> Recibido físicamente completo</label>`;
-        if (!g.recepcion.puede_recibir) $(`recepcion-${i}`).append(crearEstado('validacion', { titulo: 'Solo puede registrarse pendiente', mensaje: g.recepcion.impedimentos.join('\n') }));
+        g.recepcion_lineas.forEach((r, j) => {
+          const l = gs[i].lineas[j];
+          if (!r.puede_recibir) recibidos.delete(l.uid);
+          $(`recepcion-linea-${l.uid}`).innerHTML = `<label><input type="checkbox" data-recibir="${l.uid}" ${r.puede_recibir ? '' : 'disabled'} ${recibidos.has(l.uid) ? 'checked' : ''}> Recibido físicamente</label><small class="q-ayuda">${r.puede_recibir ? 'Pendiente de confirmar' : e(r.impedimentos.join(' '))}</small>`;
+        });
       });
       $('validacion').replaceChildren(crearEstado('disponible', { titulo: `${d.compras_generadas} ${editada ? 'compra a actualizar' : 'compras a generar'}`,
-        mensaje: 'Importes validados. Ningún grupo se marca recibido automáticamente.' }));
+        mensaje: 'Importes validados. Solo se recibirán las líneas seleccionadas al confirmar.' }));
     } catch (error) {
       if (!c.signal.aborted && v === versionRevision) {
         fin(); $('validacion').replaceChildren(crearEstado(error.status && error.status < 500 ? 'validacion' : 'conexion', { mensaje: error.message,
@@ -470,9 +469,12 @@ export function crearAdquisicion(host, alGuardar) {
     if (!intento) {
       if (!revision || revision.huella !== JSON.stringify(payload()) || !validarCondiciones()) return;
       const gs = grupos();
-      if (recibir && !gs.some((g) => recibidos.has(g.key))) { error('Marca al menos un grupo físicamente recibido o usa Registrar pendiente.'); return; }
+      if (recibir && !recibidos.size) { error('Selecciona las líneas físicamente recibidas o usa Registrar pendiente.'); return; }
       const datos = structuredClone(revision.datos);
-      datos.grupos.forEach((g, i) => { g.recibir = recibir && recibidos.has(gs[i].key); });
+      datos.grupos.forEach((g, i) => {
+        g.recibir = false;
+        if (recibir) g.recibir_lineas = gs[i].lineas.flatMap((l, j) => recibidos.has(l.uid) ? [j] : []);
+      });
       intento = revision.id ? { recibir, id: revision.id, datos: { ...datos.grupos[0], fecha: datos.fecha, observaciones: datos.observaciones,
         version: revision.version, clave_operacion: crypto.randomUUID() } } : { recibir, id: null, datos: { ...datos, clave_operacion: crypto.randomUUID() } };
     }
@@ -597,10 +599,6 @@ export function crearAdquisicion(host, alGuardar) {
         x.modalidad = n.value; x.dias = n.value === 'domicilio' ? x.ofertaId ? x.diasOferta : x.diasManual : null;
       });
     }
-    if (n.dataset.modalidadGrupo) {
-      const g = grupos().find((g) => g.key === n.dataset.modalidadGrupo); if (!g) return;
-      cambiarCondicion(g, (l) => { l.modalidad = n.value; l.dias = n.value === 'domicilio' ? l.ofertaId ? l.diasOferta : l.diasManual : null; });
-    }
     if (n.dataset.diasLinea) {
       const l = lineas.find((l) => l.uid === n.dataset.diasLinea); if (!l) return;
       if (!n.validity.valid) { error('El plazo debe ser no negativo o quedar desconocido.'); return; }
@@ -639,12 +637,12 @@ export function crearAdquisicion(host, alGuardar) {
       abrir(b);
     },
     abrirEdicion: (c, b) => {
-      if (c.estado !== 'pendiente') { toast('Solo puedes editar compras pendientes.', 'advertencia'); return; }
+      if (c.estado !== 'pendiente' || c.recibidas) { toast('Solo puedes editar compras sin recepciones confirmadas.', 'advertencia'); return; }
       limpiar(); editada = c; $('fecha').value = c.fecha; $('observaciones').value = c.observaciones;
       lineas = c.lineas.map((l) => ({
         uid: crypto.randomUUID(), proveedor: { id: c.proveedor_id, nombre: c.proveedor_nombre },
         articulo: { id: l.insumo_id, nombre: l.articulo, unidad_base: l.unidad_base, unidad_medida_id: l.unidad_base_id },
-        modalidad: c.modalidad || '', dias: l.entrega_estimada_dias, diasOferta: l.entrega_estimada_dias, diasManual: l.entrega_estimada_dias,
+        modalidad: l.modalidad || '', dias: l.entrega_estimada_dias, diasOferta: l.entrega_estimada_dias, diasManual: l.entrega_estimada_dias,
         ofertaId: l.oferta_id, ofertaVersion: l.oferta_version, presentacion: l.presentacion,
         contenido: String(l.contenido), unidadId: l.unidad_medida_id, unidad: l.unidad, cantidad: String(l.cantidad),
         precio: (l.precio_real_centimos / 100).toFixed(2), referencia: l.precio_referencial_centimos === null ? null : l.precio_referencial_centimos / 100,

@@ -18,7 +18,7 @@ commits, despliegues, suites completas o pruebas automatizadas de interfaz.
 
 ## Persistencia y respaldo previo
 
-Incidencia: [QENTE-005-INC-01](incidencias/QENTE-005-INC-01.md).
+Incidencia: [QENTE-005-INC-01](../incidencias/QENTE-005-INC-01.md).
 
 La configuración local resuelve `data/qente.db`, fuera de carpetas temporales.
 Se inspeccionó en modo lectura, **sin importar el módulo que migra SQLite**.

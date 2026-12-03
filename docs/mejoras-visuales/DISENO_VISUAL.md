@@ -5,16 +5,12 @@ Base extraída al 2026-12-02. Evidencia: [diagnóstico UI-001](QENTE-UI-001.md).
 P = propuesta pendiente de aprobación/implementación; I = implementado localmente,
 pendiente de validación manual.**
 
-**Cierre 2026-12-03:** enfoque aprobado de prototipo funcional de alta fidelidad,
-priorizando diseño visual, UX y presentación comercial sin debilitar integridad,
-seguridad o reglas. UI-005/006/007 implementadas, aún pendientes de aceptación.
-Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md), con
-alcance de ejecución por confirmar. Las restricciones históricas de no planificar
-Compras quedan sustituidas, no sus controles ni la validación de Mejoras visuales.
-Proveedores: minimapa y enlace superior a Google Maps quedan como mejoras futuras
-en [QENTE-007](../QENTE-007.md), no implementadas en este cierre.
+**Vigencia:** esta es la norma visual del panel administrativo. El estado de
+implementación y aceptación de cada módulo está en
+[ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md); esta norma no autoriza por sí sola
+nuevas adaptaciones ni reanudar módulos pausados.
 
-## Estado vigente — UI-002 + núcleo visual UI-004 (I)
+## Base disponible — UI-002 + núcleo visual UI-004 (I)
 
 El propietario aprueba UI-001 y autoriza esta base, no la adaptación masiva del panel.
 Disponible `public/css/admin-componentes.css`, opt-in `.q-ui`; consumidor real:
@@ -29,26 +25,14 @@ el panel. Ningún estándar visual autoriza cambios de datos/reglas o API.
 **Actualización UI-003:** [infraestructura dinámica disponible](QENTE-UI-003.md):
 skeletons, mensajes de contenido, feedback de botones, microanimaciones y toast
 administrativo compatible. No incluye controladores genéricos ni adaptación integral.
-**Decisión vigente al cierre de QENTE-007/FIX-01/FIX-02:** desarrollo funcional de
-Proveedores pausado; siguiente intervención planificada UI-005 — Adaptación visual
-de Productos. Sustituye su aplazamiento anterior hasta completar funcionalidades;
-UI-006/UI-007 siguen aplazadas. No iniciar Compras ni Ventas. Recetas/006-A conserva
-su condición de referencia visual/dinámica aprobada, sin implicar aceptación
-integral de las implementaciones.
-**Evolución posterior UI-005:** alcance autorizado e implementado localmente;
-catálogo, editor, presentaciones y categorías comerciales adoptan componentes
-y dinámica compartidos. [Informe](QENTE-UI-005.md); pendiente validación manual,
-sin aprobación ni publicación. No se adaptaron Inventario ni Recetas.
-**Evolución posterior UI-006:** Inventario autorizado y adaptado localmente,
-incluyendo categorías propias, mermas/ajustes e historial informativo.
-Adaptadores en `public/css/inventario-ui.css`, sin modificar la base compartida.
-[Informe y limitaciones](QENTE-UI-006.md): sin cambios de cálculos, API o reglas;
-pendiente validación manual. UI-007 sigue aplazada.
-**Evolución posterior UI-007:** Recetas autorizada y consolidada localmente con
-componentes compartidos, preservando la referencia 006-A/FIX-01. Se retiran estilos
-genéricos duplicados; quedan distribución/detalle/resumen propios.
-[Informe](QENTE-UI-007.md). Validación manual pendiente; no implica aceptación de
-otras entregas ni cierre/aprobación de Mejoras visuales.
+**Adaptaciones locales registradas:** UI-005 en Productos, UI-006 en Inventario,
+UI-007 en Recetas y QENTE-UI-008-A en el formulario de Compras. Todas están
+implementadas localmente y pendientes de validación manual; no implican aceptación
+de otras entregas ni cierre de Mejoras visuales. Informes:
+[UI-005](QENTE-UI-005.md), [UI-006](QENTE-UI-006.md), [UI-007](QENTE-UI-007.md),
+[UI-008-A](QENTE-UI-008-A.md). Recetas/006-A conserva su condición de referencia
+visual/dinámica aprobada. Proveedores funcional sigue pausado; minimapa y enlace
+a Google Maps son mejoras futuras, no implementadas.
 
 ### Obligatorio para nuevos módulos
 
@@ -58,8 +42,9 @@ feedback de operaciones, microanimaciones discretas, filtros/paginación coheren
 y accesibilidad/adaptación. No duplicar componentes disponibles ni reconstruir la
 base. Evitar skeleton de formulario completo durante recálculos parciales.
 Los gestores conservan negocio, API, borradores, guardas y limpieza de cada carga.
-Productos ya tiene adopción local UI-005 pendiente de validación, según el plan
-vigente; no ejecutar otras adaptaciones ni reanudar Proveedores.
+Productos tiene adopción local UI-005 pendiente de validación y Compras usa el
+formulario por etapas UI-008-A. No iniciar otras adaptaciones ni reanudar
+Proveedores sin autorización.
 
 ## 1. Identidad y valores reales (E)
 

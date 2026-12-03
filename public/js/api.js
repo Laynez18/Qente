@@ -78,6 +78,15 @@ export const apiCompras = {
   guardar: (id, datos) => peticion(`/admin/compras${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
   recibir: (id, datos) => peticion(`/admin/compras/${id}/recibir`, { method: 'POST', body: datos }),
   cancelar: (id, datos) => peticion(`/admin/compras/${id}/cancelar`, { method: 'POST', body: datos }),
+  comprobante: (id, referencia) => peticion(`/admin/compras/${id}/comprobante`, { method: 'PATCH', body: { referencia } }),
+  adjuntar: async (id, archivo) => {
+    const r = await fetch(`${API_BASE}/admin/compras/${id}/adjuntos`, { method: 'POST',
+      headers: { 'Content-Type': archivo.type || 'application/octet-stream', 'X-Archivo-Nombre': encodeURIComponent(archivo.name) },
+      body: archivo });
+    const d = await r.json();
+    if (!r.ok) throw Object.assign(new Error(d.error || 'No se pudo adjuntar el comprobante.'), { status: r.status });
+    return d;
+  },
 };
 export const apiProveedores = {
   listar: (params, signal) => peticion(`/admin/proveedores?${new URLSearchParams(params)}`, { signal }),

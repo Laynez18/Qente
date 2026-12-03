@@ -2,12 +2,13 @@
 
 > **Continuidad y operación vigente:** leer [AGENTS.md](AGENTS.md),
 > [Estado del proyecto](docs/ESTADO_PROYECTO.md),
-> [Reglas de negocio](docs/REGLAS_NEGOCIO.md) y
-> [Arquitectura](docs/ARQUITECTURA.md). Las secciones históricas de este README
-> no sustituyen las reglas actuales de bajas lógicas, presentaciones,
-> migraciones e inicialización protegida de producción. Node mínimo: **22.13+**.
-> El fix de persistencia está preparado localmente; su configuración en Railway
-> y la supervivencia de datos entre despliegues siguen pendientes de verificar.
+> [Reglas de negocio](docs/REGLAS_NEGOCIO.md),
+> [Arquitectura](docs/ARQUITECTURA.md) y [Pruebas](docs/PRUEBAS.md).
+> Las secciones históricas de este README no sustituyen las reglas actuales de
+> bajas lógicas, presentaciones, migraciones e inicialización protegida de
+> producción. Node mínimo: **22.13+**. El propietario confirmó la persistencia
+> de datos en QENTE-006; la configuración exacta de Railway y su volumen no se
+> verificaron en DOC-002-B.
 
 Cafetería de especialidad en **Nasca, Perú**. MVP de gestión integral sobre la
 vitrina existente, priorizando diseño y UX; frontend
@@ -31,8 +32,9 @@ Y listo. Abre en el navegador:
 | http://localhost:3000/admin.html | Panel de administración |
 
 **Acceso administrativo:** abre `/admin.html` e inicia sesión. La cuenta inicial
-es **admin / admin** (rol `superadmin`). Antes del primer arranque público, configura
-`ADMIN_USUARIO` y `ADMIN_PASSWORD` con credenciales privadas en Railway o `.env`.
+se crea con `ADMIN_USUARIO` y `ADMIN_PASSWORD`; si no se configuran, se usa el
+acceso inicial temporal descrito en `.env.example`. Antes del primer arranque
+público, configura credenciales privadas fuertes en Railway o `.env`.
 Se crean solo si no existe ningún administrador: cambiar estas variables después
 no reemplaza la contraseña de una cuenta existente.
 
@@ -43,11 +45,14 @@ El dashboard existente se abre tras iniciar sesión; no hay registro público.
 `ADMIN_TOKEN` sigue siendo opcional para integraciones con la API, no para el login
 del navegador. Sin sesión ni token configurado, la API administrativa devuelve 503.
 
-**Railway:** monta un volumen persistente, por ejemplo en `/data`, configura
-`DB_PATH=/data/qente.db` y `NODE_ENV=production`, y utiliza HTTPS.
-Sin volumen se pueden perder cuentas, sesiones y datos al redesplegar.
+**Railway:** la persistencia remota fue confirmada por el propietario en
+QENTE-006, pero la configuración exacta de volumen y `DB_PATH` no se verificó en
+DOC-002-B. La configuración objetivo sigue siendo un volumen persistente en
+`/data`, `DB_PATH=/data/qente.db`, `NODE_ENV=production` y HTTPS. Sin volumen se
+pueden perder cuentas, sesiones y datos al redesplegar. No asumir que la
+inicialización autorizada en QENTE-DOC-001 ya se ejecutó.
 
-**Modo actual:** vitrina digital, sin pedidos públicos. Consulta [QENTE-001](docs/QENTE-001.md)
+**Modo actual:** vitrina digital, sin pedidos públicos. Consulta [QENTE-001](docs/implementaciones/QENTE-001.md)
 para la configuración, reactivación y limitaciones de seguridad.
 
 > En Windows, si PowerShell bloquea los scripts de npm, usa `npm.cmd install` y `npm.cmd start`.
@@ -57,16 +62,22 @@ para la configuración, reactivación y limitaciones de seguridad.
 ## 🧩 Qué hace el prototipo
 
 ### Para el cliente
-- **Portada** con hero, valores, destacados cargados desde la base de datos, historia, horarios, ubicación y formulario de contacto.
+- **Portada** con hero, valores, destacados desde la base de datos, historia,
+  horarios, ubicación y formulario de contacto.
 - **Menú completo** con filtros por categoría, buscador en vivo y precios en soles.
-- **Carrito, checkout y confirmación:** implementación conservada, desactivada en modo vitrina.
+- **Carrito, checkout y confirmación:** implementación conservada, desactivada en
+  modo vitrina. Los pedidos públicos no están habilitados por defecto.
 
 ### Para el dueño (panel `/admin`)
-- **Resumen** con métricas: productos, disponibles, pedidos, pendientes, ingresos y mensajes.
-- **CRUD de productos**: crear, editar, eliminar, activar/desactivar y marcar como destacado.
-- **Gestión de pedidos**: ver detalle de cada pedido y cambiar su estado (pendiente → preparando → listo → entregado / cancelado).
-- **Mensajes de contacto**: leer y eliminar.
-- **Auto-refresco** del resumen cada 60 segundos.
+- **Login y navegación** con diez módulos administrativos; la presencia de una
+  opción en el menú no demuestra que el módulo esté implementado.
+- **Productos, Inventario, Recetas, Proveedores y Compras** tienen implementación
+  local y validaciones manuales pendientes, según sus informes.
+- **Ventas** cuenta con un diseño visual local (QENTE-009-A); no registra ventas,
+  pagos, Caja ni consumo de stock todavía.
+- **Usuarios y roles, Reportes y Configuración** siguen como contenedores pendientes.
+- La descripción detallada y el estado de aceptación están en
+  [docs/ESTADO_PROYECTO.md](docs/ESTADO_PROYECTO.md).
 
 ---
 
@@ -74,45 +85,28 @@ para la configuración, reactivación y limitaciones de seguridad.
 
 ```
 Qente/
-├── package.json
-├── .env.example              # Plantilla de configuración
-├── server/
-│   ├── index.js              # Servidor Express + middlewares
-│   ├── config.js             # Configuración (.env)
-│   ├── db.js                 # Conexión SQLite + esquema
-│   ├── seed.js               # Datos iniciales del menú
-│   ├── middleware/admin.js   # Protección por token
-│   └── routes/
-│       ├── productos.js      # API pública del menú
-│       ├── pedidos.js        # Creación y estado de pedidos
-│       ├── mensajes.js       # Formulario de contacto
-│       └── admin.js          # API protegida del panel
-├── public/                   # ← Frontend
-│   ├── index.html
-│   ├── menu.html
-│   ├── admin.html
-│   ├── css/
-│   │   ├── styles.css        # Sistema de diseño
-│   │   └── menu.css          # Menú, carrito y admin
-│   ├── js/
-│   │   ├── api.js            # Capa HTTP
-│   │   ├── util.js           # Utilidades compartidas
-│   │   ├── app.js            # Header, carrito, checkout, contacto
-│   │   ├── home.js           # Lógica de la portada
-│   │   ├── menu.js           # Lógica del menú
-│   │   ├── carrito.js        # Estado del carrito
-│   │   └── admin.js          # Lógica del panel
-│   └── img/
-├── test/                     # Pruebas automatizadas
-│   ├── e2e.js                # Pruebas de la API
-│   ├── frontend.js           # Pruebas en navegador real
-│   └── limpiar.js            # Limpieza de datos de prueba
-└── data/qente.db             # Se crea solo (ignorada por git)
+├── AGENTS.md                 # Guía permanente para agentes
+├── README.md
+├── docs/                     # Estado, arquitectura, reglas, pruebas e informes
+├── public/                   # Vitrina y panel administrativo
+├── server/                   # Express, SQLite, rutas, servicios y migraciones
+├── scripts/                  # Inicialización y respaldo explícitos
+├── test/                     # Comprobaciones técnicas e históricos
+└── data/                     # Datos locales ignorados por Git
 ```
+
+La estructura detallada y las responsabilidades de cada archivo están en
+[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) §2.
 
 ---
 
 ## 🔌 API
+
+> **Resumen histórico/parcial.** Esta tabla describe la API inicial de la vitrina
+> y no sustituye los contratos vigentes. Los endpoints administrativos actuales
+> incluyen Productos, Inventario, Recetas, Proveedores y Compras; consultar
+> [ARQUITECTURA.md](docs/ARQUITECTURA.md) y el informe del módulo correspondiente.
+> Las bajas de catálogo son lógicas: no se eliminan físicamente registros con historia.
 
 ### Pública
 
@@ -206,7 +200,10 @@ Los productos se gestionan **desde el panel** (`/admin.html`). Para cambiar los 
 npm run seed
 ```
 
-> `seed.js` solo inserta si la tabla está vacía. Para empezar de cero, borra `data/qente.db` y vuelve a ejecutar `npm start`.
+> `seed.js` solo inserta si la tabla está vacía y no actualiza productos existentes.
+> **No borrar una base operativa para “resetear”.** Para desarrollo, usa una
+> `DB_PATH` temporal aislada; la creación o inicialización de una base nueva
+> requiere procedimiento explícito y autorización (ver `docs/ARQUITECTURA.md`).
 
 ### Cambiar el token del admin
 Copia `.env.example` a `.env` y cambia `ADMIN_TOKEN`:
@@ -235,23 +232,19 @@ Todo está en variables CSS al inicio de `public/css/styles.css`.
 | `npm run test:ui` | Solo pruebas de navegador (`test/frontend.js`) |
 | `npm run test:qente-001` | Regresión aislada de vitrina, autorización y reactivación; inicia sus propios servidores |
 | `npm run test:auth` | Login, cookies, sesiones, seguridad y persistencia con base aislada |
-| `npm run limpiar` | Borra los datos de prueba de la base |
+| `npm run limpiar` | Destructivo; solo base temporal aislada (ver docs/PRUEBAS.md) |
 
 ### Pruebas
 
-El proyecto trae dos suites que verifican que todo funciona de verdad:
+La política vigente, el aislamiento obligatorio, los scripts existentes y las
+restricciones sobre pruebas destructivas están en
+[docs/PRUEBAS.md](docs/PRUEBAS.md). La validación funcional y visual es
+principalmente manual por el propietario; no ejecutar suites generales, UI o E2E
+por rutina. `npm run limpiar` es destructivo y solo puede usarse sobre una base
+temporal aislada, nunca sobre datos operativos.
 
-Para `npm test`, inicia primero el servidor con la misma configuración (`PORT`, `ADMIN_TOKEN`)
-que los tests; ambos cargan `.env`. Usa una base desechable mediante `DB_PATH`, no datos del
-negocio. Las pruebas de compra se ejecutan solo si el servidor habilita `PEDIDOS_PUBLICOS=true`.
-`npm run test:qente-001` usa base temporal y token aleatorio propios, sin necesitar configurar `.env`.
-
-- **`test/e2e.js`** — ejecuta el módulo real `public/js/api.js` contra el servidor y comprueba la API: listado, filtros, creación de pedidos, cálculo de total en el servidor, CRUD del admin y rechazo de tokens inválidos.
-- **`test/frontend.js`** — abre Chrome headless y recorre las tres páginas: renderizado del menú, filtros, buscador, flujo completo de pedido (agregar → carrito → checkout → confirmación), login del admin, creación de productos, cambio de estados y diseño responsive en móvil. Además falla si hay **cualquier error de consola**.
-
-Las capturas de pantalla de la suite de interfaz se guardan en `test/capturas/`.
-
-> La suite de interfaz necesita Chrome instalado. Se usa el Chrome del sistema, no se descarga ningún navegador.
+> Los scripts descritos aquí y en la tabla son históricos: su existencia no es
+> una orden de ejecución. No usar producción como fixture.
 
 ---
 
@@ -262,10 +255,10 @@ Las capturas de pantalla de la suite de interfaz se guardan en `test/capturas/`.
 | `express` | Servidor HTTP y rutas |
 | `puppeteer-core` | Solo para las pruebas de interfaz (devDependency) |
 
-La base de datos usa el módulo nativo `node:sqlite` (disponible desde Node 22.5),
-así que no hay compilación nativa ni dependencias de base de datos que instalar.
-
-**Requisito para las dependencias bloqueadas:** Node.js 22.12 o superior.
+La base de datos usa el módulo nativo `node:sqlite`, así que no hay compilación
+nativa ni dependencias de base de datos que instalar. El módulo existe desde
+Node 22.5, pero el proyecto exige **Node.js 22.13+** por `package.json` y por
+`DatabaseSync.function()`; los mínimos antiguos de 22.5/22.12 no son válidos.
 
 ---
 
@@ -275,6 +268,6 @@ así que no hay compilación nativa ni dependencias de base de datos que instala
 - [ ] Pasarela de pagos (Culqi, Mercado Pago, Yape)
 - [ ] Notificaciones por WhatsApp (API de Twilio o WhatsApp Business)
 - [ ] Historial de pedidos por cliente
-- [ ] Migrar de SQLite a PostgreSQL para multi-sucursal
+- [ ] PostgreSQL para multi-sucursal (pospuesto; SQLite es el motor actual y no hay plan autorizado)
 - [ ] Fotografías reales en `public/img/` y campo `imagen` por producto
 - [ ] Impresión de tickets en la cocina

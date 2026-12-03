@@ -1,7 +1,12 @@
-# QENTE — Guía permanente para agentes
+# QENTE — Guía permanente para agentes (archivo histórico)
+
+> **Copia histórica de `docs/AGENTS.md` al 2026-12-03, antes de QENTE-DOC-002-B.**
+> No es una guía vigente. Su contenido se consolidó en `AGENTS.md`,
+> `docs/ARQUITECTURA.md` y `docs/PRUEBAS.md`. Se conserva como evidencia; no seguir
+> sus instrucciones como si fueran actuales.
 
 Guía de trabajo de todo el repositorio, enlazada por `AGENTS.md` de la raíz.
-Estado al 2026-12-03. Leer primero [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md):
+Estado al 2026-12-03. Leer primero [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md):
 contiene el punto de continuidad y las autorizaciones vigentes.
 
 ## 1. Identidad y fuentes
@@ -15,55 +20,55 @@ ni cambiar reglas aprobadas sin autorización.
 Vitrina pública y administración son ámbitos diferenciados; no convertir
 automáticamente la vitrina en punto de venta ni inventario.
 
-- Reglas funcionales: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
-- Arquitectura/persistencia: [ARQUITECTURA.md](ARQUITECTURA.md).
-- Diseño administrativo: [mejoras-visuales/QENTE-UI-001.md](mejoras-visuales/QENTE-UI-001.md),
-  [DISENO_VISUAL.md](mejoras-visuales/DISENO_VISUAL.md) y
-  [PLAN_IMPLEMENTACION.md](mejoras-visuales/PLAN_IMPLEMENTACION.md).
+- Reglas funcionales: [REGLAS_NEGOCIO.md](../REGLAS_NEGOCIO.md).
+- Arquitectura/persistencia: [ARQUITECTURA.md](../ARQUITECTURA.md).
+- Diseño administrativo: [mejoras-visuales/QENTE-UI-001.md](../mejoras-visuales/QENTE-UI-001.md),
+  [DISENO_VISUAL.md](../mejoras-visuales/DISENO_VISUAL.md) y
+  [PLAN_IMPLEMENTACION.md](../mejoras-visuales/PLAN_IMPLEMENTACION.md).
   UI-001 aprobado; base UI-002 + núcleo visual UI-004 implementados, pendientes de
-  validación manual. Consultar [QENTE-UI-002](mejoras-visuales/QENTE-UI-002.md) y
-  [QENTE-UI-004](mejoras-visuales/QENTE-UI-004.md).
+  validación manual. Consultar [QENTE-UI-002](../mejoras-visuales/QENTE-UI-002.md) y
+  [QENTE-UI-004](../mejoras-visuales/QENTE-UI-004.md).
   Futuros módulos deben consultar DISENO_VISUAL y reutilizar componentes disponibles
   antes de crear estilos propios. `.q-ui` es optativo por bloque, no global.
-  [QENTE-UI-003](mejoras-visuales/QENTE-UI-003.md) añade skeletons, feedback,
+  [QENTE-UI-003](../mejoras-visuales/QENTE-UI-003.md) añade skeletons, feedback,
   estados de contenido, movimiento y toast administrativo compatible. Nuevos módulos
   deben adoptar estos estándares/plantillas desde su creación, sin duplicarlos.
   Actualización al cierre de QENTE-007/FIX-01/FIX-02: Proveedores funcional pausado;
    UI-005 — Adaptación visual de Productos posteriormente autorizada e implementada
-   localmente; [informe](mejoras-visuales/QENTE-UI-005.md). Esperar validación manual
+   localmente; [informe](../mejoras-visuales/QENTE-UI-005.md). Esperar validación manual
    del propietario. UI-006 posteriormente autorizada e implementada localmente;
-   [informe](mejoras-visuales/QENTE-UI-006.md). Esperar validación manual de ambas;
+   [informe](../mejoras-visuales/QENTE-UI-006.md). Esperar validación manual de ambas;
    UI-007 posteriormente autorizada e implementada localmente, preservando 006-A;
-   [informe](mejoras-visuales/QENTE-UI-007.md). Esperar validación manual y aceptación;
+   [informe](../mejoras-visuales/QENTE-UI-007.md). Esperar validación manual y aceptación;
    Mejoras visuales no está cerrada ni aprobada.
   **Cierre 2026-12-03:** siguiente intervención planificada
-  [QENTE-008 — Compras](QENTE-008.md); recuperar contexto y confirmar alcance antes
+  [QENTE-008 — Compras](../implementaciones/QENTE-008.md); recuperar contexto y confirmar alcance antes
   de implementar. Esta prioridad sustituye el bloqueo histórico de planificar Compras,
   no autoriza su ejecución automática. Proveedores sigue pausado; minimapa y enlace
   superior a Google Maps son mejoras futuras, no implementadas en este cierre.
   No iniciar Ventas ni Reportes. Consultar estado/plan vigentes.
   **Evolución QENTE-008-A:** diseño visual de Compras autorizado e implementado
-  localmente; [informe](QENTE-008-A.md). Borrador temporal y lecturas existentes,
+  localmente; [informe](../mejoras-visuales/QENTE-008-A.md). Borrador temporal y lecturas existentes,
   sin compras/recepción persistentes ni valoración. Esperar revisión visual;
   no iniciar QENTE-008-B/C automáticamente.
   **Evolución QENTE-008-B/C:** intervención conjunta autorizada e implementada
-  localmente; [informe](QENTE-008-BC.md). Registro/edición/cancelación de pendientes,
+  localmente; [informe](../implementaciones/QENTE-008-BC.md). Registro/edición/cancelación de pendientes,
   historial y recepción completa transaccional con promedio ponderado móvil
   expresamente aprobado (ver Reglas). Migración solo comprobada en temporal;
   esperar validación manual. No iniciar Ventas ni publicar automáticamente.
   **Evolución QENTE-009-A:** diseño visual de Ventas autorizado e implementado
-  localmente; [informe](QENTE-009-A.md). POS/cobro/Caja temporales, catálogo/pedidos
+  localmente; [informe](../mejoras-visuales/QENTE-009-A.md). POS/cobro/Caja temporales, catálogo/pedidos
   consultados mediante API existente, historial sin datos ficticios. Compras intacto.
   Esperar revisión manual; no iniciar integración persistente de Ventas/Caja.
   **QENTE-008-FIX-01:** corrección de Compras autorizada e implementada localmente;
-  [informe](QENTE-008-FIX-01.md). Adquisición desde artículo, formularios
+  [informe](../incidencias/QENTE-008-FIX-01.md). Adquisición desde artículo, formularios
   independientes, comparación y grupos proveedor/modalidad/plazo atómicos.
   Adaptación mínima de días estimados en ofertas de Proveedores. Aceptación de
   008-B/C suspendida hasta revisión manual. Preservar QENTE-009-A sin ampliarlo.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
   **QENTE-UI-008-A:** formulario de Compras reorganizado localmente en exactamente
-  Selección de artículos → Cantidades → Confirmación; [informe](QENTE-UI-008-A.md).
+  Selección de artículos → Cantidades → Confirmación; [informe](../mejoras-visuales/QENTE-UI-008-A.md).
   Borrador JavaScript, servicios/CPP/recepción intactos. Esperar revisión manual;
   aceptación de 008-B/C sigue suspendida. UI-008-B (borradores SQLite) futuro,
   no iniciado; principios de etapas/densidad/resumen solo planificados para otros
@@ -192,13 +197,13 @@ módulos o cambiar el alcance. `/clean` no sustituye este protocolo documental.
 
 QENTE-006 mantiene validación funcional/visual manual; solo se autorizaron
 comprobaciones técnicas imprescindibles de seguridad, migraciones, integridad y
-ausencia de cambios involuntarios de stock. Ver [QENTE-006](QENTE-006.md).
+ausencia de cambios involuntarios de stock. Ver [QENTE-006](../implementaciones/QENTE-006.md).
 
 **Política específica de QENTE-004-C:** no ejecutar pruebas funcionales
 automatizadas, UI, E2E ni suites generales. Solo comprobaciones imprescindibles
 de seguridad/integridad (migraciones, transacciones y no negativos) en temporal.
 Validación funcional/visual manual del propietario; no declarar aprobación sin
-su confirmación. Continuidad y evidencias: [QENTE-004-C](QENTE-004-C.md).
+su confirmación. Continuidad y evidencias: [QENTE-004-C](../implementaciones/QENTE-004-C.md).
 
 Revisión visual, navegación, formularios y UX: principalmente manual por el
 propietario. Automatizar cuando aporte valor a seguridad/autenticación, integridad,

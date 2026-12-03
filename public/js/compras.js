@@ -1,9 +1,9 @@
 // Listado y consulta independientes. Adquisición agrupada en su propio formulario.
-import { apiCompras as api } from './api.js?v=qente-008-fix-01';
+import { apiCompras as api } from './api.js?v=qente-008-fix-02';
 import { toast } from './util.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
-import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml } from './compras-vistas.js?v=qente-008-fix-01';
-import { crearAdquisicion } from './compras-adquisicion.js?v=qente-ui-008-a';
+import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml, modalidades, numero } from './compras-vistas.js?v=qente-008-fix-02';
+import { crearAdquisicion } from './compras-adquisicion.js?v=qente-008-fix-02';
 
 const raiz = document.getElementById('modulo-compras'), $ = (id) => document.getElementById(`comp-${id}`);
 let montado = false, pagina = 1, filtros = {}, editor, compra, tipo, foco, ocupado = false, intento = null;
@@ -13,14 +13,14 @@ function montar() {
     <div id="comp-indicadores" class="q-indicadores q-indicadores--cuatro"></div>
     <section class="q-panel"><h3 class="q-panel__titulo">Historial de compras</h3>
       <form id="comp-filtros" class="q-filtros compras-filtros">${campo('comp-buscar', 'Código o proveedor', 'search', 'maxlength="150" placeholder="Buscar una compra"')}
-      <div class="q-campo"><label for="comp-estado">Estado</label><select class="q-control" id="comp-estado"><option value="">Todos</option><option value="pendiente">Pendientes</option><option value="recibida">Recibidas</option><option value="cancelada">Canceladas</option></select></div>
+       <div class="q-campo"><label for="comp-estado">Estado</label><select class="q-control" id="comp-estado"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="recibida">Recibido</option><option value="cancelada">Cancelada</option></select></div>
       ${campo('comp-desde', 'Desde', 'date')}${campo('comp-hasta', 'Hasta', 'date')}<div class="q-acciones"><button class="q-btn q-btn--principal" type="submit">Filtrar</button>${btn('Limpiar filtros', 'limpiar')}</div></form>
       <div class="compras-leyenda">${Object.values(etiquetas).join('')}</div><div id="comp-lista"></div></section>
     <div id="comp-adquisicion-host"></div>
     <dialog id="comp-modal" class="q-ui q-modal q-modal--animado compras-modal" aria-labelledby="comp-modal-titulo">
       <header class="q-modal__encabezado"><h3 id="comp-modal-titulo" class="q-modal__titulo"></h3>${btn('✕', 'cerrar', 'q-cierre', 'aria-label="Cerrar consulta"')}</header>
       <div class="q-modal__contenido compras-pila"><div id="comp-aviso"></div><div id="comp-detalle" class="compras-pila"></div>
-      <section id="comp-recepcion" class="q-panel compras-pila" hidden><label for="comp-notas">Observaciones de recepción</label><textarea id="comp-notas" class="q-control" maxlength="2000"></textarea><label><input type="checkbox" id="comp-confirmar"> Confirmo la recepción física completa de esta compra.</label><p class="q-ayuda">La entrega estimada no confirma recepción. Un impedimento revierte toda la operación.</p></section>
+      <section id="comp-recepcion" class="q-panel compras-pila" hidden><div id="comp-checklist"></div><label for="comp-notas">Observaciones de recepción (opcional)</label><textarea id="comp-notas" class="q-control" maxlength="2000" rows="2"></textarea><p class="q-ayuda">Selecciona únicamente líneas físicamente recibidas. Las casillas no actualizan stock hasta confirmar.</p></section>
       </div><footer id="comp-pie" class="q-modal__pie"></footer></dialog>`;
   editor = crearAdquisicion($('adquisicion-host'), refrescar);
   $('filtros').addEventListener('submit', (ev) => {
@@ -39,7 +39,9 @@ function montar() {
       else raiz.querySelector('[data-comp="nueva"]')?.focus();
     }
   });
-  $('confirmar').addEventListener('change', () => { const b = $('ejecutar'); if (b) b.disabled = !$('confirmar').checked || !compra?.previa?.puede_recibir; });
+  $('checklist').addEventListener('change', () => {
+    const b = $('ejecutar'); if (b && !intento) b.disabled = !seleccionRecepcion().length;
+  });
   window.addEventListener('beforeunload', (ev) => { if (intento) { ev.preventDefault(); ev.returnValue = ''; } });
 }
 async function leer(clave, nodo, fn, pintar) {
@@ -53,7 +55,7 @@ function listado() {
   leer('lista', $('lista'), (signal) => api.listar({ ...filtros, pagina }, signal), (d) => {
     pagina = d.pagina;
     $('lista').innerHTML = tabla(['Código', 'Proveedor', 'Fecha', 'Artículos', 'Importe', 'Estado', 'Acciones'], d.datos.map((c) =>
-      `<tr class="${c.estado === 'cancelada' ? 'q-fila--inactiva' : ''}"><td><a class="compras-codigo" href="#compra-${c.id}" data-comp="detalle" data-id="${c.id}">${e(c.codigo)} ↗</a></td><td>${e(c.proveedor_nombre)}</td><td>${e(c.fecha)}</td><td>${c.articulos}<small> · ${c.lineas} líneas</small></td><td class="q-importe">${dinero(c.total_centimos / 100)}</td><td>${etiquetas[c.estado]}</td><td><div class="q-acciones">${btn('Consultar', 'detalle', 'q-btn--compacto', `data-id="${c.id}"`)}${c.estado === 'pendiente' ? btn('Editar', 'editar', 'q-btn--compacto', `data-id="${c.id}"`) + btn('Recibir', 'recibir', 'q-btn--principal q-btn--compacto', `data-id="${c.id}"`) + btn('Cancelar', 'cancelar', 'q-btn--destructivo q-btn--compacto', `data-id="${c.id}"`) : ''}</div></td></tr>`).join('') || '<tr><td colspan="7" class="q-tabla__vacio">Sin compras que mostrar.</td></tr>', 'Listado de compras');
+      `<tr class="${c.estado === 'cancelada' ? 'q-fila--inactiva' : ''}"><td><a class="compras-codigo" href="#compra-${c.id}" data-comp="detalle" data-id="${c.id}">${e(c.codigo)} ↗</a></td><td>${e(c.proveedor_nombre)}</td><td>${e(c.fecha)}</td><td>${c.articulos}<small> · ${c.lineas} líneas</small></td><td class="q-importe">${dinero(c.total_centimos / 100)}</td><td>${etiquetas[c.estado]}<small class="q-ayuda">${c.recibidas} de ${c.lineas} líneas recibidas</small></td><td><div class="q-acciones">${btn('Consultar', 'detalle', 'q-btn--compacto', `data-id="${c.id}"`)}${c.estado === 'pendiente' ? (!c.recibidas ? btn('Editar', 'editar', 'q-btn--compacto', `data-id="${c.id}"`) : '') + btn('Confirmar recepción', 'recibir', 'q-btn--principal q-btn--compacto', `data-id="${c.id}"`) + (!c.recibidas ? btn('Cancelar', 'cancelar', 'q-btn--destructivo q-btn--compacto', `data-id="${c.id}"`) : '') : ''}</div></td></tr>`).join('') || '<tr><td colspan="7" class="q-tabla__vacio">Sin compras que mostrar.</td></tr>', 'Listado de compras');
     if (!d.total) $('lista').append(crearEstado(Object.values(filtros).some(Boolean) ? 'sin-coincidencias' : 'vacio', { mensaje: 'Registra una adquisición o ajusta los filtros.' }));
     $('lista').insertAdjacentHTML('beforeend', `<footer class="q-paginacion"><span class="q-contador">${d.total} compras · 10 por página</span><nav class="q-acciones" aria-label="Paginación de compras">${btn('Anterior', 'anterior', '', pagina <= 1 ? 'disabled' : '')}<span>${pagina} / ${d.paginas}</span>${btn('Siguiente', 'siguiente', '', pagina >= d.paginas ? 'disabled' : '')}</nav></footer>`);
   });
@@ -63,15 +65,15 @@ function indicadores() {
     $('indicadores').innerHTML = [['Compras del mes', d.compras_mes, '▤', 'info', d.mes],
       ['Importe del mes', dinero(d.importe_mes_centimos / 100), 'S/', 'neutral', 'Excluye canceladas'],
       ['Pendientes de recepción', d.pendientes, '◷', 'advertencia', 'Global'],
-      ['Recibidas', d.recibidas, '✓', 'exito', 'Histórico']].map(([label, v, icono, tono, ayuda]) =>
+      ['Recibido', d.recibidas, '✓', 'exito', 'Compras completas']].map(([label, v, icono, tono, ayuda]) =>
       `<article class="q-indicador q-tono--${tono}"><span class="q-indicador__icono" aria-hidden="true">${icono}</span><div><h3 class="q-indicador__etiqueta">${label}</h3><strong class="q-indicador__valor">${e(v)}</strong><small class="q-indicador__ayuda">${e(ayuda)}</small></div></article>`).join('');
   });
 }
 function refrescar() { listado(); indicadores(); }
 function abrir(id, accion, b) {
   foco = b; tipo = accion; compra = null; $('aviso').replaceChildren(); $('pie').replaceChildren();
-  $('recepcion').hidden = true; $('confirmar').checked = false; $('notas').value = '';
-  $('confirmar').disabled = false; $('notas').disabled = false;
+  $('recepcion').hidden = true; $('checklist').replaceChildren(); $('notas').value = '';
+  $('notas').disabled = false;
   $('modal-titulo').textContent = 'Consultando compra';
   if (!$('modal').open) $('modal').showModal();
   leer('detalle', $('detalle'), async (s) => {
@@ -81,17 +83,21 @@ function abrir(id, accion, b) {
   }, (c) => {
     compra = c;
     if (accion === 'editar') { $('modal').close(); editor.abrirEdicion(c, b); return; }
-    $('modal-titulo').textContent = `${c.codigo} · ${accion === 'recibir' ? 'Recepción completa' : accion === 'cancelar' ? 'Cancelar compra' : 'Consulta de compra'}`;
-    $('detalle').innerHTML = detalleHtml(c.previa ? { ...c, valoracion: c.previa.valoracion } : c);
+    $('modal-titulo').textContent = `${c.codigo} · ${accion === 'recibir' ? 'Confirmar recepción' : accion === 'cancelar' ? 'Cancelar compra' : 'Consulta de compra'}`;
+    $('detalle').innerHTML = detalleHtml(c);
     $('pie').innerHTML = btn('Cerrar', 'cerrar');
     if (accion === 'detalle' && c.estado === 'pendiente') $('pie').insertAdjacentHTML('beforeend',
-      btn('Editar', 'editar', '', `data-id="${id}"`) + btn('Recibir artículos', 'recibir', 'q-btn--principal', `data-id="${id}"`) + btn('Cancelar compra', 'cancelar', 'q-btn--destructivo', `data-id="${id}"`));
+      (!c.recibidas ? btn('Editar', 'editar', '', `data-id="${id}"`) : '') + btn('Confirmar recepción', 'recibir', 'q-btn--principal', `data-id="${id}"`) + (!c.recibidas ? btn('Cancelar compra', 'cancelar', 'q-btn--destructivo', `data-id="${id}"`) : ''));
+    if (accion === 'detalle') $('detalle').insertAdjacentHTML('beforeend', comprobantesHtml(c));
     if (accion === 'recibir') {
       $('recepcion').hidden = false;
-      $('aviso').replaceChildren(crearEstado(c.previa.puede_recibir ? 'disponible' : 'validacion', {
-        titulo: c.previa.puede_recibir ? 'Recepción completa disponible' : 'Recepción bloqueada · sin cambios parciales',
-        mensaje: c.previa.puede_recibir ? 'Se revalidarán existencias y promedio ponderado dentro de la transacción.' : c.previa.impedimentos.join('\n'),
-      }));
+      $('checklist').innerHTML = tabla(['Artículo / presentación', 'Cantidad adquirida', 'Modalidad', 'Estado', 'Seleccionar'],
+        c.lineas.map((l) => {
+          const r = c.previa.pendientes.find((r) => r.id === l.id);
+          return `<tr><td>${e(l.articulo)}<br><small>${e(l.presentacion)}</small></td><td>${numero(l.cantidad)} presentaciones<br>${numero(l.cantidad_ingresada)} ${e(l.unidad)}</td><td>${e(modalidades[l.modalidad] || 'No registrada')}</td><td>${l.recibido_en ? `Recibido<br><small>${e(l.recibido_en)} · ${e(l.recibido_por)}</small>` : 'Pendiente'}</td><td>${l.recibido_en ? '✓' : `<label><span class="adq-sr">Recibir ${e(l.articulo)} ${e(l.presentacion)}</span><input type="checkbox" data-recibir-linea="${l.id}" ${r?.puede_recibir ? '' : 'disabled'}></label>${!r?.puede_recibir ? `<small class="q-ayuda">${e(r?.impedimentos.join(' ') || 'Recepción no disponible')}</small>` : ''}`}</td></tr>`;
+        }).join(''), 'Checklist de recepción por línea');
+      $('aviso').replaceChildren(crearEstado('disponible', { titulo: `${c.recibidas} de ${c.lineas.length} líneas recibidas`,
+        mensaje: 'Stock y promedio ponderado se revalidan en la transacción de las líneas seleccionadas.' }));
       $('pie').insertAdjacentHTML('beforeend', btn('Confirmar recepción', 'ejecutar', 'q-btn--principal', 'id="comp-ejecutar" disabled'));
     }
     if (accion === 'cancelar') {
@@ -108,9 +114,9 @@ function cerrar() {
 async function ejecutar() {
   if (ocupado || !compra) return;
   if (!intento) {
-    if (tipo === 'recibir' && (!$('confirmar').checked || !compra.previa?.puede_recibir)) return;
+    if (tipo === 'recibir' && !seleccionRecepcion().length) return;
     intento = { tipo, id: compra.id, datos: { version: compra.version, clave_operacion: crypto.randomUUID(),
-      ...(tipo === 'recibir' ? { observaciones_recepcion: $('notas').value } : {}) } };
+      ...(tipo === 'recibir' ? { lineas: seleccionRecepcion(), observaciones_recepcion: $('notas').value } : {}) } };
   }
   ocupado = true; const fin = ocuparBoton($('ejecutar'), 'Procesando…'); $('modal').setAttribute('aria-busy', 'true');
   const controles = [...$('modal').querySelectorAll('input,textarea,button')].map((n) => [n, n.disabled]);
@@ -118,7 +124,8 @@ async function ejecutar() {
   let incierto = false, fallo = false;
   try {
     const c = intento.tipo === 'recibir' ? await api.recibir(intento.id, intento.datos) : await api.cancelar(intento.id, intento.datos);
-    intento = null; $('modal').close(); refrescar(); toast(`${c.codigo}: ${c.estado === 'recibida' ? 'recepción registrada' : 'cancelada'}.`, 'exito');
+    const recibida = intento.tipo === 'recibir';
+    intento = null; $('modal').close(); refrescar(); toast(`${c.codigo}: ${recibida ? `${c.recibidas} de ${c.lineas.length} líneas recibidas` : 'cancelada'}.`, 'exito');
   } catch (error) {
     fallo = true; incierto = !error.status || error.status >= 500;
     if (!incierto) intento = null;
@@ -131,7 +138,7 @@ async function ejecutar() {
     ocupado = false; $('modal').removeAttribute('aria-busy');
     if (fallo) {
       $('ejecutar').disabled = !incierto; $('ejecutar').textContent = incierto ? 'Reintentar misma operación' : 'Reabre para volver a revisar';
-      if (incierto) { $('notas').disabled = true; $('confirmar').disabled = true; }
+      if (incierto) { $('notas').disabled = true; $('checklist').querySelectorAll('input').forEach((n) => { n.disabled = true; }); }
     }
   }
 }
@@ -148,5 +155,35 @@ function actuar(ev) {
   }
   if (a === 'cerrar') cerrar();
   if (a === 'ejecutar') ejecutar();
+  if (a === 'guardar-comprobante') guardarComprobante(b);
+}
+function seleccionRecepcion() { return [...$('checklist').querySelectorAll('[data-recibir-linea]:checked')].map((n) => Number(n.dataset.recibirLinea)); }
+function comprobantesHtml(c) {
+  return `<section class="q-panel compras-pila"><h4 class="q-panel__titulo">Comprobantes (opcionales)</h4>
+    ${campo('comp-referencia', 'Número o referencia', 'text', `maxlength="150" value="${e(c.comprobante)}"`)}
+    <label class="q-campo"><span>Adjuntar JPG, PNG o PDF</span><input id="comp-archivos" class="q-control" type="file" multiple accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label>
+    <span class="q-ayuda">5 MiB por archivo · máximo 10 archivos / 30 MiB. No afecta importes ni inventario.</span>
+    <div class="q-acciones">${btn('Guardar comprobantes', 'guardar-comprobante', 'q-btn--principal')}</div><div id="comp-comprobantes-estado" role="status"></div>
+    <ul>${c.adjuntos.map((a) => `<li>${e(a.nombre)} · ${numero(a.bytes / 1024)} KiB <a href="/api/admin/compras/${c.id}/adjuntos/${a.id}" target="_blank" rel="noopener noreferrer">${a.mime === 'application/pdf' ? 'Abrir / descargar PDF' : 'Consultar'}</a> · <a href="/api/admin/compras/${c.id}/adjuntos/${a.id}?descargar=1">Descargar</a></li>`).join('')}</ul></section>`;
+}
+async function guardarComprobante(b) {
+  if (!compra || ocupado) return;
+  const archivos = [...$('archivos').files];
+  if (archivos.some((a) => a.size > 5 * 1024 * 1024 || !/\.(jpe?g|png|pdf)$/i.test(a.name))) {
+    toast('Usa JPG, PNG o PDF de hasta 5 MiB.', 'advertencia'); return;
+  }
+  ocupado = true; const fin = ocuparBoton(b, 'Guardando…');
+  $('referencia').disabled = $('archivos').disabled = true;
+  try {
+    await api.comprobante(compra.id, $('referencia').value);
+    for (const archivo of archivos) await api.adjuntar(compra.id, archivo);
+    const c = await api.obtener(compra.id);
+    compra = c; $('detalle').innerHTML = detalleHtml(c) + comprobantesHtml(c);
+    toast('Comprobantes guardados; inventario e importes sin cambios.', 'exito');
+  } catch (error) {
+    $('comprobantes-estado').textContent = `${error.message} Los archivos ya confirmados se conservan. Puedes reintentar: no se duplicarán.`;
+  } finally {
+    fin(); ocupado = false; $('referencia').disabled = $('archivos').disabled = false;
+  }
 }
 export function cargarCompras() { if (!montado) { montar(); montado = true; } refrescar(); }

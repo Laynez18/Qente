@@ -1,7 +1,7 @@
 # QENTE-008-B/C — Gestión e integración funcional de Compras
 
 **Evolución QENTE-008-FIX-01:** aceptación de 008-B/C **suspendida** por el
-propietario hasta completar y validar [esta corrección](QENTE-008-FIX-01.md).
+propietario hasta completar y validar [esta corrección](../incidencias/QENTE-008-FIX-01.md).
 Implementación local: formularios independientes, artículo primero, comparación
 dinámica y borrador agrupado multiproveedor/modalidad/plazo con registro atómico.
 Conserva una compra por proveedor, CPP y recepción completa; validar manualmente.
@@ -17,7 +17,7 @@ QENTE se define como **MVP de alta fidelidad visual** para gestión integral de
 cafeterías, sobre lo existente. Se conserva el editor 008-A; no se rehace el módulo.
 El propietario aprobó expresamente el promedio ponderado móvil y sus condiciones
 de costo NULL/cero, conversión previa, aproximación final REAL y transacción única.
-Regla definitiva: [REGLAS_NEGOCIO §9.1](REGLAS_NEGOCIO.md#91-compras-y-recepción--qente-008-bc).
+Regla definitiva: [REGLAS_NEGOCIO §9.1](../REGLAS_NEGOCIO.md#91-compras-y-recepción--qente-008-bc).
 
 ### Funcionalidades
 

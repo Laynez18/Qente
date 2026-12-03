@@ -1,28 +1,20 @@
 # QENTE-008 — Compras
 
-**Evolución QENTE-008-B/C:** intervención conjunta autorizada e implementada
-localmente, incluida política de promedio ponderado móvil expresamente aprobada.
-Informe [QENTE-008-BC](QENTE-008-BC.md), reglas §9.1. Registro, edición/cancelación
-de pendientes, historial y recepción completa transaccional; pendiente de validación
-manual. Las notas siguientes son históricas. No iniciar Ventas ni publicar.
-
-**Evolución posterior 2026-12-03:** [QENTE-008-A](QENTE-008-A.md) autorizado e
-implementado localmente, exclusivamente visual, con borrador temporal y lecturas
-existentes. Pendiente de revisión manual del propietario. No hay Compras persistente,
-recepción operativa ni valoración; no iniciar 008-B/C sin autorización.
-La nota siguiente describe la planificación previa, no niega la entrega visual.
-
-2026-12-03. **Siguiente intervención planificada por el propietario. No iniciada;
-alcance de ejecución pendiente de confirmación.** Este documento solo prepara
-continuidad; no aprueba reglas nuevas, implementación ni cambios de datos.
+> **Documento histórico de planificación.** Superado por
+> [QENTE-008-BC](QENTE-008-BC.md),
+> [QENTE-008-FIX-01](../incidencias/QENTE-008-FIX-01.md) y
+> [QENTE-UI-008-A](../mejoras-visuales/QENTE-UI-008-A.md). No es estado vigente ni
+> autorización para nuevas etapas. Se conserva como registro del alcance previsto.
+> El estado actual de Compras está en [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
 
 ## Punto de partida
 
 - QENTE se orienta a prototipo funcional de alta fidelidad: priorizar diseño,
   experiencia de usuario y presentación comercial, conservando las reglas,
   seguridad e integridad existentes. No reinventar el proyecto ni simular éxitos.
-- Compras permanece como contenedor pendiente; el acceso desde «Entrada de
-  artículos» no demuestra recepción implementada. No desarrollar Ventas/Reportes.
+- En esta planificación, Compras era un contenedor pendiente; el acceso desde
+  «Entrada de artículos» no demostraba recepción implementada. Esa situación fue
+  superada por QENTE-008-B/C y su corrección FIX-01.
 - Proveedores y ofertas referenciales ya existen en QENTE-007, con validación
   manual pendiente. Minimapa y enlace superior a Google Maps quedan para una
   mejora futura independiente de Proveedores, no como requisito de Compras.

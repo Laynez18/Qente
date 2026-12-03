@@ -3,10 +3,9 @@
 > Cierre de sesión 2026-12-03: implementación conservada, aceptación manual aún
 > pendiente; no se repiten comprobaciones ni se cambia código en este cierre.
 > Nuevo enfoque: prototipo funcional de alta fidelidad, prioridad visual/UX/
-> presentación comercial sin cambiar reglas. Próxima intervención planificada:
-> [QENTE-008 — Compras](../QENTE-008.md), alcance de ejecución por confirmar.
-> Esta planificación posterior sustituye el aplazamiento histórico de Compras,
-> no la validación pendiente ni autoriza desarrollarla automáticamente.
+> presentación comercial sin cambiar reglas. QENTE-008 se planificó después y fue
+> desarrollado en 008-B/C, FIX-01 y UI-008-A. Esta validación sigue pendiente;
+> el estado vigente está en [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
 
 2026-12-02. **Alcance autorizado e implementado localmente; pendiente de
 validación visual/funcional y aceptación del propietario.** Sin commits, push ni

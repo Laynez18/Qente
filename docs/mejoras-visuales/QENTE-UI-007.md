@@ -4,9 +4,9 @@
 > pendientes; Mejoras visuales no está cerrada ni aprobada. Sin código ni pruebas
 > nuevas. Enfoque aprobado: prototipo funcional de alta fidelidad con prioridad
 > visual/UX/presentación comercial, sin alterar integridad/reglas.
-> Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md),
-> confirmando alcance antes de implementar. Esta prioridad posterior sustituye
-> el aplazamiento histórico de Compras, no las validaciones pendientes.
+> QENTE-008 se planificó después y fue desarrollado en 008-B/C, FIX-01 y UI-008-A;
+> las validaciones pendientes no cambiaron. Estado vigente:
+> [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
 
 2026-12-02. **Autorizada e implementada localmente; pendiente de validación manual
 y aceptación del propietario. Mejoras visuales no se declara cerrada ni aprobada.**

@@ -1,8 +1,10 @@
 # QENTE — Reglas de negocio
 
-Consolidación al 2026-12-03, incluyendo QENTE-008-B/C. Fuentes: QENTE-001/002, QENTE-003-A,
-QENTE-004-B/C y QENTE-005-A/B/C. Estado de aceptación y despliegue:
-[ESTADO_PROYECTO.md](ESTADO_PROYECTO.md).
+Consolidación al 2026-12-03, incluyendo QENTE-008-B/C, QENTE-008-FIX-01 y
+QENTE-UI-008-A. Fuentes: QENTE-001/002, QENTE-003-A, QENTE-004-B/C y
+QENTE-005-A/B/C. Estado de aceptación y despliegue:
+[ESTADO_PROYECTO.md](ESTADO_PROYECTO.md). Esta es la fuente normativa de las
+reglas comerciales; los informes solo las aplican o documentan.
 
 **Vigente/implementada** describe el comportamiento documentado del código local;
 no certifica aceptación integral ni funcionamiento remoto. **Diseño aprobado
@@ -13,7 +15,7 @@ no constituye regla definitiva.
 de alta fidelidad visual, con prioridad en diseño visual, UX y presentación
 comercial. No cambia las reglas funcionales/integridad siguientes ni convierte
 contenedores pendientes en módulos implementados. Compras tiene implementación
-local en [QENTE-008-B/C](QENTE-008-BC.md), pendiente de validación manual.
+local en [QENTE-008-B/C](implementaciones/QENTE-008-BC.md), pendiente de validación manual.
 
 ## 1. Dominios y módulos — decisiones aprobadas
 
@@ -30,7 +32,7 @@ local en [QENTE-008-B/C](QENTE-008-BC.md), pendiente de validación manual.
 
 ## 2. Productos comerciales — vigente
 
-Referencias: [005-B](QENTE-005-B.md), [005-C](QENTE-005-C.md).
+Referencias: [005-B](implementaciones/QENTE-005-B.md), [005-C](implementaciones/QENTE-005-C.md).
 
 - Un catálogo comercial, no una tabla/producto duplicado por tamaño.
 - Nombre y categoría comercial activa obligatorios al registrar.
@@ -70,7 +72,7 @@ Para ambos catálogos, sin mezclar IDs ni asociaciones:
 
 ## 4. Presentaciones comerciales — vigente
 
-Referencia normativa detallada: [005-C](QENTE-005-C.md).
+Referencia normativa detallada: [005-C](implementaciones/QENTE-005-C.md).
 
 - Gestión dentro de Productos, no otro módulo ni tamaños universales.
 - Nombre propio por producto, cantidad/capacidad, unidad existente, precio,
@@ -120,8 +122,8 @@ Referencia normativa detallada: [005-C](QENTE-005-C.md).
 
 ## 6. Inventario y artículos — vigente
 
-Referencias: [004-B](QENTE-004-B.md), [005-A](QENTE-005-A.md),
-[005-B](QENTE-005-B.md).
+Referencias: [004-B](implementaciones/QENTE-004-B.md), [005-A](mejoras-visuales/QENTE-005-A.md),
+[005-B](implementaciones/QENTE-005-B.md).
 
 - UI usa «artículos»; tablas/endpoints conservan `insumos`. No existe otro almacén.
 - Alta, edición, consulta, búsqueda, filtros, paginación de 10 en UI, indicadores,
@@ -185,7 +187,7 @@ ponderado móvil aprobado; única aproximación final del costo a REAL, según �
   → Proveedores; registro de merma, ajuste e historial permanecen en Inventario.
   Destinos no implementados muestran pendiente, nunca operaciones ficticias.
 
-Contrato y límites técnicos: [QENTE-004-C](QENTE-004-C.md). Implementación local
+Contrato y límites técnicos: [QENTE-004-C](implementaciones/QENTE-004-C.md). Implementación local
 pendiente de validación funcional/visual y aceptación del propietario.
 
 ### Estados y alertas — vigente
@@ -228,7 +230,7 @@ su integración completa aún no existe.
 
 ## 8. Recetas y vinculación comercial — vigente en QENTE-006
 
-Referencia: [QENTE-006](QENTE-006.md), implementación local pendiente de validación
+Referencia: [QENTE-006](implementaciones/QENTE-006.md), implementación local pendiente de validación
 manual y aceptación del propietario.
 
 - Venta directa: cada presentación vincula exactamente un artículo activo,
@@ -262,7 +264,7 @@ manual y aceptación del propietario.
 
 ## 9. Diseño aprobado futuro — no implementado ni habilitado por este documento
 
-Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
+Orientaciones de [003-A](implementaciones/QENTE-003-A.md), a desarrollar con alcance autorizado:
 
 - **Vinculaciones/recetas:** implementadas por presentación en 006; no implican
   descuento comercial ni implementación de Ventas.
@@ -281,7 +283,7 @@ Orientaciones de [003-A](QENTE-003-A.md), a desarrollar con alcance autorizado:
 
 ### Proveedores y catálogo de abastecimiento — QENTE-007
 
-Implementación local pendiente de aceptación: [QENTE-007](QENTE-007.md).
+Implementación local pendiente de aceptación: [QENTE-007](implementaciones/QENTE-007.md).
 Proveedor informal válido con nombre y al menos una modalidad independiente:
 presencial/domicilio/en línea. Documento, contacto, dirección y demás datos son
 opcionales. Ocultar modalidades conserva datos; borrarlos exige confirmación.
@@ -314,7 +316,7 @@ sin oferta previa en 008-B/C; no cambia el catálogo referencial.
 ### 9.1. Compras y recepción — QENTE-008-B/C
 
 Autorizado e implementado localmente, pendiente de validación manual:
-[QENTE-008-BC](QENTE-008-BC.md). MVP de alta fidelidad visual, no simulador.
+[QENTE-008-BC](implementaciones/QENTE-008-BC.md). MVP de alta fidelidad visual, no simulador.
 
 - Una compra pertenece a un proveedor activo y contiene de 1 a 200 líneas de
   artículos activos. Búsqueda por proveedor/artículo; sin oferta previa se admite
@@ -334,22 +336,26 @@ Autorizado e implementado localmente, pendiente de validación manual:
   Hasta dos decimales en precios. Subtotal = cantidad de presentaciones × precio;
   si produce fracciones de céntimo se rechaza y se solicita ajustar cantidad o
   precio, nunca redondear silenciosamente.
-- Estados: pendiente (ámbar), recibida (verde), cancelada (gris).
-  Registrar crea pendiente sin afectar Inventario. Solo pendientes pueden editarse,
-  recibirse o cancelarse, con versión esperada. Cancelar no altera Inventario.
-  Sin eliminación física de compras; recibidas/canceladas inmutables.
+- Estados internos `pendiente`, `recibida`, `cancelada`; etiqueta final **Recibido**.
+  Registrar crea pendiente sin afectar Inventario. Desde FIX-02 se reciben líneas
+  completas independientemente; la compra permanece Pendiente hasta recibir todas.
+  Edición comercial/cancelación solo sin recepciones confirmadas. Sin eliminación
+  física, devoluciones ni reversión autorizada; comprobantes actualizables aparte.
 - Registrar y recibir comparte **una única transacción** para cabecera, líneas,
   entradas, valoración, estado y clave idempotente. Recibir una pendiente hace
-  lo mismo sobre el registro existente. Recepción exclusivamente completa:
-  cualquier impedimento o fallo revierte todo, sin entradas/costos parciales.
+  lo mismo sobre el registro existente. Desde FIX-02, la unidad indivisible es
+  cada línea seleccionada: no hay cantidades parciales dentro de ella. Cualquier
+  impedimento o fallo revierte toda la confirmación seleccionada, sin efectos
+  parciales; otras confirmaciones anteriores permanecen intactas.
 - Proveedor/artículos deben seguir activos al recibir. No se exige que la oferta
   histórica permanezca activa o conserve su precio. La recepción convierte la
   cantidad física guardada a la **base actual** del artículo; conserva la base
   original de la compra y la base aplicada al recibir por separado.
 - Snapshots propios de nombre/documento/notas de proveedor, artículo, unidades,
   oferta/version/fecha/notas/precio referencial y precio real. Cambios posteriores
-  de catálogos no reescriben compras. Edición explícita de una pendiente sustituye
-  sus líneas/snapshots; no hay auditoría de versiones del borrador en esta entrega.
+  de catálogos no reescriben compras. Edición explícita solo antes de recibir
+  sustituye sus líneas/snapshots; tras la primera recepción la compra conserva
+  íntegros sus datos comerciales, IDs y total original.
 - Responsable del registro/última modificación/recepción/cancelación procede del
   servidor. Instantes de operación UTC, fecha de compra como día comercial sin
   zona. Resumen mensual según calendario de Perú y fecha de compra; cuenta todas
@@ -368,8 +374,9 @@ condiciones de costo desconocido y aproximación final, durante QENTE-008-B/C:
 (stock anterior + cantidad recibida en unidad base)`
 
 1. Convertir primero las cantidades físicas a la unidad base actual. Agrupar
-   todas las líneas del mismo artículo: el promedio no depende del orden de
-   sus presentaciones dentro de la recepción.
+   todas las líneas seleccionadas del mismo artículo: el promedio no depende del
+   orden de sus presentaciones dentro de **esa confirmación**. Confirmaciones
+   posteriores utilizan el stock/costo vigente en ese instante.
 2. Stock anterior positivo y costo `NULL`: **bloquear toda la recepción**.
    Informar el artículo y pedir completar su costo por unidad base en Inventario
    con sustento real antes de reintentar. No asumir cero ni sobrescribir por el
@@ -390,12 +397,12 @@ condiciones de costo desconocido y aproximación final, durante QENTE-008-B/C:
    admiten aproximación únicamente de su resultado REAL. Cantidades, conversiones
    y saldos mantienen las guardas estrictas; esto no modifica precios de venta.
 
-### 9.2. Evolución vigente — QENTE-008-FIX-01
+### 9.2. Adquisición — FIX-01 con evolución aprobada FIX-02
 
-Las reglas siguientes sustituyen únicamente el flujo de adquisición anterior de
-§9.1; CPP, integridad, céntimos, estados, inmutabilidad y recepción completa siguen
-vigentes. Informe: [QENTE-008-FIX-01](QENTE-008-FIX-01.md). Aceptación de 008-B/C
-suspendida por el propietario hasta revisar esta corrección.
+FIX-02 sustituye expresamente la separación por modalidad/plazo y la recepción
+completa por compra de FIX-01, conservando CPP, integridad y céntimos.
+Informe vigente: [QENTE-008-FIX-02](incidencias/QENTE-008-FIX-02.md).
+Aceptación integral de 008-B/C y correcciones pendiente del propietario.
 
 - Pantalla principal solo indicadores/filtros/listado/gestión. Adquisición,
   edición, consulta y recepción en formularios independientes, con contexto del
@@ -409,8 +416,9 @@ suspendida por el propietario hasta revisar esta corrección.
   desconocidos se distinguen de cero y se ordenan detrás de conocidos; los rangos
   de precio solo incluyen precios conocidos. No interpretar texto libre como días.
 - Modalidades existentes: `presencial` (Presencial), `domicilio` (A domicilio),
-  `en_linea` (Online). Elegir una modalidad habilitada del proveedor para cada
-  grupo. Presencial informa recojo/dirección/horario sin prometer disponibilidad
+  `en_linea` (Online). Elegir por línea una modalidad habilitada del proveedor y
+  compatible con la oferta cuando corresponda; validar también en backend.
+  Presencial informa recojo/dirección/horario sin prometer disponibilidad
   inmediata; Online muestra canal cuando existe, sin integración externa.
 - Oferta admite `entrega_estimada_dias` opcional, numérico finito no negativo
   (0..10^12; decimales admitidos), aplicable a domicilio. NULL desconocido, cero
@@ -421,8 +429,9 @@ suspendida por el propietario hasta revisar esta corrección.
   su cantidad desde las líneas. La selección persiste al buscar/filtrar/paginar.
   Personalizar nombre/contenido/unidad desvincula oferta y referencia; no la edita.
 - Un borrador admite varios proveedores. Al confirmar genera **una compra por
-  proveedor + modalidad + condición de plazo de domicilio**. Plazos distintos
-  (incluidos NULL y cero) se separan para conservar condiciones/recepciones.
+  proveedor dentro de la operación**. Artículos, presentaciones, modalidades y
+  plazos distintos se conservan en sus líneas, sin separarlas en otras compras
+  ni tablas por modalidad. No fusionar compras históricas.
   Una compra continúa teniendo un solo proveedor, código, comprobante, estado
   e historial propios. No se transforma el modelo en compra multiproveedor.
 - Cada grupo tiene comprobante opcional; observaciones generales del borrador se
@@ -436,17 +445,38 @@ suspendida por el propietario hasta revisar esta corrección.
   lote. Reintento con clave/huella/responsable idénticos devuelve compras existentes;
   clave con otros datos da conflicto. No reintentar con una clave nueva si el
   resultado es incierto.
-- Registrar y recibir requiere elegir grupos físicamente recibidos; inicialmente
-  ninguno marcado. Los no elegidos o con recepción impedida se pueden registrar
-  pendientes. No marcar recibidas compras futuras por modalidad o tiempo estimado.
-  Cada recepción sigue completa por compra, con revalidación de stock/costo/CPP.
-- Snapshots: modalidad, plazo por oferta/línea/compra y condiciones de adquisición
+- Registrar y confirmar recepción requiere elegir líneas físicamente recibidas;
+  inicialmente ninguna marcada. Las no elegidas o con recepción impedida se
+  registran pendientes. No marcar recibidas compras futuras por modalidad/plazo.
+  Cada recepción revalida stock/costo/CPP; la finalización no genera otra entrada.
+- Snapshots: modalidad, plazo y condiciones de adquisición **por línea**
   al registrar. Compras antiguas conservan NULL/`{}` donde no registraron esos datos;
   no se inventan modalidades, plazos ni canales históricos. Historial usa sus
-  snapshots, nunca el precio actual de la oferta. Recibidas siguen inmutables.
+  snapshots, nunca el precio actual de la oferta. Datos comerciales recibidos
+  permanecen inmutables.
 - Edición de una compra conserva un único grupo. Para dividir una adquisición en
   varias compras se registra un borrador nuevo, no se desdobla historia existente.
   Legados sin modalidad exigen elegirla al confirmar edición, no al consultarlos.
+
+### 9.3. Recepción progresiva y comprobantes — QENTE-008-FIX-02
+
+Reglas expresamente aprobadas por el propietario, 2026-12-03:
+
+- Cada línea confirmada admite como máximo una entrada, con identificación y
+  unicidad persistentes; nunca depender solo de casillas/botones. Reenvío,
+  concurrencia, recarga u otra sesión no repiten stock/costo. Recepción,
+  movimiento, responsable/fecha, valoración y estado comparten transacción.
+- Compra Pendiente mientras quede una línea pendiente; Recibido solo con todas.
+  Mostrar progreso. No crear otra compra al recibir ni duplicar importes al
+  contabilizar recepciones. Acción **Confirmar recepción**.
+- Número/referencia, JPG/JPEG/PNG/PDF son comprobantes opcionales; adjuntar/
+  consultar/descargar protegidos administrativamente y con almacenamiento
+  persistente incorporado al respaldo. Se pueden añadir después de registrar,
+  incluso recibida, sin modificar importes, cantidades, costos o movimientos.
+  Límites y controles técnicos en Arquitectura.
+- Migración histórica conservadora e idempotente: vincular únicamente movimientos
+  existentes verificados, sin nuevas entradas ni reconstrucción de costos. Ante
+  inconsistencias detener y notificar, no reparar automáticamente.
 
 ## 10. Propuestas y decisiones por definir
 

@@ -2,7 +2,7 @@
 
 ## Continuidad vigente — 2026-12-03, QENTE-UI-008-A
 
-**[QENTE-UI-008-A](../QENTE-UI-008-A.md) implementado localmente; revisión manual
+**[QENTE-UI-008-A](QENTE-UI-008-A.md) implementado localmente; revisión manual
 pendiente.** Compras incorpora exactamente Selección de artículos → Cantidades →
 Confirmación en su formulario independiente: encabezado/acciones estables,
 indicador horizontal, tablas compactas, cinco líneas por página y resumen lateral
@@ -25,7 +25,7 @@ sin UI/E2E/suites generales automatizadas, commits, push o despliegues.
 
 **UI-005/006/007 implementadas; validación manual/aceptación pendientes. Mejoras
 visuales no se declara cerrada ni aprobada.** Siguiente intervención planificada:
-[QENTE-008 — Compras](../QENTE-008.md), esperando confirmación de alcance para
+[QENTE-008 — Compras](../implementaciones/QENTE-008.md), esperando confirmación de alcance para
 ejecutar, sin retomarla automáticamente. Esta decisión sustituye las notas
 históricas siguientes que aplazaban Compras, no las validaciones pendientes.
 
@@ -47,18 +47,16 @@ Base: [UI-001](QENTE-UI-001.md), [Diseño visual](DISENO_VISUAL.md).
 **Actualización UI-007:** Recetas autorizada e implementada localmente preservando
 006-A/FIX-01; [informe/checklist](QENTE-UI-007.md). Detenerse para validación manual.
 **Mejoras visuales no está cerrada ni aprobada**; UI-005/UI-006 siguen pendientes
-de aceptación. No iniciar Compras, Ventas ni Reportes.
+de aceptación. No iniciar Ventas ni Reportes.
 **Actualización UI-006:** adaptación integral de Inventario autorizada expresamente
 e implementada localmente; [informe/checklist](QENTE-UI-006.md). Esperar validación
-manual. UI-007 permanece aplazada; no iniciar Compras, Ventas ni Reportes.
+manual. UI-007 quedó implementada posteriormente; no iniciar Ventas ni Reportes.
 **Actualización UI-005:** alcance explícito autorizado e implementado localmente:
 Productos, presentaciones y categorías comerciales. Pendiente validación manual
 y aceptación; detenerse. [Informe y checklist](QENTE-UI-005.md).
-**Antecedente de replanificación al cierre de QENTE-007:** siguiente intervención
-**QENTE-UI-005 — Adaptación visual de Productos**. Proveedores funcional pausado;
-no iniciar Compras ni Ventas. Sustituye el aplazamiento anterior de UI-005 hasta
-completar funcionalidades. La autorización e implementación posteriores de UI-005
-se registran arriba; su aceptación sigue pendiente.
+**Antecedente al cierre de QENTE-007:** UI-005 fue la siguiente intervención
+planificada y quedó implementada localmente; su aceptación sigue pendiente.
+Proveedores funcional permanece pausado; no iniciar Ventas ni Reportes.
 Todas las implementaciones futuras requieren autorización explícita y validación
 manual por el propietario con asistencia de ChatGPT. Sin publicación automática.
 
@@ -155,12 +153,10 @@ diagnóstico; los informes previos no son evidencias nuevas.
 
 ## 6. Continuidad
 
-Próxima intervención planificada: **QENTE-008 — Compras**, según la decisión
-2026-12-03 anterior; confirmar alcance antes de ejecutar. UI-005/UI-006/UI-007
-mantienen validación y aceptación pendientes. Las tres implementadas localmente
-tras autorización explícita; contratos, datos y reglas conservados.
-Proveedores funcional pausado; no iniciar Ventas ni Reportes.
-Mejoras visuales sigue pendiente de aprobación.
-UI-005/UI-006/UI-007 solo tuvieron comprobaciones estáticas; validaciones manuales previas y de esta
-entrega siguen pendientes. Estado e informes contienen archivos/evidencias.
+La línea Mejoras visuales **no está cerrada ni aprobada**. UI-005, UI-006, UI-007
+y QENTE-UI-008-A están implementadas localmente y pendientes de validación manual;
+solo tuvieron comprobaciones estáticas. Compras integral (008-B/C, FIX-01 y
+UI-008-A) sigue en revisión manual. Ventas persistente no está autorizada.
+Proveedores funcional permanece pausado. El estado vigente, las fechas y las
+evidencias están en [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
 No hacer commits, push, despliegues ni activar nuevos estilos automáticamente.

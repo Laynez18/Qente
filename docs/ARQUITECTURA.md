@@ -1,8 +1,10 @@
 # QENTE — Arquitectura y persistencia
 
-Referencia vigente del **código local** al 2026-12-03, QENTE-008-B/C. Estado operativo y
-autorizaciones: [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md).
-Reglas funcionales: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
+Referencia vigente del **código local** al 2026-12-03: QENTE-008-FIX-01 en backend
+de Compras y QENTE-UI-008-A en su formulario. Estado operativo y autorizaciones:
+[ESTADO_PROYECTO.md](ESTADO_PROYECTO.md). Reglas funcionales:
+[REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md). Política de validación:
+[PRUEBAS.md](PRUEBAS.md).
 
 ## 1. Arquitectura actual
 
@@ -32,6 +34,26 @@ Railway despliega; GitHub `Laynez18/Qente` guarda código, nunca datos operativo
 PostgreSQL es una posible evolución futura, **no el motor de esta etapa**.
 Enfoque vigente: **MVP de alta fidelidad visual** sobre la vitrina existente.
 
+### Runtime y cableado
+
+- Node mínimo **22.13+**, exigido por `package.json` y `DatabaseSync.function()`.
+  SQLite usa el módulo nativo `node:sqlite`; no hay driver npm.
+- Backend CommonJS; frontend con módulos ES. `test/package.json` declara ESM para
+  tests sin convertir la raíz.
+- Comandos desde la raíz: `npm start` (Express), `npm run dev` (watch nativo),
+  `npm ci` para instalación reproducible cuando corresponda. En Windows puede
+  requerirse `npm.cmd` si PowerShell bloquea los scripts.
+- No hay build de frontend, bundler, lint, formatter ni typecheck configurados.
+- Importar `server/index.js` abre/migra SQLite, crea la cuenta inicial si falta e
+  inicia la escucha. Importar `server/db.js` también abre la base y ejecuta
+  migraciones pendientes. **No usarlos para diagnóstico de solo lectura.**
+- Entradas: portada carga `app.js` + `home.js`; menú `app.js` + `menu.js`;
+  administración carga `admin.js`, que importa los gestores. HTTP compartido en
+  `api.js`.
+- `config.negocio` no es una plantilla del frontend: sus datos comerciales también
+  existen en HTML y deben actualizarse explícitamente en ambos lugares.
+- Railway despliega; GitHub `Laynez18/Qente` guarda código, nunca datos operativos.
+
 ## 2. Responsabilidades y contratos
 
 - `server/index.js` registra rutas públicas/admin/auth y sirve `public/`.
@@ -50,6 +72,31 @@ Enfoque vigente: **MVP de alta fidelidad visual** sobre la vitrina existente.
   separado de catálogo comercial. QENTE-006 configura consumos por presentación;
   no ejecuta descuentos ni integra Ventas todavía.
 
+### Mapa de archivos
+
+| Ubicación | Responsabilidad |
+|---|---|
+| `public/index.html`, `menu.html` | Vitrina pública y menú |
+| `public/admin.html` | Login y diez módulos administrativos en la misma página |
+| `public/js/api.js` | Comunicación HTTP compartida |
+| `public/js/admin.js` | Autenticación visual, navegación y catálogo administrativo |
+| `public/js/inventario.js`, `categorias.js`, `presentaciones.js`, `recetas.js` | Gestores de catálogo, composición e inventario |
+| `public/js/movimientos.js`, `proveedores.js` | Movimientos de Inventario y catálogo de abastecimiento |
+| `public/js/compras.js`, `compras-adquisicion.js`, `compras-vistas.js` | Listado, adquisición y vistas compartidas de Compras |
+| `public/js/ventas.js` | Diseño visual de Ventas; sin persistencia comercial nueva |
+| `public/js/app.js`, `home.js`, `menu.js`, `carrito.js`, `configuracion.js` | Vitrina y compras conservadas, deshabilitadas por defecto |
+| `public/css/`, `public/img/` | Estilos e imágenes estáticas |
+| `server/index.js` | Express, rutas y estáticos del mismo origen; arranca al importarse |
+| `server/config.js` | `.env` y configuración |
+| `server/db.js`, `almacenamiento.js` | Apertura protegida de SQLite y migraciones pendientes |
+| `server/migrations/` | Esquema histórico y migraciones versionadas |
+| `server/respaldo.js` | Instantáneas consistentes y verificación |
+| `server/auth.js`, `middleware/admin.js`, `routes/auth.js` | Cuenta inicial, sesiones y autorización |
+| `server/routes/`, `server/services/` | Contratos HTTP y reglas/consultas de negocio |
+| `scripts/inicializar-db.js`, `respaldar-db.js` | Operaciones explícitas sin iniciar Express |
+| `test/` | Comprobaciones técnicas e históricos; ver PRUEBAS.md |
+| `data/` | Datos locales ignorados; no son automáticamente los datos remotos |
+
 ### Tablas principales
 
 | Dominio | Tablas |
@@ -63,6 +110,24 @@ Enfoque vigente: **MVP de alta fidelidad visual** sobre la vitrina existente.
 
 Ver 005-B/005-C/006 para columnas, restricciones y endpoints. El tipo
 directo/preparado determina la modalidad de composición por presentación en 006.
+
+### Contratos de seguridad y compatibilidad
+
+- `api.js` debe fusionar `Authorization` con `Content-Type: application/json`;
+  sobrescribir este último rompió el parseo JSON y tiene cobertura histórica.
+- Los pedidos recalculan precios desde SQLite y guardan pedido/items con snapshots
+  en una transacción. Los precios del carrito no son autoridad.
+- `PATCH /api/pedidos/:id/estado` está fuera de `/api/admin`, pero debe mantener
+  su middleware administrativo.
+- Pedidos públicos deshabilitados salvo valor exacto `PEDIDOS_PUBLICOS=true`.
+  Mantener el bloqueo backend aunque se oculten controles.
+- `/api/configuracion` expone solo `{ pedidosPublicos }` en JSON. La marca de
+  aislamiento es una cabecera solo de test, no un dato de producción.
+- Login vigente por sesión de usuario/contraseña, no por token en localStorage.
+  `ADMIN_TOKEN` es una alternativa de integración sin token predeterminado; la
+  ausencia de token no invalida una sesión válida (ver QENTE-002).
+- No guardar secretos, cookies, tokens o contraseñas en documentación, capturas,
+  comandos compartidos o logs.
 
 ## 3. Persistencia: decisión, evidencia y objetivo
 
@@ -111,6 +176,20 @@ publica código ni despliega. No extenderla a nuevos datos operativos.
 
 La base local `data/qente.db` y su respaldo anterior a C son un legado antiguo,
 no una copia del negocio remoto. Los fixtures de pruebas no son recuperación.
+
+### Reglas de configuración local
+
+- `server/config.js` carga `.env` de la raíz si existe. Una `DB_PATH` relativa se
+  resuelve contra la raíz del repositorio, **no contra `cwd`**; la absoluta se respeta.
+- Desarrollo puede crear/sembrar un catálogo vacío. Producción **no** crea la base
+  silenciosamente ni inserta productos de ejemplo.
+- `server/seed.js` solo actúa sobre catálogo vacío en desarrollo; nunca actualiza
+  productos existentes.
+- La cuenta inicial solo se crea si no hay administradores. Cambiar variables de
+  credenciales después no reemplaza una cuenta existente.
+- No confundir base local antigua, fixtures, respaldo local y producción.
+- No editar un `CREATE TABLE IF NOT EXISTS` esperando cambiar una tabla existente;
+  usar una migración nueva y registrada.
 
 ## 4. Protección de almacenamiento implementada localmente
 
@@ -204,7 +283,7 @@ Rutas administrativas de inventario mantienen middleware de autenticación/orige
 exponen mermas/ajustes, reactivación y consulta paginada del historial, no recepción
 comercial ni análisis. `public/js/movimientos.js` maneja formularios e historial;
 los enlaces a destinos pendientes reutilizan `navegarModulo` de `admin.js`.
-Contratos/migración y límites en [QENTE-004-C](QENTE-004-C.md).
+Contratos/migración y límites en [QENTE-004-C](implementaciones/QENTE-004-C.md).
 Migración verificada solo en temporal; no aplicada sobre base operativa.
 
 ### Composición comercial — QENTE-006
@@ -227,7 +306,7 @@ de borradores, copia independiente, revisiones y estado. Presentaciones añade
 resumen de configuración. `public/js/recetas.js` maneja módulo y editor compartido;
 eventos integran Presentaciones y navegación de `admin.js`. El frontend no tiene
 otra implementación de conversiones. Filtrado de configuración/costos vivos antes
-de paginar en backend; 10 por página. Contratos completos: [QENTE-006](QENTE-006.md).
+de paginar en backend; 10 por página. Contratos completos: [QENTE-006](implementaciones/QENTE-006.md).
 
 ### 6.3. Proveedores y abastecimiento — QENTE-007
 
@@ -242,7 +321,7 @@ Equivalente y disponibilidad se calculan al consultar, no actualizan Inventario.
 `routes/admin.js` monta `/proveedores` después de `requiereAdmin`; listados de 10,
 detalle, estado, cálculo de borrador y ofertas disponibles para integración futura.
 Frontend `public/js/proveedores.js` y CSS propio de disposición reutilizan UI-002/
-003/núcleo UI-004. Contratos completos: [QENTE-007](QENTE-007.md).
+003/núcleo UI-004. Contratos completos: [QENTE-007](implementaciones/QENTE-007.md).
 
 Proveedores no implementa Compras ni sus snapshots. La adquisición en 008-B/C
 conserva precio real y referencia en su propio registro, sin depender del precio
@@ -278,7 +357,7 @@ Movimientos previos intactos. Guardas estrictas de cantidad/conversión/saldo in
 resultados económicos REAL en movimientos/Recetas admiten costos periódicos.
 
 `routes/admin.js` monta `/compras` tras autenticación y control de origen existente.
-Contrato/lista completa: [QENTE-008-BC](QENTE-008-BC.md). GET paginados de diez,
+Contrato/lista completa: [QENTE-008-BC](implementaciones/QENTE-008-BC.md). GET paginados de diez,
 resumen, detalle y recepción prevista; POST de cálculo sin escritura, creación,
 recepción/cancelación y PUT de edición. Ningún endpoint público nuevo.
 
@@ -324,8 +403,52 @@ Un dialog por recorrido, nunca superpuestos. Contexto de listado y borrador en
 memoria conservados; reintentos mantienen payload/clave mientras viva la sesión.
 No recuperación persistente de borrador/clave al forzar cierre.
 Detalle y consulta usan snapshots registrados, con información histórica
-desconocida explícita. Informe/contratos: [FIX-01](QENTE-008-FIX-01.md).
+desconocida explícita. Informe/contratos: [FIX-01](incidencias/QENTE-008-FIX-01.md).
 Comprobaciones solo en SQLite temporal; ninguna migración operativa ejecutada.
+
+### 6.6. Formulario por etapas — QENTE-UI-008-A
+
+El formulario de adquisición se reorganiza en tres etapas: Selección de artículos,
+Cantidades y Confirmación. Es un cambio exclusivamente frontend sobre `compras.js`,
+`compras.css` y `admin.html`; no altera servicios, API, migraciones, CPP ni
+recepción. El borrador sigue en memoria JavaScript. Detalle y límites:
+[QENTE-UI-008-A](mejoras-visuales/QENTE-UI-008-A.md).
+
+### 6.7. Compras vigente — QENTE-008-FIX-02
+
+Sustituye agrupación proveedor/modalidad/plazo y recepción completa de §6.4–6.5:
+una cabecera por proveedor/operación, modalidad/condiciones/plazo en líneas y
+recepción independiente completa por línea. CPP central intacto, aplicado sobre
+las líneas de cada confirmación; estado final no genera otra entrada.
+Contratos, restricciones, archivos y evidencias: [FIX-02](incidencias/QENTE-008-FIX-02.md).
+
+Migración transaccional `QENTE-008-FIX-02` tras FIX-01, con respaldo previo del
+runner. Prevalida correspondencia entre compra/detalles/entradas/valoraciones:
+inconsistencia detiene la migración; no reconstruye movimientos ni costos.
+Historia no fusionada y entradas antiguas no repetidas.
+
+- `compra_lineas`: modalidad/condiciones snapshot adicionales.
+- `compra_linea_recepciones`: PK por línea, movimiento UNIQUE/FK, fecha/
+  responsable/observación; trigger valida correspondencia. Clave determinista
+  UNIQUE de movimiento y evidencia inmutable impiden una segunda recepción.
+- `compra_recepcion_eventos` y `compra_recepcion_valoraciones`: valoración
+  por artículo/confirmación. `recepciones_compra` conserva valoraciones antiguas.
+- `compra_comprobantes`: referencia actualizable separada de la cabecera.
+- `compra_adjuntos`: BLOB/mime/nombre/SHA-256/autor/fecha privados, deduplicados
+  por compra/hash. 5 MiB/archivo, 10 archivos/30 MiB por compra. Sin rutas físicas
+  ni almacenamiento efímero adicional; heredan protección/persistencia de SQLite.
+
+`BEGIN IMMEDIATE` serializa recepción/stock/CPP/movimiento/evidencia/estado.
+Repetir líneas confirmadas no altera Inventario, incluso con clave nueva;
+reintentar la misma clave exige misma solicitud/responsable. Edición comercial
+y cancelación bloqueadas tras la primera recepción. Actualización de
+comprobantes no modifica cantidades/importes/costos/estado comercial.
+
+Subida binaria acotada después del middleware administrativo; validación de
+nombre/extensión/MIME/contenido. GET autenticado, `nosniff`, `no-store`, CSP sandbox;
+PDF siempre descargable, sin renderizar documentos activos en el origen de la
+aplicación. No antivirus ni garantía de documento libre de malware.
+Tres etapas, paginación y borrador JavaScript conservados; no UI-008-B.
 
 ## 7. Respaldos, WAL y recuperación
 
@@ -336,6 +459,10 @@ Comprobaciones solo en SQLite temporal; ninguna migración operativa ejecutada.
   presente en pericias que exijan inmutabilidad byte a byte.
 - `server/respaldo.js`: VACUUM INTO a archivo de nombre único, incorpora cambios
   confirmados del WAL; verifica integridad/FK y manifiesto con conteos/SHA-256.
+- Desde FIX-02, los BLOB de comprobantes y sus metadatos están en la misma
+  instantánea consistente: respaldar/restaurar la SQLite completa incluye adjuntos,
+  sin coordinar carpetas externas. El hash protege la copia completa y cada
+  adjunto conserva su SHA-256. No restaurar archivos de adjuntos por separado.
 - Respaldo antes de migraciones pendientes y manual mediante:
 
   ```sh
@@ -355,10 +482,14 @@ Comprobaciones solo en SQLite temporal; ninguna migración operativa ejecutada.
 
 ## 8. Pruebas, despliegue y límites de evidencia
 
-El fix incorpora `server/seguridad-pruebas.js`: NODE_ENV=test, DB_PATH absoluta
-temporal y rutas reales; API/UI destructivas además comparan marca del servidor.
-`test/limpiar.js` sigue siendo destructivo aunque ahora rechace base operativa.
-No convertir autorización de datos de prueba remotos en permiso para usar
+La política vigente, el aislamiento obligatorio y el inventario de scripts están
+en [PRUEBAS.md](PRUEBAS.md). Aquí solo se registran los límites de despliegue y
+de evidencia.
+
+`server/seguridad-pruebas.js` exige entorno de test, `DB_PATH` absoluta temporal
+y rutas reales; API/UI destructivas comparan además la marca del servidor.
+`test/limpiar.js` sigue siendo destructivo aunque rechace una base operativa.
+No convertir una autorización de datos de prueba remotos en permiso para usar
 producción como fixture.
 
 Pruebas reportadas en FIX-01: persistencia entre procesos, rechazos, integridad,

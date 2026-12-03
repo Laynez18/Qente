@@ -4,9 +4,9 @@
 > pendientes; sin código ni pruebas nuevas. Vista previa de equivalencia/saldo
 > posterior sigue pendiente, no se modifica el cálculo. Nuevo enfoque: prototipo
 > funcional de alta fidelidad con prioridad visual/UX/comercial e integridad intacta.
-> Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md),
-> con alcance de ejecución por confirmar; no ejecutarla automáticamente ni
-> interpretar las restricciones históricas siguientes como bloqueo de planificación.
+> QENTE-008 se planificó después y fue desarrollado en 008-B/C, FIX-01 y UI-008-A;
+> esta validación sigue pendiente. El estado vigente está en
+> [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md).
 
 2026-12-02. **Autorizada e implementada localmente, pendiente de validación
 visual/funcional y aceptación del propietario.** Referencias: Recetas/006-A,

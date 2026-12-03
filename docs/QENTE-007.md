@@ -1,5 +1,25 @@
 # QENTE-007 — Proveedores y catálogo de abastecimiento
 
+## Continuidad vigente — cierre 2026-12-03
+
+Proveedores funcional permanece pausado. UI-005/006/007 se implementaron después
+del cierre histórico inferior; sus validaciones siguen pendientes. La siguiente
+intervención planificada es [QENTE-008 — Compras](QENTE-008.md), no iniciada ni
+autorizada automáticamente por este cierre.
+
+**Mejoras futuras solicitadas para Proveedores (no implementadas ni validadas
+en este cierre):** incorporar un **minimapa** en la experiencia del proveedor y
+un **enlace superior a Google Maps**. Ubicación exacta, datos de dirección/
+coordenadas, comportamiento, proveedor de mapas y alcance técnico por confirmar
+antes de ejecutar; no introducir claves, dependencias ni servicios externos ahora.
+No confundir estas mejoras futuras con FIX-01/FIX-02/artículos relacionados,
+que ya están implementados y conservan su aceptación manual pendiente.
+
+Nuevo enfoque: prototipo funcional de alta fidelidad, priorizando diseño/UX y
+presentación comercial sin cambiar reglas/integridad. No implica aprobación
+integral de Proveedores ni cierre de las incidencias visuales sin evidencia.
+Este cierre solo actualiza documentos; no añade código, pruebas o despliegues.
+
 ## Cierre documental antes de `/clean` — 2026-12-02
 
 **Proveedores queda pausado funcionalmente.** Próxima intervención planificada:

@@ -75,6 +75,7 @@ export const apiProveedores = {
   guardar: (id, datos) => peticion(`/admin/proveedores${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
   estado: (id, datos) => peticion(`/admin/proveedores/${id}/estado`, { method: 'PATCH', body: datos }),
   ofertas: (params, signal) => peticion(`/admin/proveedores/ofertas?${new URLSearchParams(params)}`, { signal }),
+  ofertasDisponibles: (params, signal) => peticion(`/admin/proveedores/ofertas/disponibles?${new URLSearchParams(params)}`, { signal }),
   oferta: (id, signal) => peticion(`/admin/proveedores/ofertas/${id}`, { signal }),
   guardarOferta: (id, datos) => peticion(`/admin/proveedores/ofertas${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
   estadoOferta: (id, datos) => peticion(`/admin/proveedores/ofertas/${id}/estado`, { method: 'PATCH', body: datos }),

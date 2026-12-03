@@ -1,0 +1,49 @@
+/* QENTE-008-A: disposición exclusiva de Compras; componentes en admin-componentes. */
+.compras { min-width: 0; }
+.compras [hidden] { display: none !important; }
+.compras .compras-pila { display: grid; gap: 20px; min-width: 0; }
+.compras .compras-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.compras .compras-kicker { color: var(--q-principal); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 8px; }
+.compras .compras-aviso { margin-block: 16px; }
+.compras .compras-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 16px; }
+.compras .compras-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 20px; }
+.compras .compras-resumen { background: var(--q-fondo); border-top: 3px solid var(--q-principal); }
+.compras .compras-resumen dl { display: grid; gap: 12px; margin-block: 20px; }
+.compras .compras-resumen dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.compras .compras-resumen dt { font-size: .875rem; color: var(--q-texto-secundario); }
+.compras .compras-resumen dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.compras .compras-total { display: block; font-size: 1.8rem; font-weight: 700; color: var(--q-principal-hover); font-variant-numeric: tabular-nums; margin: 8px 0; }
+.compras .compras-resumen .q-btn { width: 100%; margin-top: 8px; }
+.compras .compras-modos { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: var(--q-radio-sm); background: var(--q-fondo); margin-bottom: 16px; }
+.compras .compras-modos [aria-pressed="true"] { background: var(--q-principal); color: var(--q-superficie); border-color: var(--q-principal); }
+.compras .compras-resultados { margin-top: 16px; display: grid; gap: 8px; }
+.compras .compras-opcion { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-superficie); }
+.compras .compras-opcion > div { min-width: 0; overflow-wrap: anywhere; }
+.compras .compras-opcion small { display: block; color: var(--q-texto-secundario); font-size: .75rem; margin-top: 4px; }
+.compras .compras-opcion .q-btn { flex-shrink: 0; }
+.compras .compras-elegido { padding: 12px 16px; background: var(--q-fondo); border-left: 3px solid var(--q-info); border-radius: var(--q-radio-sm); margin-bottom: 16px; }
+.compras .compras-lineas { display: grid; gap: 16px; }
+.compras .compras-linea { padding: 16px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); }
+.compras .compras-linea .compras-cabecera { align-items: start; }
+.compras .compras-linea h4 { font: 600 1rem/1.5 var(--q-fuente); }
+.compras .compras-linea .q-grupo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.compras .compras-linea-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--q-borde); font-size: .875rem; }
+.compras .compras-error { color: var(--q-error); background: color-mix(in srgb, var(--q-error) 7%, white); padding: 12px; border-left: 3px solid var(--q-error); border-radius: 8px; }
+.compras .compras-modal { width: min(1180px, calc(100% - 32px)); }
+.compras .compras-modal .q-tabla { min-width: 900px; }
+.compras .compras-modal .q-detalle { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 20px; }
+.compras .compras-modal .q-modal__pie { background: var(--q-fondo); }
+.compras .compras-comentario { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 12px; }
+.compras .compras-filtros { margin-bottom: 20px; }
+@media (min-width: 1151px) and (min-height: 741px) {
+  .compras .compras-resumen { position: sticky; top: 100px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+}
+@media (max-width: 1150px) {
+  .compras .compras-layout { grid-template-columns: minmax(0, 1fr); }
+  .compras .compras-resumen .q-acciones .q-btn { width: auto; }
+}
+@media (max-width: 600px) {
+  .compras .compras-linea .q-grupo { grid-template-columns: minmax(0, 1fr); }
+  .compras .compras-opcion { align-items: stretch; flex-direction: column; }
+  .compras .compras-modos .q-btn { flex: 1 1 100%; }
+}

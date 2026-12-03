@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/inventario-ui.css?v=qente-ui-006">
   <link rel="stylesheet" href="/css/recetas.css?v=qente-ui-007">
   <link rel="stylesheet" href="/css/proveedores.css?v=qente-007-fix-02">
+  <link rel="stylesheet" href="/css/compras.css?v=qente-008-a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body class="admin-body">
@@ -520,11 +521,7 @@
           </dialog>
         </section>
         <section id="modulo-proveedores" class="q-ui proveedores oculto" data-admin-modulo aria-label="Proveedores"></section>
-        <section id="modulo-compras" class="admin-placeholder oculto" data-admin-modulo aria-label="Compras">
-          <h2>Compras</h2>
-          <p>Gestiona órdenes, adquisiciones, recepción física y reposición de artículos.</p>
-          <p>Módulo pendiente de desarrollo.</p>
-        </section>
+        <section id="modulo-compras" class="q-ui compras oculto" data-admin-modulo aria-label="Compras"></section>
         <section id="modulo-recetas" class="inventario q-ui oculto" data-admin-modulo aria-label="Recetas">
           <header class="q-ui q-encabezado"><div><h2 class="q-encabezado__titulo">Recetas y composición comercial</h2><p class="q-encabezado__descripcion">Define qué consume cada presentación: recetas para preparados y un artículo vinculado para venta directa. Configurar no modifica existencias.</p></div><button type="button" class="q-btn q-btn--principal" id="recetas-crear">+ Configurar presentación</button></header>
           <div class="q-ui q-indicadores q-indicadores--cuatro">
@@ -760,6 +757,6 @@
   </div>
   <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
   <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
-  <script type="module" src="/js/admin.js?v=qente-ui-007"></script>
+  <script type="module" src="/js/admin.js?v=qente-008-a"></script>
 </body>
 </html>

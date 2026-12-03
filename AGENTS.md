@@ -1,7 +1,8 @@
 # QENTE — Entrada para agentes
 
-QENTE es un sistema integral de gestión de cafetería, desarrollado progresivamente
-sobre una vitrina comercial existente. Una sesión nueva **no es un proyecto nuevo**.
+QENTE es un prototipo funcional de alta fidelidad de gestión de cafetería,
+desarrollado sobre una vitrina existente, con prioridad en diseño, UX y presentación
+comercial. Una sesión nueva **no es un proyecto nuevo**.
 
 Antes de trabajar:
 1. Leer obligatoriamente [docs/AGENTS.md](docs/AGENTS.md).

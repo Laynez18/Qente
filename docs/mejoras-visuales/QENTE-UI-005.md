@@ -1,5 +1,13 @@
 # QENTE-UI-005 — Adaptación visual de Productos
 
+> Cierre de sesión 2026-12-03: implementación conservada, aceptación manual aún
+> pendiente; no se repiten comprobaciones ni se cambia código en este cierre.
+> Nuevo enfoque: prototipo funcional de alta fidelidad, prioridad visual/UX/
+> presentación comercial sin cambiar reglas. Próxima intervención planificada:
+> [QENTE-008 — Compras](../QENTE-008.md), alcance de ejecución por confirmar.
+> Esta planificación posterior sustituye el aplazamiento histórico de Compras,
+> no la validación pendiente ni autoriza desarrollarla automáticamente.
+
 2026-12-02. **Alcance autorizado e implementado localmente; pendiente de
 validación visual/funcional y aceptación del propietario.** Sin commits, push ni
 despliegues. Referencia: Recetas/006-A; base UI-002/003/núcleo visual UI-004.

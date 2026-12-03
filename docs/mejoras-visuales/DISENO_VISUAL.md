@@ -5,6 +5,15 @@ Base extraída al 2026-12-02. Evidencia: [diagnóstico UI-001](QENTE-UI-001.md).
 P = propuesta pendiente de aprobación/implementación; I = implementado localmente,
 pendiente de validación manual.**
 
+**Cierre 2026-12-03:** enfoque aprobado de prototipo funcional de alta fidelidad,
+priorizando diseño visual, UX y presentación comercial sin debilitar integridad,
+seguridad o reglas. UI-005/006/007 implementadas, aún pendientes de aceptación.
+Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md), con
+alcance de ejecución por confirmar. Las restricciones históricas de no planificar
+Compras quedan sustituidas, no sus controles ni la validación de Mejoras visuales.
+Proveedores: minimapa y enlace superior a Google Maps quedan como mejoras futuras
+en [QENTE-007](../QENTE-007.md), no implementadas en este cierre.
+
 ## Estado vigente — UI-002 + núcleo visual UI-004 (I)
 
 El propietario aprueba UI-001 y autoriza esta base, no la adaptación masiva del panel.

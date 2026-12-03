@@ -1,5 +1,13 @@
 # QENTE-UI-007 — Adaptación visual de Recetas
 
+> Cierre de sesión 2026-12-03: implementación conservada, validación/aceptación
+> pendientes; Mejoras visuales no está cerrada ni aprobada. Sin código ni pruebas
+> nuevas. Enfoque aprobado: prototipo funcional de alta fidelidad con prioridad
+> visual/UX/presentación comercial, sin alterar integridad/reglas.
+> Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md),
+> confirmando alcance antes de implementar. Esta prioridad posterior sustituye
+> el aplazamiento histórico de Compras, no las validaciones pendientes.
+
 2026-12-02. **Autorizada e implementada localmente; pendiente de validación manual
 y aceptación del propietario. Mejoras visuales no se declara cerrada ni aprobada.**
 Referencias consultadas: QENTE-006/FIX-01, QENTE-006-A, estado y estándares

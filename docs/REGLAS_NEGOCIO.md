@@ -9,6 +9,12 @@ no certifica aceptación integral ni funcionamiento remoto. **Diseño aprobado
 futuro** fija orientación, no autoriza implementarla ahora. **Por decidir**
 no constituye regla definitiva.
 
+**Orientación aprobada al cierre 2026-12-03:** QENTE se presenta como prototipo
+funcional de alta fidelidad, con prioridad en diseño visual, UX y presentación
+comercial. No cambia las reglas funcionales/integridad siguientes ni convierte
+contenedores pendientes en módulos implementados. Próxima intervención planificada:
+[QENTE-008 — Compras](QENTE-008.md), con alcance de ejecución por confirmar.
+
 ## 1. Dominios y módulos — decisiones aprobadas
 
 - Producto comercial: lo que se ofrece al cliente. Artículo de inventario:

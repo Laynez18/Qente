@@ -1,10 +1,108 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-02, QENTE-UI-007 implementado localmente**. Fuente de continuidad, no certificación
+Actualizado: **2026-12-03, QENTE-008-A implementado localmente; revisión visual pendiente**. Fuente de continuidad, no certificación
 de despliegue. Guía: [AGENTS.md](AGENTS.md). Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## 1. Punto exacto de continuidad
+
+**QENTE-008-A — Diseño visual de Compras autorizado e implementado localmente.
+Esperar revisión visual del propietario. No iniciar QENTE-008-B/C.**
+Informe: [QENTE-008-A](QENTE-008-A.md).
+
+Editor integrado, consultas reales de proveedores/ofertas/artículos, dos modalidades
+de búsqueda y borrador temporal con cinco líneas por página, precios referenciales/
+reales separados y resumen completo adaptable. Detalle y recepción como vistas
+previas explícitas; Registrar compra/Registrar y recibir no persisten ni alteran stock.
+Historial/indicadores/filtros operativos pendientes de integración, sin registros
+ficticios ni ceros simulados. No se definió valoración.
+
+Archivos de esta intervención: nuevos `public/js/compras.js`, `public/css/compras.css`;
+integración mínima en `public/admin.html`, `public/js/admin.js` y wrapper de lectura
+de ruta existente en `public/js/api.js`. Documentación: informe 008-A, este estado,
+nota en `docs/QENTE-008.md` y `docs/AGENTS.md`. Cambios documentales previos preservados.
+Comprobaciones solo estáticas/sintaxis/diff; sin servidor, pruebas UI/funcionales/
+E2E/suites, consultas HTTP ejecutadas ni base operativa. Sin backend, endpoints
+nuevos, migraciones, stock/costos/reglas, commits, push o despliegues.
+Validación manual pendiente: navegación, borradores, búsquedas/páginas, cálculos
+estimativos, errores, teclado/foco, móvil/zoom/sticky y recepción sin efectos.
+Mejoras visuales/UI-005/006/007 siguen sin aceptación integral; Proveedores pausado.
+
+La autorización de 008-A sustituye únicamente la espera de implementación **visual**
+descrita en el cierre histórico siguiente; no autoriza Compras funcional.
+
+**Próxima intervención planificada: [QENTE-008 — Compras](QENTE-008.md).**
+En la siguiente sesión, recuperar contexto mínimo y presentar/confirmar su alcance
+antes de implementar. Este cierre solo autoriza/documenta la planificación;
+no inicia Compras ni sus reglas de recepción/valoración. Sustituye las notas
+históricas de no planificar Compras. No iniciar Ventas ni Reportes.
+
+### Decisiones vigentes y estado real
+
+- **Aprobado como enfoque:** QENTE es un **prototipo funcional de alta fidelidad**,
+  priorizando diseño visual, experiencia de usuario y presentación comercial.
+  Continúa sobre lo existente, sin rehacer módulos, simular operaciones exitosas
+  ni debilitar seguridad, persistencia o integridad. No implica preparación
+  certificada para producción ni aprobación integral de entregas.
+- **Autorizado e implementado:** UI-005 (Productos/presentaciones/categorías),
+  UI-006 (Inventario/categorías/mermas/ajustes/Kardex) y UI-007 (Recetas).
+  Se reutilizan UI-002/003/núcleo UI-004 y Recetas/006-A, sin cambios backend/API/
+  BD/reglas. Referencias, archivos y checklists en sus informes.
+- **Pendiente de aceptación:** validación visual/funcional manual del propietario
+  junto con ChatGPT de UI-005/006/007 y entregas previas sin confirmación.
+  **Mejoras visuales no se declara cerrada ni aprobada.** UI-001 sí tiene
+  aprobación documentada; UI-004 continúa siendo núcleo parcial, no entrega total.
+- **Proveedores:** funcional pausado; QENTE-007/FIX-01/FIX-02/artículos relacionados
+  ya implementados, aceptación pendiente según su informe. **Minimapa y enlace
+  superior a Google Maps** quedan registrados como mejoras futuras solicitadas,
+  no implementadas en este cierre; datos, ubicación y alcance técnico por acordar.
+
+### Registro de la sesión y cierre
+
+Avances: Productos con editor por secciones y presentaciones de cinco; Inventario
+con estados/indicadores reales y flujos reorganizados; Recetas consolidada sin
+perder páginas 10/5/5, borrador/copia/cálculo completo ni cancelación FIX-01.
+Detalle: [UI-005](mejoras-visuales/QENTE-UI-005.md),
+[UI-006](mejoras-visuales/QENTE-UI-006.md),
+[UI-007](mejoras-visuales/QENTE-UI-007.md).
+
+**Archivos de implementación de estas intervenciones:** `public/admin.html`;
+`public/css/productos.css`, `inventario-ui.css` (nuevo), `recetas.css`;
+`public/js/admin.js`, `categorias.js`, `presentaciones.js`, `inventario.js`,
+`movimientos.js`, `recetas.js`. El historial/alcance individual está en cada informe.
+Se conservaron las ediciones documentales anteriores de QENTE-007.
+
+**Este cierre modifica solo documentación:** `AGENTS.md`, `docs/AGENTS.md`,
+`docs/ESTADO_PROYECTO.md`, `docs/REGLAS_NEGOCIO.md`, `docs/QENTE-007.md`,
+`docs/QENTE-008.md` (nuevo), `docs/mejoras-visuales/DISENO_VISUAL.md`,
+`PLAN_IMPLEMENTACION.md` y `QENTE-UI-005.md`, `QENTE-UI-006.md`, `QENTE-UI-007.md`.
+
+**Evidencia:** las implementaciones anteriores solo tuvieron las comprobaciones
+estáticas descritas en sus informes, no pruebas funcionales/visuales/UI/E2E/suites.
+En este cierre: lectura documental y consulta Git; **sin pruebas ni cambios de
+código**, servidor, bases, migraciones, infraestructura, commits, push o despliegues.
+`git status --short` estaba limpio al comenzar el cierre; los cambios anteriores
+ya no figuraban pendientes. No se investigó cómo se incorporaron ni se verificó
+publicación/remoto. El árbol limpio no prueba aceptación, commit del agente o despliegue.
+
+**Incidencias/limitaciones abiertas:** no se añaden diagnósticos ni se cierran
+incidencias sin evidencia. UI-006 no tiene vista previa API de equivalencia/saldo
+posterior; permanece documentada, sin nuevas fórmulas. Pendientes comunes:
+ancho/móvil/zoom/scroll, foco y retorno entre overlay/dialog, borradores y páginas,
+costos cero/desconocidos, doble envío/error/reintento y reduced-motion. QENTE-007
+conserva sus validaciones; INC-002 y demás incidencias de §6 no cambian de estado.
+Persistencia confirmada por el propietario previamente; no reinicializar ni
+reabrir diagnósticos de infraestructura por rutina.
+
+### Inicio recomendado después de `/clean`
+
+Leer `AGENTS.md` → `docs/AGENTS.md` → este punto de continuidad →
+`docs/QENTE-008.md`. Consultar solo reglas/arquitectura/proveedores y estándares
+pertinentes allí enlazados, revisar Git y confirmar el alcance de Compras.
+No ejecutar automáticamente validaciones o pendientes ni retomar Proveedores.
+Sesión preparada documentalmente para `/clean`; el comando no se ejecuta aquí.
+
+### Entrega previa UI-007 (aceptación pendiente)
 
 **QENTE-UI-007 — Adaptación visual de Recetas autorizada e implementada localmente.
 Detenerse para validación manual del propietario junto con ChatGPT. No declarar
@@ -388,12 +486,16 @@ la nueva migración. Ningún cambio previo fue descartado.
 
 ## 7. Próxima acción concreta y decisiones pendientes
 
-**Próxima acción:** validación manual de QENTE-UI-007 por el propietario junto
-con ChatGPT, siguiendo su informe. UI-005/UI-006 conservan su aceptación pendiente.
-Alcance UI-007 autorizado e implementado localmente; Mejoras visuales no cerrada;
-no iniciar otra intervención. Proveedores queda pausado y sus
-validaciones manuales no se dan por aprobadas. No iniciar Compras/QENTE-008,
-Ventas ni definir valoración. No iniciar Reportes ni otra intervención automáticamente.
+**Continuidad posterior QENTE-008-A:** esperar revisión visual del propietario del
+informe `QENTE-008-A.md`. No iniciar 008-B/C ni integración persistente automáticamente.
+El resto de esta sección conserva la planificación histórica y restricciones.
+
+**Próxima intervención planificada: QENTE-008 — Compras**, conforme al cierre
+2026-12-03 de §1. Recuperar el contexto de `QENTE-008.md` y confirmar alcance antes
+de implementar. UI-005/UI-006/UI-007 conservan validación/aceptación pendientes;
+Mejoras visuales no cerrada. Proveedores queda pausado con minimapa y enlace
+superior a Google Maps como mejoras futuras, no implementadas en el cierre.
+No iniciar Ventas/Reportes ni definir valoración unilateralmente.
 No ejecutar ninguna implementación del plan automáticamente. FIX-01 y aspectos
 funcionales anteriores sin aceptación expresa conservan su validación manual
 pendiente; 006-A se toma como referencia visual confirmada. No implementar Ventas ni

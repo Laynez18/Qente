@@ -1,5 +1,13 @@
 # QENTE-UI-006 — Adaptación visual de Inventario
 
+> Cierre de sesión 2026-12-03: implementación conservada, validación/aceptación
+> pendientes; sin código ni pruebas nuevas. Vista previa de equivalencia/saldo
+> posterior sigue pendiente, no se modifica el cálculo. Nuevo enfoque: prototipo
+> funcional de alta fidelidad con prioridad visual/UX/comercial e integridad intacta.
+> Próxima intervención planificada: [QENTE-008 — Compras](../QENTE-008.md),
+> con alcance de ejecución por confirmar; no ejecutarla automáticamente ni
+> interpretar las restricciones históricas siguientes como bloqueo de planificación.
+
 2026-12-02. **Autorizada e implementada localmente, pendiente de validación
 visual/funcional y aceptación del propietario.** Referencias: Recetas/006-A,
 Productos/UI-005, UI-002/003/núcleo visual UI-004. La autorización no implica

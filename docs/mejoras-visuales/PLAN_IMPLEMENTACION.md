@@ -1,5 +1,23 @@
 # QENTE — Plan de la línea Mejoras visuales
 
+## Continuidad vigente — 2026-12-03, antes de `/clean`
+
+**UI-005/006/007 implementadas; validación manual/aceptación pendientes. Mejoras
+visuales no se declara cerrada ni aprobada.** Siguiente intervención planificada:
+[QENTE-008 — Compras](../QENTE-008.md), esperando confirmación de alcance para
+ejecutar, sin retomarla automáticamente. Esta decisión sustituye las notas
+históricas siguientes que aplazaban Compras, no las validaciones pendientes.
+
+Enfoque aprobado: **prototipo funcional de alta fidelidad**, prioridad en diseño
+visual, UX y presentación comercial. Compras debe adoptar los componentes/
+plantillas y feedback compartidos desde el inicio, sin reconstruir la base ni
+alterar reglas/integridad por razones de diseño.
+Proveedores permanece pausado: **minimapa y enlace superior a Google Maps** son
+mejoras futuras documentadas en QENTE-007, no implementadas en este cierre.
+No iniciar Ventas/Reportes ni tareas de publicación/infraestructura.
+
+## Evolución e implementaciones de 2026-12-02
+
 2026-12-02. **UI-001 aprobado; UI-002 + núcleo visual UI-004 autorizados e
 implementados localmente, pendientes de validación manual de esta entrega.**
 UI-003 implementado localmente como última intervención transversal; pendiente
@@ -116,12 +134,12 @@ diagnóstico; los informes previos no son evidencias nuevas.
 
 ## 6. Continuidad
 
-Próxima acción: **validar manualmente QENTE-UI-007**; UI-005/UI-006 mantienen validación y
-aceptación pendientes. Las tres implementadas localmente
-tras autorización explícita. Componentes existentes y experiencia visual/dinámica
-de Recetas reutilizados, preservando su UX de referencia. Contratos, datos y reglas conservados.
-No iniciar otra implementación. Proveedores funcional pausado;
-no iniciar Compras, Ventas ni Reportes. Mejoras visuales sigue pendiente de aprobación.
+Próxima intervención planificada: **QENTE-008 — Compras**, según la decisión
+2026-12-03 anterior; confirmar alcance antes de ejecutar. UI-005/UI-006/UI-007
+mantienen validación y aceptación pendientes. Las tres implementadas localmente
+tras autorización explícita; contratos, datos y reglas conservados.
+Proveedores funcional pausado; no iniciar Ventas ni Reportes.
+Mejoras visuales sigue pendiente de aprobación.
 UI-005/UI-006/UI-007 solo tuvieron comprobaciones estáticas; validaciones manuales previas y de esta
 entrega siguen pendientes. Estado e informes contienen archivos/evidencias.
 No hacer commits, push, despliegues ni activar nuevos estilos automáticamente.

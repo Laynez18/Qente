@@ -1,13 +1,17 @@
 # QENTE — Guía permanente para agentes
 
 Guía de trabajo de todo el repositorio, enlazada por `AGENTS.md` de la raíz.
-Estado al 2026-12-02. Leer primero [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md):
+Estado al 2026-12-03. Leer primero [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md):
 contiene el punto de continuidad y las autorizaciones vigentes.
 
 ## 1. Identidad y fuentes
 
-QENTE es un sistema integral de gestión de cafetería desarrollado progresivamente
-a partir de una vitrina comercial existente, para una cafetería de Nasca, Perú.
+QENTE se orienta ahora como **prototipo funcional de alta fidelidad** de gestión
+de cafetería, priorizando diseño visual, experiencia de usuario y presentación
+comercial. Se desarrolla progresivamente sobre la vitrina existente de una
+cafetería de Nasca, Perú; no es un reinicio ni una autorización para rehacer módulos.
+El enfoque no permite simular éxitos/datos operativos, omitir integridad/seguridad
+ni cambiar reglas aprobadas sin autorización.
 Vitrina pública y administración son ámbitos diferenciados; no convertir
 automáticamente la vitrina en punto de venta ni inventario.
 
@@ -31,9 +35,17 @@ automáticamente la vitrina en punto de venta ni inventario.
    [informe](mejoras-visuales/QENTE-UI-006.md). Esperar validación manual de ambas;
    UI-007 posteriormente autorizada e implementada localmente, preservando 006-A;
    [informe](mejoras-visuales/QENTE-UI-007.md). Esperar validación manual y aceptación;
-   Mejoras visuales no está cerrada ni aprobada. No iniciar otra intervención ni Reportes.
-  No iniciar Compras ni Ventas. Esta decisión sustituye la secuencia histórica
-  de completar funcionalidades antes de UI-005; consultar estado/plan vigentes.
+   Mejoras visuales no está cerrada ni aprobada.
+  **Cierre 2026-12-03:** siguiente intervención planificada
+  [QENTE-008 — Compras](QENTE-008.md); recuperar contexto y confirmar alcance antes
+  de implementar. Esta prioridad sustituye el bloqueo histórico de planificar Compras,
+  no autoriza su ejecución automática. Proveedores sigue pausado; minimapa y enlace
+  superior a Google Maps son mejoras futuras, no implementadas en este cierre.
+  No iniciar Ventas ni Reportes. Consultar estado/plan vigentes.
+  **Evolución QENTE-008-A:** diseño visual de Compras autorizado e implementado
+  localmente; [informe](QENTE-008-A.md). Borrador temporal y lecturas existentes,
+  sin compras/recepción persistentes ni valoración. Esperar revisión visual;
+  no iniciar QENTE-008-B/C automáticamente.
   No ejecutar siguientes etapas/adaptaciones automáticamente. 006-A es referencia
   confirmada, no autorización para cambios globales.
 - Alcance y evidencias históricas: informes `QENTE-*.md`.

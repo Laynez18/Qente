@@ -1,6 +1,19 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, Ventas 009-A-FIX-01
+## Continuidad vigente — 2026-12-03, QENTE-010
+
+[QENTE-010](../implementaciones/QENTE-010.md) implementado localmente:
+Usuarios/roles y Configuración como frontend dinámico **demostrativo durante la
+versión actual del MVP**. Reutilizan `.q-ui`, indicadores, tablas, formularios,
+dialog, feedback, foco/semántica y movimiento reducido; CSS solo de disposición,
+sin consolidación global. Estado por módulo en memoria, sin skeletons artificiales.
+
+Esperar revisión manual. Backend, persistencia, cuentas/permisos efectivos y
+configuración real serán futuras intervenciones autorizadas. Esta excepción
+adelanta solo ambas demostraciones; no inicia Reportes/Dashboard ni acepta
+Compras/Ventas o entregas visuales anteriores.
+
+## Antecedente — Ventas 009-A-FIX-01
 
 [QENTE-009-A-FIX-01](QENTE-009-A-FIX-01.md) autorizado e implementado localmente:
 POS independiente casi completo con categorías verticales/catálogo/pedido,

@@ -1,0 +1,46 @@
+/* Solo disposición de Usuarios/Configuración. Componentes y semántica en .q-ui. */
+.admin-demo { min-width: 0; }
+.admin-demo [hidden] { display: none !important; }
+.admin-demo .demo-aviso, .admin-demo .demo-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.admin-demo .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
+.admin-demo .demo-tabs [aria-pressed="true"], .admin-demo .demo-nav [aria-current="page"] { background: var(--q-principal); border-color: var(--q-principal); color: var(--q-superficie); }
+.admin-demo .demo-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 16px; }
+.admin-demo .demo-rol { display: flex; flex-direction: column; gap: 12px; }
+.admin-demo .demo-rol > .q-acciones { margin-top: auto; }
+.admin-demo .demo-identidad { display: flex; align-items: center; gap: 12px; }
+.admin-demo .demo-avatar { width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; color: var(--q-principal); background: var(--q-fondo-acento); font-size: .875rem; font-weight: 700; }
+.admin-demo .demo-metricas { display: grid; gap: 8px; }
+.admin-demo .demo-metricas > div { display: flex; justify-content: space-between; gap: 12px; }
+.admin-demo .demo-metricas dt { color: var(--q-texto-secundario); font-size: .875rem; }
+.admin-demo .demo-metricas dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-demo .demo-modal { width: min(1100px, calc(100% - 24px)); }
+.admin-demo .demo-modal form { margin: 0; }
+.admin-demo .demo-modal .q-modal__encabezado, .admin-demo .demo-modal .q-modal__pie { position: sticky; z-index: 1; background: var(--q-superficie); }
+.admin-demo .demo-modal .q-modal__encabezado { top: 0; }
+.admin-demo .demo-modal .q-modal__pie { bottom: 0; }
+.admin-demo .demo-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 16px; }
+.admin-demo .demo-switch { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 48px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-fondo); font-size: .875rem; }
+.admin-demo input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--q-principal); flex-shrink: 0; }
+.admin-demo input[type="checkbox"]:focus-visible, .admin-demo .demo-nav .q-btn:focus-visible { outline: 3px solid var(--q-info); outline-offset: 3px; }
+.admin-demo .demo-modal .q-tabla th, .admin-demo .demo-modal .q-tabla td { padding: 10px 12px; }
+.admin-demo .demo-config-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+.admin-demo .demo-nav { display: grid; gap: 6px; position: sticky; top: 20px; padding: 12px; }
+.admin-demo .demo-nav .q-btn { justify-content: start; text-align: left; }
+.admin-demo .demo-nav .demo-cambiado::after { content: '•'; margin-left: auto; }
+.admin-demo .demo-marca { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; background: var(--q-fondo-acento); border-radius: var(--q-radio-sm); }
+.admin-demo .demo-marca > strong { font-family: var(--q-fuente-titulo); font-size: 1.5rem; color: var(--q-principal); }
+.admin-demo .demo-form-pie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-block: 16px; border-top: 1px solid var(--q-borde); }
+.admin-demo .demo-preview { padding: 12px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-fondo-acento); }
+.admin-demo .demo-preview-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px; margin-top: 8px; background: var(--q-superficie); border-radius: var(--q-radio-sm); }
+.admin-demo .demo-preview[data-densidad="comoda"] .demo-preview-fila { padding: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .admin-demo .demo-preview[data-animaciones="true"] .demo-preview-fila { transition: padding var(--q-tiempo-cambio); }
+}
+@media (max-width: 850px) {
+  .admin-demo .demo-config-layout { grid-template-columns: minmax(0, 1fr); }
+  .admin-demo .demo-nav { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .admin-demo .demo-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-demo .demo-modal { width: calc(100% - 12px); }
+}

@@ -9,6 +9,8 @@ import { cargarRecetas } from './recetas.js?v=qente-ui-costos-01';
 import { cargarProveedores } from './proveedores.js?v=qente-ui-costos-01';
 import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
 import { cargarVentas } from './ventas.js?v=qente-009-a-fix-01';
+import { cargarUsuarios } from './usuarios.js?v=qente-010';
+import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-010';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -169,6 +171,8 @@ function navegarModulo(destino, vistaDashboard = 'resumen') {
   if (destino === 'recetas') cargarRecetas();
   if (destino === 'proveedores') cargarProveedores();
   if (destino === 'compras') cargarCompras();
+  if (destino === 'usuarios') cargarUsuarios();
+  if (destino === 'configuracion') cargarConfiguracionDemo();
 }
 
 function navegarVista(destino) {

@@ -1,6 +1,6 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-009-A-FIX-01 implementado localmente**. Fuente de continuidad,
+Actualizado: **2026-12-03, QENTE-010 demostrativo implementado localmente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -36,12 +36,24 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Proveedores | QENTE-007 + FIX-01/FIX-02 locales; funcional pausado; validación manual pendiente |
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
 | Recetas | QENTE-006 + FIX-01 + UI-007 locales; validación manual pendiente |
-| Usuarios y roles | Contenedor pendiente; no implementado por el login |
+| Usuarios y roles | QENTE-010: frontend demostrativo local, estado en memoria; sin cuentas/permisos efectivos, aceptación manual pendiente |
 | Reportes | Contenedor pendiente; sin implementación |
-| Configuración | Contenedor pendiente; sin implementación |
+| Configuración | QENTE-010: preferencias demostrativas por sección, solo en memoria; configuración real intacta, aceptación manual pendiente |
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-010:** autorización específica de Usuarios/roles y Configuración como
+  frontend dinámico demostrativo para el MVP actual, sin backend ni persistencia.
+  Tabla/indicadores/filtros/paginación, formularios de usuarios, roles y matriz
+  de permisos; ocho secciones de preferencias con borradores conservados.
+  Datos ficticios explícitos, nunca cuentas operativas; sin contraseñas, permisos
+  efectivos, configuración global o cambios de sesiones/autenticación.
+  Se reinician al recargar o pulsar Salir. Reutiliza `.q-ui`/feedback/movimiento;
+  sin skeletons artificiales. [Informe y archivos](implementaciones/QENTE-010.md).
+  Sintaxis de seis JS/revisión estática/diff; sin pruebas UI/funcionales, servidor,
+  bases, API nuevas, dependencias, commits o despliegues. Git limpio al iniciar.
+  Validación manual pendiente; integración real será otro alcance autorizado.
 
 - **QENTE-009-A-FIX-01:** autorización explícita de consolidación visual de Ventas
   sobre lo existente, aunque Compras aún no tiene aceptación integral.
@@ -112,6 +124,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Formularios compactos | Aplicación futura de etapas/densidad a otros módulos | Solo planificada |
 | UI-005/UI-006/UI-007 | Validación visual/funcional y aceptación | Informes visuales |
 | QENTE-009-A + FIX-01 | POS amplio, presentaciones/cantidades, memoria/foco/scroll/móvil, despacho/pago separados, Caja e historial | Informe 009-A-FIX-01 |
+| QENTE-010 | Usuarios/roles/permisos y Configuración demostrativos: datos, filtros, estados, guardado/cancelación, navegación y móvil | Informe QENTE-010 |
 | Proveedores | Validación de 007, FIX-01, FIX-02 y artículos relacionados | Informe 007 |
 | Entregas anteriores | Aceptación integral no registrada | Matriz histórica |
 
@@ -144,6 +157,8 @@ No se declara aceptación de ninguna intervención sin confirmación del propiet
   vinculadas, perfiles de complementos, cantidades preliminares, apertura
   semiautomática, sesiones/cierres y diseño de costos históricos por venta.
 - Aceptación de las entregas visuales y de Compras.
+- Usuarios/roles y Configuración: backend, persistencia y seguridad efectiva
+  futuros, no autorizados por QENTE-010; demostraciones de la versión actual.
 
 No definir unilateralmente valoración, devoluciones, anulaciones, permisos o
 migraciones monetarias nuevas.
@@ -180,8 +195,12 @@ incluida conservación de precisión al editar, y las marcas de comprobantes
 UI-COMPROBANTES-01 al cargar/reconsultar. Después, confirmar el siguiente
 alcance antes de implementar.
 
-No iniciar automáticamente UI-008-B, Ventas persistente, Reportes, Usuarios/roles
-ni Configuración. Proveedores funcional permanece pausado. Registrar cualquier
+Esperar también revisión manual de QENTE-010. Su autorización adelanta únicamente
+las demostraciones de Usuarios/roles y Configuración, sin iniciar Reportes,
+Dashboard, consolidación general o integración operativa de esos módulos.
+
+No iniciar automáticamente UI-008-B, Ventas persistente, Reportes ni backend de
+Usuarios/roles o Configuración. Proveedores funcional permanece pausado. Registrar cualquier
 aceptación o corrección con evidencia en el informe correspondiente y actualizar
 este estado.
 

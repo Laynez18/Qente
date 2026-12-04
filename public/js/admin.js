@@ -11,6 +11,7 @@ import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
 import { cargarVentas } from './ventas.js?v=qente-009-fix-02';
 import { cargarUsuarios } from './usuarios.js?v=qente-010';
 import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-010';
+import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-011-012-a';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -140,7 +141,7 @@ const MODULO_POR_VISTA = {
   pedidos: 'ventas',
 };
 
-function navegarModulo(destino, vistaDashboard = 'resumen') {
+function navegarModulo(destino, vistaDashboard = 'resumen', contexto = null) {
   if (!Object.hasOwn(MODULOS, destino)) return;
   nav.querySelectorAll('[data-modulo]').forEach((boton) => {
     const activo = boton.dataset.modulo === destino;
@@ -162,17 +163,18 @@ function navegarModulo(destino, vistaDashboard = 'resumen') {
     VISTAS_DASHBOARD.forEach((vista) => {
       document.getElementById(`vista-${vista}`).classList.toggle('oculto', vista !== seleccion);
     });
-    if (seleccion === 'resumen') cargarResumen();
+    if (seleccion === 'resumen') cargarDashboard(contexto);
     else cargarMensajes();
   }
   if (destino === 'productos') cargarProductos();
-  if (destino === 'ventas') cargarVentas(cargarPedidos, vistaDashboard === 'pedidos' ? 'despacho' : null);
+  if (destino === 'ventas') cargarVentas(cargarPedidos, contexto?.apartado || (vistaDashboard === 'pedidos' ? 'despacho' : null));
   if (destino === 'inventario') cargarInventario();
   if (destino === 'recetas') cargarRecetas();
   if (destino === 'proveedores') cargarProveedores();
   if (destino === 'compras') cargarCompras();
   if (destino === 'usuarios') cargarUsuarios();
   if (destino === 'configuracion') cargarConfiguracionDemo();
+  if (destino === 'reportes') cargarReportes(contexto);
 }
 
 function navegarVista(destino) {
@@ -196,6 +198,11 @@ document.getElementById('inventario-proveedores')?.addEventListener('click', () 
 });
 document.getElementById('inventario-entradas').addEventListener('click', () => navegarModulo('compras'));
 document.getElementById('inventario-consultar-mermas').addEventListener('click', () => navegarModulo('reportes'));
+document.getElementById('inventario-costos').addEventListener('click', () => navegarModulo('reportes', 'resumen', { seccion: 'costos' }));
+document.addEventListener('qente:analitica-navegar', (evento) => {
+  const c = evento.detail;
+  if (c && ['reportes', 'inventario', 'compras', 'ventas'].includes(c.modulo)) navegarModulo(c.modulo, 'resumen', c);
+});
 document.addEventListener('qente:abrir-producto-receta', async (evento) => {
   navegarModulo('productos');
   try {
@@ -212,50 +219,6 @@ document.addEventListener('click', (evento) => {
 
   navegarVista(boton.dataset.ir);
 });
-
-// --------------------------------------------------------------- Resumen ---
-async function cargarResumen() {
-  try {
-    const resumen = await apiAdmin.resumen();
-
-    document.getElementById('stats').innerHTML = `
-      <div class="stat">
-        <div class="stat__valor">${resumen.productos}</div>
-        <div class="stat__etiqueta">Productos</div>
-      </div>
-      <div class="stat">
-        <div class="stat__valor">${resumen.disponibles}</div>
-        <div class="stat__etiqueta">Disponibles</div>
-      </div>
-      <div class="stat">
-        <div class="stat__valor">${resumen.pedidos}</div>
-        <div class="stat__etiqueta">Pedidos</div>
-      </div>
-      <div class="stat">
-        <div class="stat__valor">${resumen.pendientes}</div>
-        <div class="stat__etiqueta">Pendientes</div>
-      </div>
-      <div class="stat">
-        <div class="stat__valor">${formatoMoneda.format(resumen.ingresos)}</div>
-        <div class="stat__etiqueta">Ingresos</div>
-      </div>
-      <div class="stat">
-        <div class="stat__valor">${resumen.mensajes}</div>
-        <div class="stat__etiqueta">Mensajes</div>
-      </div>`;
-
-    // Pedidos recientes (máx. 5)
-    const pedidos = await apiAdmin.pedidos();
-    document.getElementById('pedidos-recientes').innerHTML = tablaPedidos(pedidos.slice(0, 5), false);
-  } catch (error) {
-    if (error.status === 401 || error.status === 403) {
-      mostrarLogin();
-      toast('Sesión expirada. Vuelve a entrar.', 'error');
-    } else {
-      toast(error.message, 'error');
-    }
-  }
-}
 
 // ------------------------------------------------------------- Productos ---
 const busquedaProductos = document.getElementById('productos-busqueda');

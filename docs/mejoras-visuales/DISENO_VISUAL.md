@@ -10,7 +10,29 @@ implementación y aceptación de cada módulo está en
 [ESTADO_PROYECTO.md](../ESTADO_PROYECTO.md); esta norma no autoriza por sí sola
 nuevas adaptaciones ni reanudar módulos pausados.
 
+**PRE-CLEAN / UI-AUD-001 (2026-12-03):** [auditoría de escala](QENTE-UI-AUD-001.md)
+con contraste Git de FIX-02 y propuesta centralizada para UI-FINAL. El propietario
+informa mejor densidad al80 % transversalmente; objetivo futuro al100 %, sin zoom
+ni rediseño. Escala candidata22/18/14/13/12px, precio16/total24: **propuesta por
+validar, no estándar aplicado**. Porcentajes orientativos, no reducción automática.
+Ningún CSS fue modificado por la auditoría; esperar autorización.
+
+Aclaración de vigencia: las secciones de base/valores extraídas en UI-001/002
+describen antecedentes, no toda la cascada actual. Ya existen tokens de espacio
+y múltiples consumidores q-ui (incluidos Ventas, demos y Analítica). Persisten
+adaptadores/valores literales; el mapa actual y sus límites están en UI-AUD-001.
+La acción Inventario → Historial de costos ya existe en011-A; el historial
+analítico íntegro continúa pendiente. No repetir la auditoría documental DOC-002-B.
+
 ## Principios operativos y analíticos aprobados — planificación futura
+
+**011-A / 012-A implementados localmente:** composición analítica compacta a
+100 %, indicadores homogéneos, filtros horizontales adaptables y navegación
+interna, sin zoom ni consolidación global. Gráficos SVG sobrios con tabla
+alternativa del mismo modelo/filas; alcance parcial y consultas actuales siempre
+declarados. Pendiente ≠ cero; ejes sin valores no simulan datos. Exportación
+deshabilitada hasta contar con resultados íntegros. Fuentes/validación:
+[Reportes](QENTE-011-A.md) y [Dashboard](QENTE-012-A.md).
 
 - Operación cotidiana compacta en Inventario, Productos, Proveedores, Compras,
   Recetas y Ventas; sin paneles estadísticos que correspondan a Reportes.

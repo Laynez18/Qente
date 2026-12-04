@@ -1,6 +1,6 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-009-FIX-02 implementado localmente**. Fuente de continuidad,
+Actualizado: **2026-12-03, PRE-CLEAN / QENTE-UI-AUD-001 documentado**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -29,7 +29,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 | Módulo | Estado vigente |
 |---|---|
-| Dashboard | Resumen y mensajes existentes; sin cambios recientes |
+| Dashboard | 012-A: base ejecutiva compartida, alertas/resúmenes operativos reales; integración económica y revisión manual pendientes; Mensajes conservado |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
 | Ventas | 009-FIX-02 local: POS tres etapas, Pedidos actuales tabulares y previsión de complementos; sin ventas/pagos persistentes; aceptación manual pendiente |
 | Inventario | QENTE-004-C consolidado localmente; UI-006 local; validación manual pendiente |
@@ -37,11 +37,39 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
 | Recetas | Composición existente + complementos por categoría funcionales en SQLite (009-FIX-02 local); migración operativa y validación manual pendientes |
 | Usuarios y roles | QENTE-010: frontend demostrativo local, estado en memoria; sin cuentas/permisos efectivos, aceptación manual pendiente |
-| Reportes | Contenedor pendiente; sin implementación |
+| Reportes | 011-A: diez secciones visuales, consultas GET parciales explícitas y tabla/gráfico compartidos; agregados/historial/exportación pendientes |
 | Configuración | QENTE-010: preferencias demostrativas por sección, solo en memoria; configuración real intacta, aceptación manual pendiente |
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-UI-AUD-001 / PRE-CLEAN:** diagnóstico estático tipográfico/dimensional
+  transversal y contraste FIX-02 mediante Git `a15e3ee → 79e388d`.
+  FIX-02 conserva muchos textos14px, reduce texto heredable/cifra de cobro,
+  aumenta presentación13→14 y varios paddings; no es una reducción global.
+  [Informe y continuidad](mejoras-visuales/QENTE-UI-AUD-001.md).
+  Propietario informa mejor distribución al80 % y problemas de escala en todo
+  el panel; no constituye aceptación de módulos. UI-FINAL solo propuesto:
+  tokens/núcleo existentes y shell, sin zoom ni rediseño; requiere autorización.
+  Solo Markdown en esta auditoría; sin tests/servidor/DB ni cambios visuales.
+  Git HEAD `79e388d`: FIX-02 y010 tienen commits locales, publicación no verificada.
+  Trabajo011-A/012-A previo sin commit conservado, detallado en el informe.
+  No quedan implementaciones en ejecución; próxima acción: revisión del
+  diagnóstico y autorización del siguiente alcance. `/clean` no ejecutado.
+
+- **QENTE-011-A / 012-A:** bases visuales de Reportes (diez secciones) y Dashboard
+  ejecutivo, frontend analítico compartido, SVG/tabla del mismo modelo, filtros,
+  períodos, comparación preparada, orden/paginación y exportaciones pendientes.
+  GET existentes: listados/detalle de Compras, catálogo de Inventario/costos
+  actuales, Productos/Proveedores; Dashboard reutiliza resúmenes/alertas reales
+  de Inventario y Compras. Alcance de página/estado actual explícito, sin inventar
+  agregados ni historial. Ventas/cobros/rentabilidad/caja y series históricas:
+  integración pendiente, no cifras cero. Inventario solo suma acceso a Costos.
+  [011-A](mejoras-visuales/QENTE-011-A.md) /
+  [012-A](mejoras-visuales/QENTE-012-A.md). Git limpio al inicio; cambios locales
+  sin backend/DB/commits/publicación. Solo comprobaciones estáticas básicas,
+  sin UI automatizada ni consultas operativas. Próxima acción: validación manual;
+  no ejecutar 011-B/011-C/012-B ni consolidación visual general automáticamente.
 
 - **QENTE-009-FIX-02:** POS Pedido/Confirmación/Registro con indicador circular,
   escala local homogénea y mesa acotada/alineada. Pedidos actuales con tabla,
@@ -140,6 +168,9 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | UI-005/UI-006/UI-007 | Validación visual/funcional y aceptación | Informes visuales |
 | QENTE-009-A + FIX-01 | POS amplio, presentaciones/cantidades, memoria/foco/scroll/móvil, despacho/pago separados, Caja e historial | Informe 009-A-FIX-01 |
 | QENTE-010 | Usuarios/roles/permisos y Configuración demostrativos: datos, filtros, estados, guardado/cancelación, navegación y móvil | Informe QENTE-010 |
+| QENTE-009-FIX-02 | Etapas/escala POS, Pedidos actuales y complementos persistentes/previsión | Informe FIX-02; técnica aislada previa, no aceptación |
+| QENTE-011-A/012-A | Bases analíticas, alcance de consultas, tabla/gráfico, accesos y adaptabilidad | Informes visuales; técnica estática, sin validar cifras en DB |
+| QENTE-UI-AUD-001 | Revisar diagnóstico, escala candidata y siguiente alcance; UI-FINAL no iniciado | Auditoría estática; percepción80 % informada por propietario |
 | Proveedores | Validación de 007, FIX-01, FIX-02 y artículos relacionados | Informe 007 |
 | Entregas anteriores | Aceptación integral no registrada | Matriz histórica |
 
@@ -167,7 +198,9 @@ No se declara aceptación de ninguna intervención sin confirmación del propiet
 - **QENTE-UI-008-B:** borradores persistentes en SQLite; no iniciado.
 - **Minimapa de Proveedores** y enlace superior a Google Maps; mejora futura,
   sin datos, proveedor ni alcance técnico acordados.
-- **Ventas persistente:** no autorizada; 009-A es solo diseño visual.
+- **Ventas/POS persistente moderno:** pendiente de alcance autorizado. Existen
+  pedidos/items y endpoints legados (POST público condicionado a configuración,
+  consulta y estados), pero no equivalen a registro POS/pagos/costos históricos.
 - Ventas §9.4: momento de consumo/reserva, cancelaciones/devoluciones, mermas
   vinculadas, perfiles de complementos, cantidades preliminares, apertura
   semiautomática, sesiones/cierres y diseño de costos históricos por venta.
@@ -193,6 +226,14 @@ migraciones monetarias nuevas.
 
 ## 8. Próxima acción
 
+**PRE-CLEAN:** continuidad preparada en [UI-AUD-001](mejoras-visuales/QENTE-UI-AUD-001.md).
+Esperar revisión/autorización del propietario. Prioridad recomendada: validar
+Compras y entregas recientes y acordar persistencia comercial/cobros/caja,
+costos históricos y consumo antes de declarar MVP completo. Después integrar
+011-B/011-C/012-B según fuentes. UI-FINAL es consolidación pendiente, no sustituye
+esas funciones ni cambia el orden aprobado por sí sola. No ejecutar `/clean`
+ni reanudar pendientes automáticamente.
+
 **Orden de desarrollo aprobado tras finalizar la validación de Compras:**
 1. Ventas.
 2. Usuarios y roles.
@@ -203,7 +244,9 @@ migraciones monetarias nuevas.
 
 No iniciar automáticamente. Responsabilidades analíticas y futuros costos
 históricos de ventas: REGLAS_NEGOCIO §10; visualización: DISENO_VISUAL.
-Planificación registrada, no implementación de Reportes/Dashboard/historiales.
+011-A/012-A adelantan únicamente las bases visuales de Reportes/Dashboard y
+lecturas sencillas existentes; no implementan servicios analíticos ni historiales.
+Próxima acción concreta: propietario valida estas bases según sus informes.
 
 Esperar la **validación manual de Ventas/Recetas 009-FIX-02**; no avanzar a integración
 persistente de Ventas/Caja ni consumo de complementos. También permanece pendiente la
@@ -213,11 +256,11 @@ incluida conservación de precisión al editar, y las marcas de comprobantes
 UI-COMPROBANTES-01 al cargar/reconsultar. Después, confirmar el siguiente
 alcance antes de implementar.
 
-Esperar también revisión manual de QENTE-010. Su autorización adelanta únicamente
-las demostraciones de Usuarios/roles y Configuración, sin iniciar Reportes,
-Dashboard, consolidación general o integración operativa de esos módulos.
+Esperar también revisión manual de QENTE-010. Usuarios/roles y Configuración
+siguen demostrativos; 011-A/012-A no autorizan su integración operativa ni
+la consolidación visual general.
 
-No iniciar automáticamente UI-008-B, Ventas persistente, Reportes ni backend de
+No iniciar automáticamente UI-008-B, Ventas persistente, 011-B/011-C/012-B ni backend de
 Usuarios/roles o Configuración. Proveedores funcional permanece pausado. Registrar cualquier
 aceptación o corrección con evidencia en el informe correspondiente y actualizar
 este estado.

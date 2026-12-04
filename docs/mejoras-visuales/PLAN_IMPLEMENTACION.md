@@ -1,6 +1,29 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, QENTE-009-FIX-02
+## Continuidad vigente — 2026-12-03, PRE-CLEAN / QENTE-UI-AUD-001
+
+[Auditoría estática y continuidad](QENTE-UI-AUD-001.md) terminadas, solo
+documentación. FIX-02 no redujo toda la escala: conservación14px, algunos aumentos
+y cifra de cobro reducida; comparación Git registrada. Preferencia manual80 %
+transversal y propuesta UI-FINAL centralizada, **sin implementación/autorización**.
+No consolidar por porcentajes automáticos ni afectar vitrina.
+
+Git HEAD79e388d contiene009-FIX-02;010 está en su padre.011-A/012-A siguen locales
+sin commit; conservar sus archivos. Publicación no comprobada. Próxima acción:
+propietario revisa diagnóstico y autoriza alcance; mantener como prioridades las
+funciones MVP pendientes y su validación. No ejecutar FINAL,011-B/011-C/012-B ni
+`/clean` automáticamente. Recuperación mínima y archivos pendientes en el informe.
+
+## Última implementación — QENTE-011-A + QENTE-012-A
+
+[Reportes 011-A](QENTE-011-A.md) y [Dashboard 012-A](QENTE-012-A.md) implementados
+localmente con base analítica compartida y lecturas GET existentes de alcance
+explícito. Sin backend analítico, datos inventados ni exportaciones definitivas.
+Comprobaciones estáticas básicas; validación manual y aceptación pendientes.
+011-B abastecimiento, 011-C comercial y 012-B integración ejecutiva **no ejecutados**;
+dependencias/fuentes registradas en los informes. Próxima acción: revisión manual.
+
+## Antecedente — QENTE-009-FIX-02
 
 [009-FIX-02](../implementaciones/QENTE-009-FIX-02.md) implementado localmente:
 POS de tres etapas, escala compacta homogénea/mesa alineada, tabla de Pedidos

@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/css/proveedores.css?v=qente-007-fix-02">
   <link rel="stylesheet" href="/css/compras.css?v=qente-ui-008-a">
   <link rel="stylesheet" href="/css/ventas.css?v=qente-009-fix-02">
+  <link rel="stylesheet" href="/css/analitica.css?v=qente-011-012-a">
   <link rel="stylesheet" href="/css/admin-demo.css?v=qente-010">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
@@ -183,7 +184,6 @@
 
         <div id="modulo-dashboard" data-admin-modulo>
           <div class="admin-tools">
-            <p>Herramientas existentes</p>
             <nav class="admin-tools-nav" id="admin-herramientas" aria-label="Herramientas del dashboard">
               <button type="button" class="activo" data-vista="resumen" aria-pressed="true">Resumen</button>
               <button type="button" data-vista="mensajes" aria-pressed="false">Mensajes</button>
@@ -192,15 +192,7 @@
 
         <!-- ---------------------------------------------------- Resumen -->
         <section id="vista-resumen">
-          <div class="stat-grid" id="stats"></div>
-
-          <div class="panel">
-            <div class="panel__header">
-              <h2>Pedidos recientes</h2>
-              <button class="btn btn--secundario btn--sm" data-ir="pedidos">Ver todos</button>
-            </div>
-            <div class="panel__body" id="pedidos-recientes"></div>
-          </div>
+          <div id="dashboard-analitico" class="analitica q-ui"></div>
         </section>
 
         <!-- Mensajes: acceso existente conservado dentro de Dashboard. -->
@@ -427,6 +419,7 @@
                   <button type="button" id="inventario-merma"><span aria-hidden="true">!</span><span>Registrar merma<small>Descontar una pérdida justificada</small></span></button>
                   <button type="button" id="inventario-ajuste"><span aria-hidden="true">±</span><span>Ajustar existencias<small>Corregir una diferencia con motivo</small></span></button>
                   <button type="button" id="inventario-historial"><span aria-hidden="true">↕</span><span>Historial de movimientos<small>Consultar el Kardex, sin editarlo</small></span></button>
+                  <button type="button" id="inventario-costos"><span aria-hidden="true">↗</span><span>Historial de costos<small>Consultar en Reportes</small></span></button>
                   <button type="button" id="inventario-consultar-mermas"><span aria-hidden="true">⌕</span><span>Consultar mermas<small>Reportes · análisis pendiente</small></span></button>
                   <button type="button" id="inventario-proveedores">
                     <svg class="admin-icon" aria-hidden="true"><use href="#icon-proveedores"></use></svg>
@@ -548,11 +541,7 @@
           </div>
         </section>
         <section id="modulo-usuarios" class="admin-demo q-ui oculto" data-admin-modulo aria-label="Usuarios y roles"></section>
-        <section id="modulo-reportes" class="admin-placeholder oculto" data-admin-modulo aria-label="Reportes">
-          <h2>Reportes</h2>
-          <p>Consulta ventas, compras, inventario, costos, caja, rentabilidad y pérdidas.</p>
-          <p>Módulo pendiente de desarrollo.</p>
-        </section>
+        <section id="modulo-reportes" class="analitica q-ui oculto" data-admin-modulo aria-label="Reportes"></section>
         <section id="modulo-configuracion" class="admin-demo q-ui oculto" data-admin-modulo aria-label="Configuración"></section>
       </main>
     </div>
@@ -750,6 +739,6 @@
   </div>
   <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
   <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
-  <script type="module" src="/js/admin.js?v=qente-009-fix-02"></script>
+  <script type="module" src="/js/admin.js?v=qente-011-012-a"></script>
 </body>
 </html>

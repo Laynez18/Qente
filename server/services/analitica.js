@@ -18,12 +18,12 @@ function filtros(q) {
   const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const desde=fecha(q.desde||`${hoy.slice(0,7)}-01`),hasta=fecha(q.hasta||hoy);
   if(desde>hasta)fallo('Rango de fechas inválido.');
-  if(!['hora','dia','semana','mes','ano'].includes(q.grupo||'dia'))fallo('Agrupación inválida.');
+  if(!['hora','dia','semana','mes','trimestre','ano'].includes(q.grupo||'dia'))fallo('Agrupación inválida.');
   if(typeof(q.q??'')!=='string'||(q.q??'').length>150)fallo('Búsqueda inválida.');
   if(q.modalidad&&!['mesa','llevar'].includes(q.modalidad))fallo('Modalidad inválida.');
   if(q.metodo&&!['Efectivo','Yape','Plin','Tarjeta'].includes(q.metodo))fallo('Método inválido.');
   if(q.tipo&&!['stock_inicial','saldo_apertura','entrada','salida','ajuste_positivo','ajuste_negativo','merma'].includes(q.tipo))fallo('Tipo de movimiento inválido.');
-  for(const k of ['categoria_id','insumo_id'])if(q[k]&&!/^[1-9]\d*$/.test(String(q[k])))fallo('Identificador de filtro inválido.');
+  for(const k of ['categoria_id','insumo_id','producto_id','presentacion_id'])if(q[k]&&!/^[1-9]\d*$/.test(String(q[k])))fallo('Identificador de filtro inválido.');
   return {...q,desde,hasta,grupo:q.grupo||'dia',q:(q.q||'').trim().toLocaleLowerCase('es-PE')};
 }
 function diaLima(v) {
@@ -32,11 +32,19 @@ function diaLima(v) {
   const s=String(v),n=/^\d{4}-\d{2}-\d{2} /.test(s)?s.replace(' ','T')+'Z':s;
   const d=new Date(n);return Number.isFinite(+d)?new Date(+d-5*3600000).toISOString().slice(0,10):'';
 }
+function partesLima(v) {
+  if(!v)return null;
+  const s=String(v),n=/^\d{4}-\d{2}-\d{2} /.test(s)?s.replace(' ','T')+'Z':s;
+  const d=new Date(n);if(!Number.isFinite(+d))return null;
+  const local=new Date(+d-5*3600000);
+  return {dia:(local.getUTCDay()+6)%7,hora:local.getUTCHours(),fecha:local.toISOString().slice(0,10)};
+}
 function periodo(v,f,comercial=false) {const d=comercial?v:diaLima(v);return d>=f.desde&&d<=f.hasta;}
 function grupo(v,f,comercial=false) {
   let d=comercial?v:diaLima(v);
   if(f.grupo==='hora')return comercial?`${d} (sin hora)`:new Date(new Date(/^\d{4}-\d{2}-\d{2} /.test(v)?v.replace(' ','T')+'Z':v).getTime()-5*3600000).toISOString().slice(0,13);
   if(f.grupo==='mes')return d.slice(0,7);
+  if(f.grupo==='trimestre')return `${d.slice(0,4)}-T${Math.floor((Number(d.slice(5,7))-1)/3)+1}`;
   if(f.grupo==='ano')return d.slice(0,4);
   if(f.grupo==='semana') {const n=new Date(d+'T00:00:00Z');n.setUTCDate(n.getUTCDate()-(n.getUTCDay()+6)%7);d=n.toISOString().slice(0,10);}
   return d;
@@ -57,6 +65,37 @@ function agrupar(filas,clave,campos) {
 function crearServicioAnalitica(db) {
   const recetas=crearServicioRecetas(db),complementos=crearServicioComplementos(db);
   const todos=(tabla)=>db.prepare(`SELECT * FROM ${tabla}`).all(); // Solo constantes internas.
+  // Una sola lectura de ventas reconocidas por período. Los costos provienen de
+  // los consumos históricos capturados al entregar; nunca del CPP actual.
+  function datosVentas(f,{costos=true}={}) {
+    const pedidos=todos('ventas_pedidos'),lineas=todos('ventas_lineas');
+    const componentes=costos?db.prepare(`SELECT c.*,v.costo_total,v.costo_unitario FROM ventas_composicion c LEFT JOIN ventas_consumos v ON v.composicion_id=c.id`).all():[];
+    const coincide=(p)=>!f.q||String(p.codigo??'').toLocaleLowerCase('es-PE').includes(f.q)||
+      String(p.usuario??'').toLocaleLowerCase('es-PE').includes(f.q)||
+      lineas.some((l)=>l.pedido_id===p.id&&[l.producto,l.presentacion].some((v)=>String(v??'').toLocaleLowerCase('es-PE').includes(f.q)));
+    const reconocidas=pedidos.filter((p)=>p.entrega==='entregado'&&p.pago==='pagado'&&p.finalizado_en&&
+      periodo(p.finalizado_en,f)&&coincide(p)&&(!f.modalidad||p.modalidad===f.modalidad));
+    const ids=new Set(reconocidas.map((p)=>p.id)),porPedido=new Map(reconocidas.map((p)=>[p.id,p])),porLinea=new Map();
+    for(const c of componentes) {
+      if(!porLinea.has(c.linea_id))porLinea.set(c.linea_id,[]);
+      porLinea.get(c.linea_id).push(c);
+    }
+    const vendidas=lineas.filter((l)=>ids.has(l.pedido_id)).map((l)=>{
+      const cs=porLinea.get(l.id)||[],costo=cs.length?conocido(cs,'costo_total'):null;
+      const venta=l.subtotal_centimos/100;
+      return {...l,venta,costo,ganancia:costo===null?null:venta-costo,finalizado_en:porPedido.get(l.pedido_id).finalizado_en,
+        preparacion:conocido(cs.filter((c)=>c.origen==='preparacion'),'costo_total'),
+        directo:conocido(cs.filter((c)=>c.origen==='venta_directa'),'costo_total'),
+        complemento:conocido(cs.filter((c)=>c.origen==='complemento'),'costo_total')};
+    });
+    return {pedidos,lineas,componentes,reconocidas,vendidas};
+  }
+  function totales(series) {
+    const suma=(k)=>series.length&&series.every((r)=>r[k]!==null&&Number.isFinite(r[k]))?series.reduce((n,r)=>n+r[k],0):null;
+    const venta=suma('venta'),costo=suma('costo'),ganancia=suma('ganancia'),cantidad=suma('cantidad');
+    return {venta,costo,ganancia,cantidad,margen:ganancia===null||!venta?null:ganancia/venta*100,
+      ticket:cantidad?venta/cantidad:null};
+  }
   function consultar(seccion,q={}) {
     const f=filtros(q),metricas={},modelos=[],notas=[],extras={};
     const metrica=(nombre,valor,tipo='numero',alcance='Todos los registros filtrados.')=>{metricas[nombre]={valor,tipo,alcance};};
@@ -195,20 +234,8 @@ function crearServicioAnalitica(db) {
             [['Suficiente',stock.indicadores.en_stock],['Bajo',stock.indicadores.stock_bajo],['Agotado',stock.indicadores.sin_stock]].map(([estado,articulos])=>({estado,articulos})),'estado','articulos','Misma fuente operativa de Inventario; no suma unidades físicas.');
         }
       } else {
-        const pedidos=todos('ventas_pedidos'),lineas=todos('ventas_lineas');
-        const componentes=db.prepare(`SELECT c.*,v.costo_total,v.costo_unitario FROM ventas_composicion c LEFT JOIN ventas_consumos v ON v.composicion_id=c.id`).all();
+        const {pedidos,lineas,componentes,reconocidas,vendidas}=datosVentas(f);
         const coincide=(p)=>buscar(p,['codigo','usuario'])||(!f.q?true:lineas.some((l)=>l.pedido_id===p.id&&buscar(l,['producto','presentacion'])));
-        const reconocidas=pedidos.filter((p)=>p.entrega==='entregado'&&p.pago==='pagado'&&p.finalizado_en&&periodo(p.finalizado_en,f)&&coincide(p)&&(!f.modalidad||p.modalidad===f.modalidad));
-        const ids=new Set(reconocidas.map((p)=>p.id));
-        const vendidas=lineas.filter((l)=>ids.has(l.pedido_id)).map((l)=>{
-          const cs=componentes.filter((c)=>c.linea_id===l.id),costo=cs.length?conocido(cs,'costo_total'):null;
-          const venta=l.subtotal_centimos/100;
-          return {...l,venta,costo,ganancia:costo===null?null:venta-costo,
-            preparacion:conocido(cs.filter((c)=>c.origen==='preparacion'),'costo_total'),
-            directo:conocido(cs.filter((c)=>c.origen==='venta_directa'),'costo_total'),
-            complemento:conocido(cs.filter((c)=>c.origen==='complemento'),'costo_total'),
-            finalizado_en:reconocidas.find((p)=>p.id===l.pedido_id).finalizado_en};
-        });
         const total=suma(vendidas,'venta'),costo=conocido(vendidas,'costo'),ganancia=costo===null?null:total-costo;
         if(seccion==='ventas') {
           extras.registros_fuente=reconocidas.length;
@@ -281,9 +308,191 @@ function crearServicioAnalitica(db) {
       fuente:'Servicios analíticos compartidos · datos persistentes reales.',notas,
       generado_en:new Date().toISOString(),zona_horaria:'America/Lima'};
   }
+  // Paneles del Dashboard ejecutivo. Cada uno se consulta por separado para que
+  // sus controles no alteren las demás gráficas y reutiliza la misma autoridad
+  // analítica: ventas finalizadas, costos históricos y estados operativos.
+  function seriesEconomia(f) {
+    const {vendidas}=datosVentas(f);
+    const series=agrupar(vendidas,(r)=>grupo(r.finalizado_en,f),['cantidad','venta','costo','ganancia'])
+      .map((r)=>({...r,margen:r.ganancia===null||r.venta===0?null:r.ganancia/r.venta*100,
+        ticket:r.cantidad?r.venta/r.cantidad:null}));
+    return {series,metricas:totales(series)};
+  }
+  const paneles={
+    economia(f) { return seriesEconomia(f); },
+    producto(f) {
+      const catalogo=db.prepare(`SELECT pp.id presentacion_id,pp.nombre presentacion,pp.producto_id,
+        p.nombre producto,p.categoria FROM presentaciones_producto pp JOIN productos p ON p.id=pp.producto_id
+        WHERE pp.estado=1 AND p.estado=1 ORDER BY p.nombre,pp.nombre`).all();
+      const {vendidas}=datosVentas(f);
+      let productoId=Number(f.producto_id)||null,presentacionId=Number(f.presentacion_id)||null;
+      if(presentacionId) {
+        const pp=catalogo.find((r)=>r.presentacion_id===presentacionId);
+        if(!pp)fallo('Presentación comercial no disponible.',{},404);
+        productoId=pp.producto_id;
+      }
+      if(!productoId) {
+        const conteo=new Map();
+        for(const l of vendidas)conteo.set(l.producto_id,(conteo.get(l.producto_id)||0)+l.cantidad);
+        productoId=[...conteo.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]??catalogo[0]?.producto_id??null;
+      }
+      if(productoId&&!catalogo.some((r)=>r.producto_id===productoId))fallo('Producto comercial no disponible.',{},404);
+      const filtradas=vendidas.filter((l)=>l.producto_id===productoId&&(!presentacionId||l.presentacion_id===presentacionId));
+      const series=agrupar(filtradas,(r)=>grupo(r.finalizado_en,f),['cantidad','venta','costo','ganancia'])
+        .map((r)=>({...r,precio:r.cantidad?r.venta/r.cantidad:null,
+          costo_unitario:r.cantidad&&r.costo!==null?r.costo/r.cantidad:null,
+          margen:r.ganancia===null||r.venta===0?null:r.ganancia/r.venta*100}));
+      const t=totales(series);
+      return {series,catalogo,seleccion:{producto_id:productoId,presentacion_id:presentacionId,
+        producto:catalogo.find((r)=>r.producto_id===productoId)?.producto??'Sin producto',
+        presentacion:presentacionId?catalogo.find((r)=>r.presentacion_id===presentacionId)?.presentacion??'':''},
+        metricas:{...t,precio:t.cantidad?t.venta/t.cantidad:null,costo_unitario:t.cantidad&&t.costo!==null?t.costo/t.cantidad:null}};
+    },
+    ranking(f) {
+      const dimension=f.dimension==='presentacion'?'presentacion':'producto';
+      const metrica=['unidades','ingresos','ganancia','margen'].includes(f.metrica)?f.metrica:'unidades';
+      const {vendidas}=datosVentas(f);
+      const series=agrupar(vendidas,(r)=>dimension==='producto'?r.producto:`${r.producto} / ${r.presentacion}`,
+        ['cantidad','venta','costo','ganancia'])
+        .map((r)=>({...r,margen:r.ganancia===null||r.venta===0?null:r.ganancia/r.venta*100}));
+      const val=(r)=>metrica==='unidades'?r.cantidad:metrica==='ingresos'?r.venta:metrica==='ganancia'?r.ganancia:r.margen;
+      series.sort((a,b)=>(val(b)??-Infinity)-(val(a)??-Infinity));
+      return {series:series.slice(0,12),total:series.length,metrica,dimension,metricas:totales(series)};
+    },
+    demanda(f) {
+      const metrica=f.metrica==='ventas'?'ventas':'unidades';
+      const {vendidas}=datosVentas(f,{costos:false});
+      const filas=Array.from({length:7},(_,dia)=>({dia,valores:Array.from({length:24},()=>({unidades:0,ventas:0}))}));
+      let unidades=0,ventas=0;
+      for(const l of vendidas) {
+        const p=partesLima(l.finalizado_en);if(!p)continue;
+        filas[p.dia].valores[p.hora].unidades+=l.cantidad;
+        filas[p.dia].valores[p.hora].ventas+=l.venta;
+        unidades+=l.cantidad;ventas+=l.venta;
+      }
+      const max=Math.max(0,...filas.flatMap((fila)=>fila.valores.map((v)=>v[metrica])));
+      return {filas,metrica,max,metricas:{unidades,ventas,operaciones:vendidas.length},
+        dias:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']};
+    },
+    pagos(f) {
+      const ms=todos('caja_movimientos').filter((r)=>periodo(r.creado_en,f));
+      const operaciones=(metodo,tipo)=>ms.filter((r)=>r.metodo===metodo&&r.tipo===tipo);
+      const dinero=(filas)=>filas.reduce((n,r)=>n+r.importe_centimos,0)/100;
+      const series=['Efectivo','Yape','Plin','Tarjeta'].map((metodo)=>{
+        const cobros=dinero(operaciones(metodo,'cobro')),devoluciones=dinero(operaciones(metodo,'devolucion'));
+        return {grupo:metodo,cobros,devoluciones,neto:cobros-devoluciones,operaciones:operaciones(metodo,'cobro').length};
+      });
+      const cobros=series.reduce((n,r)=>n+r.cobros,0),devoluciones=series.reduce((n,r)=>n+r.devoluciones,0);
+      return {series,metrica:'neto',metricas:{cobros,devoluciones,neto:cobros-devoluciones}};
+    },
+    categorias(f) {
+      const {vendidas}=datosVentas(f);
+      const series=agrupar(vendidas,(r)=>r.categoria||'Sin categoría',['cantidad','venta','costo','ganancia'])
+        .map((r)=>({...r,margen:r.ganancia===null||r.venta===0?null:r.ganancia/r.venta*100}))
+        .sort((a,b)=>b.venta-a.venta);
+      return {series,metrica:'venta',metricas:totales(series)};
+    },
+    abastecimiento(f) {
+      const catalogo=db.prepare(`SELECT i.id,i.nombre,u.abreviatura unidad FROM insumos i
+        JOIN unidades_medida u ON u.id=i.unidad_medida_id WHERE i.estado=1 ORDER BY i.nombre`).all();
+      const insumoId=Number(f.insumo_id)||catalogo[0]?.id||null;
+      const metrica=['importe','costo_base','cantidad_base'].includes(f.metrica)?f.metrica:'importe';
+      const compras=todos('compras').filter((c)=>c.estado!=='cancelada'&&periodo(c.fecha,f,true));
+      const porId=new Map(compras.map((c)=>[c.id,c])),mapa=new Map(),usadas=new Set();
+      for(const l of todos('compra_lineas')) {
+        if(!porId.has(l.compra_id)||(insumoId&&l.insumo_id!==insumoId))continue;
+        const k=grupo(porId.get(l.compra_id).fecha,f,true);
+        if(!mapa.has(k))mapa.set(k,{grupo:k,importe:0,cantidad_base:0,compras:new Set()});
+        const t=mapa.get(k);t.importe+=l.subtotal_centimos/100;t.cantidad_base+=l.cantidad_base;t.compras.add(l.compra_id);usadas.add(l.compra_id);
+      }
+      const series=[...mapa.values()].map((t)=>({grupo:t.grupo,importe:t.importe,cantidad_base:t.cantidad_base,
+        costo_base:t.cantidad_base?t.importe/t.cantidad_base:null,compras:t.compras.size}))
+        .sort((a,b)=>String(a.grupo).localeCompare(String(b.grupo),'es'));
+      const importe=series.reduce((n,r)=>n+r.importe,0),cantidad_base=series.reduce((n,r)=>n+r.cantidad_base,0);
+      const seleccion=catalogo.find((r)=>r.id===insumoId);
+      return {series,catalogo,metrica,seleccion:{insumo_id:insumoId,insumo:seleccion?.nombre??'Sin insumo',unidad:seleccion?.unidad??''},
+        metricas:{importe,cantidad_base,costo_base:cantidad_base?importe/cantidad_base:null,compras:usadas.size}};
+    },
+    operacion() {
+      const stock=resumenStock(db),compras=require('./compras').crearServicioCompras(db).resumen(),
+        pedidos=require('./ventas').crearServicioVentas(db).resumen(),caja=require('./caja').crearServicioCaja(db).activa();
+      const hoy=diaLima(new Date().toISOString()),desde7=new Date(Date.parse(hoy)-6*DIA).toISOString().slice(0,10);
+      const movimientos=todos('caja_movimientos'),insumos=todos('insumos').filter((i)=>i.estado);
+      const cobrosHoy=movimientos.filter((r)=>r.tipo==='cobro'&&diaLima(r.creado_en)===hoy).reduce((n,r)=>n+r.importe_centimos,0)/100;
+      const sesiones7=todos('caja_sesiones').filter((r)=>r.cerrado_en&&periodo(r.cerrado_en,{desde:desde7,hasta:hoy}));
+      const diferencias7=sesiones7.reduce((n,r)=>n+(r.diferencia_centimos??0),0)/100;
+      const valorInventario=insumos.every((i)=>i.costo_unitario!==null)?insumos.reduce((n,i)=>n+i.stock_actual*i.costo_unitario,0):null;
+      const devoluciones=db.prepare("SELECT count(*) n FROM ventas_pedidos WHERE entrega='cancelado' AND pago='devolucion_pendiente'").get().n;
+      const mermas7=db.prepare(`SELECT count(*) n FROM movimientos_inventario WHERE tipo='merma' AND substr(creado_en,1,10)>=?`).get(desde7).n;
+      const grupos=[
+        {clave:'caja',titulo:'Caja',estado:caja?'Abierta':'Sin sesión',tono:caja?'exito':'neutral',
+          datos:[{etiqueta:'Saldo esperado',valor:caja?caja.esperado_actual_centimos/100:null,tipo:'moneda'},
+            {etiqueta:'Cobros de hoy',valor:cobrosHoy,tipo:'moneda'},{etiqueta:'Diferencias 7 días',valor:diferencias7,tipo:'moneda'}],
+          destino:{modulo:'reportes',seccion:'caja'},accion:'Abrir Caja'},
+        {clave:'inventario',titulo:'Inventario',estado:stock.indicadores.sin_stock?'Atención':'Estable',
+          tono:stock.indicadores.sin_stock?'error':stock.indicadores.stock_bajo?'advertencia':'exito',
+          datos:[{etiqueta:'Valor de existencias',valor:valorInventario,tipo:'moneda'},
+            {etiqueta:'Stock bajo',valor:stock.indicadores.stock_bajo,tipo:'numero'},{etiqueta:'Agotados',valor:stock.indicadores.sin_stock,tipo:'numero'}],
+          destino:{modulo:'inventario'},accion:'Ver Inventario'},
+        {clave:'pedidos',titulo:'Pedidos',estado:pedidos.por_entregar||pedidos.por_cobrar?'Pendientes':'Al día',
+          tono:pedidos.por_entregar||pedidos.por_cobrar?'advertencia':'exito',
+          datos:[{etiqueta:'Pedidos actuales',valor:pedidos.actuales,tipo:'numero'},
+            {etiqueta:'Por entregar',valor:pedidos.por_entregar,tipo:'numero'},{etiqueta:'Por cobrar',valor:pedidos.por_cobrar,tipo:'numero'}],
+          destino:{modulo:'ventas',apartado:'despacho'},accion:'Ver Pedidos'},
+      ];
+      const alertas=[];
+      for(const a of stock.alertas)alertas.push({tono:a.estado_stock==='sin_stock'?'error':'advertencia',
+        titulo:a.nombre,detalle:`${a.estado_stock==='sin_stock'?'Agotado':'Stock bajo'} · ${a.stock_actual} ${a.unidad_abreviatura}`,
+        accion:'Inventario',destino:{modulo:'inventario'}});
+      if(compras.pendientes)alertas.push({tono:'advertencia',titulo:'Compras pendientes',
+        detalle:`${compras.pendientes} compra(s) · ${compras.lineas_pendientes} línea(s) por recibir`,
+        accion:'Compras',destino:{modulo:'compras'}});
+      if(pedidos.por_entregar)alertas.push({tono:'advertencia',titulo:'Pedidos por entregar',
+        detalle:`${pedidos.por_entregar} pedido(s) esperan entrega`,accion:'Pedidos',destino:{modulo:'ventas',apartado:'despacho'}});
+      if(pedidos.por_cobrar)alertas.push({tono:'advertencia',titulo:'Pedidos por cobrar',
+        detalle:`${pedidos.por_cobrar} pedido(s) pendientes de cobro`,accion:'Caja',destino:{modulo:'reportes',seccion:'caja'}});
+      if(devoluciones)alertas.push({tono:'error',titulo:'Devoluciones pendientes',
+        detalle:`${devoluciones} operación(es) requieren atención`,accion:'Ventas',destino:{modulo:'ventas',apartado:'despacho'}});
+      if(mermas7)alertas.push({tono:'info',titulo:'Mermas recientes',
+        detalle:`${mermas7} merma(s) en los últimos siete días`,accion:'Reporte',destino:{modulo:'reportes',seccion:'mermas'}});
+      if(caja)alertas.push({tono:'info',titulo:'Sesión de caja abierta',
+        detalle:'La operación puede registrar cobros',accion:'Caja',destino:{modulo:'reportes',seccion:'caja'}});
+      return {grupos,alertas,metricas:{valor_inventario:valorInventario,stock_bajo:stock.indicadores.stock_bajo,
+        agotados:stock.indicadores.sin_stock,compras_pendientes:compras.pendientes,
+        pedidos_por_entregar:pedidos.por_entregar,pedidos_por_cobrar:pedidos.por_cobrar,
+        cobros_hoy:cobrosHoy,diferencias_7d:diferencias7,mermas_7d:mermas7}};
+    },
+  };
+  function consultarPanel(panel,q={}) {
+    if(!Object.hasOwn(paneles,panel))fallo('Panel de dashboard no disponible.',{},404);
+    const f=filtros(q),r=paneles[panel](f);
+    if(panel!=='operacion'&&(q.comparar===true||q.comparar==='true')) {
+      const a=Date.parse(f.desde),dias=Math.round((Date.parse(f.hasta)-a)/DIA)+1;
+      const anterior={...f,comparar:'false',desde:new Date(a-dias*DIA).toISOString().slice(0,10),hasta:new Date(a-DIA).toISOString().slice(0,10)};
+      if(panel==='producto'&&r.seleccion) {
+        anterior.producto_id=r.seleccion.producto_id;
+        if(r.seleccion.presentacion_id)anterior.presentacion_id=r.seleccion.presentacion_id;
+        else delete anterior.presentacion_id;
+      }
+      if(panel==='abastecimiento'&&r.seleccion)anterior.insumo_id=r.seleccion.insumo_id;
+      const prev=paneles[panel](anterior),variaciones={};
+      for(const [k,v] of Object.entries(r.metricas||{}))if(typeof v==='number'&&typeof prev.metricas?.[k]==='number')
+        variaciones[k]=prev.metricas[k]===0?null:(v-prev.metricas[k])/Math.abs(prev.metricas[k])*100;
+      r.comparacion={rango:{desde:anterior.desde,hasta:anterior.hasta},metricas:prev.metricas||{},
+        series:prev.series||[],filas:prev.filas||[],variaciones};
+    }
+    const filas=r.series||r.filas||[];
+    return {panel,filtros:f,...r,estado_datos:panel==='operacion'?'disponible':filas.length?'disponible':'sin_registros',
+      fuente:'Servicios analíticos compartidos · datos persistentes reales.',
+      generado_en:new Date().toISOString(),zona_horaria:'America/Lima'};
+  }
   return {consultar:(seccion,q={})=>{
     db.exec('BEGIN');
     try {const r=consultar(seccion,q);db.exec('COMMIT');return r;}
+    catch(error){db.exec('ROLLBACK');throw error;}
+  },consultarPanel:(panel,q={})=>{
+    db.exec('BEGIN');
+    try {const r=consultarPanel(panel,q);db.exec('COMMIT');return r;}
     catch(error){db.exec('ROLLBACK');throw error;}
   }};
 }

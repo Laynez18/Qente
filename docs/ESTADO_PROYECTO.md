@@ -1,12 +1,30 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-UI-FINAL-01 local; aceptación visual pendiente**. Fuente de continuidad,
+Actualizado: **2026-12-04, QENTE-UI-DASHBOARD implementado localmente; QENTE-DATA-001 verificado en base demo; QENTE-UI-FINAL-01 local; aceptación visual pendiente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 1. Situación general
+
+- **QENTE-UI-DASHBOARD implementado localmente:** Dashboard ejecutivo
+  interactivo con paneles independientes de ventas/costos/ganancia, evolución por
+  producto y presentación, ranking dinámico, demanda por día/hora, métodos de
+  pago, categorías, compras/costos, pulso operativo y alertas accionables. Se
+  retiró el formulario global de filtros y Reportes conserva su interfaz.
+  [Informe](implementaciones/QENTE-UI-DASHBOARD.md). Verificación técnica
+  focalizada y endpoints HTTP; sin pruebas de UI automatizadas, aceptación,
+  commit, push ni despliegue.
+
+- **QENTE-DATA-001 implementado/verificado en base demo aislada:** generador
+  reproducible de seis meses (40 insumos, 8 proveedores, 30 productos, 50
+  presentaciones, 150 compras, 1 500 ventas, caja diaria y mermas) que reutiliza
+  los servicios reales y rechaza producción, Railway y rutas no identificadas
+  como demo. [Informe y comandos](implementaciones/QENTE-DATA-001.md).
+  `data/demo/qente-demo.db` está ignorado por Git; la base operativa no se tocó.
+  Generación y arranque local con HTTP 200 comprobados; sin commit, push,
+  despliegue ni aceptación del propietario.
 
 - **QENTE-UI-FINAL-01 autorizado e implementado localmente**, incluido complemento
   global: escala efectiva en once hojas administrativas y excepciones locales,
@@ -15,7 +33,8 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
   [Informe, comparación y validación pendiente](mejoras-visuales/QENTE-UI-FINAL-01.md).
   No es rediseño de módulos ni aceptación visual. Pruebas solo estáticas;
   backend/API/DB/infraestructura/vitrina intactos, sin servidor/UI automatizada.
-  Git inicial master/3529e50 limpio; cambios de esta intervención sin commit.
+  UI-FINAL-01 quedó incorporado en el commit local `b9a4848` («versión 0.9»);
+  la aceptación visual del propietario sigue pendiente.
   Las notas previas «UI-FINAL no autorizado» describen el alcance anterior;
   esta autorización se limita a UI-FINAL-01 y su complemento.
 
@@ -86,7 +105,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 | Módulo | Estado vigente |
 |---|---|
-| Dashboard | 012-B local: indicadores/series económicos reales, alertas operativas y servicio compartido con Reportes; técnica aislada, revisión manual pendiente; Mensajes conservado |
+| Dashboard | QENTE-UI-DASHBOARD local: paneles ejecutivos independientes, gráficas históricas, demanda, pagos, categorías, compras/costos, pulso y alertas; verificación técnica focalizada, revisión manual pendiente; Mensajes conservado |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
 | Ventas | 009-B/C/D locales: POS persistente, reservas/entrega/costos, cobros/Caja, cancelaciones/devoluciones, PDF BLOB e historial; técnica aislada satisfactoria, migración operativa/aceptación manual pendientes |
 | Inventario | QENTE-004-C/UI-006 + 009-B: disponibilidad/reservas y consumo comercial protegido, CPP intacto; validación manual pendiente |
@@ -99,6 +118,23 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-UI-DASHBOARD:** rediseño ejecutivo del Dashboard con paneles y
+  controles independientes (rango, granularidad, producto/presentación, métrica,
+  comparación y leyendas), tooltips, mapa de calor, dona de pagos, categorías,
+  compras/costos, pulso operativo y alertas accionables. Nuevo endpoint
+  `GET /api/admin/reportes/dashboard/:panel`; Reportes no se rediseñó. Se corrigió
+  el reloj simulado de `scripts/demo.js` para que los sellos de ventas y caja sean
+  históricos. Sin pruebas UI automatizadas, commit, push ni despliegue.
+  [Informe](implementaciones/QENTE-UI-DASHBOARD.md).
+
+- **QENTE-DATA-001:** generador `scripts/demo.js` y comandos `demo:generar`,
+  `demo:iniciar` y `demo:regenerar`. Base demo explícitamente marcada, fechado
+  histórico mediante reloj simulado de SQLite y JavaScript, y verificación de
+  integridad/coherencia al finalizar. No se modificaron interfaces ni módulos en
+  esa intervención; Dashboard/Reportes quedaron fuera de aquel alcance.
+  [Informe](implementaciones/QENTE-DATA-001.md). Git de trabajo con cambios
+  locales sin commit.
 
 - **QENTE-UI-FINAL-01:** consolidación visual efectiva transversal, sin zoom ni
   cambios funcionales; escala y componentes existentes aplicados en los diez
@@ -221,11 +257,14 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 4. Validaciones pendientes
 
-**Prioridad visual vigente:** UI-FINAL-01 al100% en escritorio/pantalla baja/móvil,
-teclado/foco/contraste, diez módulos y modales, tablas/acciones/etapas, skeletons,
-toast inferior izquierdo sobre formularios y exportaciones. No se garantiza la
-equivalencia exacta a80% sin revisión manual. Las validaciones funcionales del
-plan maestro siguen pendientes y no se sustituyen con esta intervención.
+**Prioridad visual vigente:** revisar manualmente QENTE-UI-DASHBOARD
+(paneles/controles independientes, tooltips/fechas, leyendas, comparación,
+responsive, estados vacíos y accesos) y UI-FINAL-01 al100% en
+escritorio/pantalla baja/móvil, teclado/foco/contraste, diez módulos y modales,
+tablas/acciones/etapas, skeletons, toast inferior izquierdo sobre formularios y
+exportaciones. No se garantiza la equivalencia exacta a80% sin revisión manual.
+Las validaciones funcionales del plan maestro siguen pendientes y no se sustituyen
+con esta intervención.
 
 **Nuevas 009-B/C/D:** validar manualmente POS/registro/reintento (incluida recarga),
 reserva/entrega e Inventario, apertura/cobros/cierre, cancelación/merma/devolución,
@@ -242,6 +281,7 @@ sin SVG. Categorías antiguas de artículos no se reconstruyen: etiqueta actual.
 
 | Ámbito | Pendiente | Evidencia |
 |---|---|---|
+| QENTE-UI-DASHBOARD | Revisión visual/manual: composición, controles aislados, tooltips/fechas, leyendas, comparación, responsive, accesibilidad y accesos | Informe QENTE-UI-DASHBOARD; verificación técnica y HTTP focalizada |
 | Compras integral | Revisión manual incluyendo FIX-02: una compra por proveedor, recepción progresiva/CPP, adjuntos y tres etapas | Informe FIX-02 |
 | Terminología de Compras | Implementado «Recibido» y «Confirmar recepción» en FIX-02; revisar manualmente | Autorización del propietario |
 | Formulario de vinculación | Mejora visual de la vinculación de artículos a proveedores | No iniciada |
@@ -314,10 +354,10 @@ migraciones monetarias nuevas.
 
 ## 8. Próxima acción
 
-**Próxima acción vigente:** revisión visual manual del propietario de UI-FINAL-01
-al100% y registro de hallazgos/aceptación por evidencia; conservar la revisión
-funcional pendiente del plan maestro. No iniciar rediseños individuales ni
-publicación/migración operativa automáticamente.
+**Próxima acción vigente:** revisión visual manual del propietario de
+QENTE-UI-DASHBOARD y UI-FINAL-01 al100%, con registro de hallazgos/aceptación por
+evidencia; conservar la revisión funcional pendiente del plan maestro. No iniciar
+otros rediseños individuales ni publicación/migración operativa automáticamente.
 
 **Punto final vigente:** el propietario valida manualmente las seis fases y
 Compras/entregas anteriores; registrar evidencia/incidencias sin inferir aceptación.

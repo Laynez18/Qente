@@ -14,6 +14,8 @@ function crearRouterReportes(db) {
         'Content-Security-Policy':"sandbox allow-modals; default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'"}).send(archivo);
     }catch(error){if(error.status)return res.status(error.status).json({error:error.message});next(error);}
   });
+  // Paneles independientes del Dashboard ejecutivo.
+  router.get('/dashboard/:panel',responder((req)=>s.consultarPanel(req.params.panel,req.query)));
   router.get('/:seccion',responder((req)=>s.consultar(req.params.seccion,req.query)));
   return router;
 }

@@ -13,7 +13,10 @@
     "test:ui": "node test/frontend.js",
     "test:qente-001": "node test/qente-001.js",
     "test:auth": "node test/auth.js",
-    "limpiar": "node test/limpiar.js"
+    "limpiar": "node test/limpiar.js",
+    "demo:generar": "node scripts/demo.js generar",
+    "demo:iniciar": "node scripts/demo.js iniciar",
+    "demo:regenerar": "node scripts/demo.js regenerar"
   },
   "engines": {
     "node": ">=22.13.0"

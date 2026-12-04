@@ -78,6 +78,7 @@ export const apiVentas = {
 };
 export const apiReportes = {
   consultar: (seccion,params,signal) => peticion(`/admin/reportes/${seccion}?${new URLSearchParams(params)}`,{signal}),
+  dashboard: (panel,params,signal) => peticion(`/admin/reportes/dashboard/${panel}?${new URLSearchParams(params)}`,{signal}),
 };
 export const apiCaja = {
   activa: () => peticion('/admin/caja/activa'),

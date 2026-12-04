@@ -1,7 +1,7 @@
 import { apiComplementos as api } from './api.js?v=qente-009-fix-02';
-import { escapar, toast } from './util.js?v=qente-ui-003';
+import { escapar, toast } from './util.js?v=qente-ui-final-01';
 import { formatoCosto } from './costos-formato.js?v=qente-ui-costos-01';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 const e = (v) => escapar(String(v ?? '')).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const b = (t, a, extra = '') => `<button type="button" class="q-btn q-btn--compacto" data-cs="${a}" ${extra}>${t}</button>`;
 export function crearComplementos(host) {

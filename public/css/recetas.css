@@ -3,22 +3,22 @@
   --inventario-acento: var(--cafe);
   font-family: var(--fuente-cuerpo);
 }
-:is(#modulo-recetas, #receta-modal) .receta-icono { width: 20px; height: 20px; flex: 0 0 auto; }
+:is(#modulo-recetas, #receta-modal) .receta-icono { width: var(--q-icono); height: var(--q-icono); flex: 0 0 auto; }
 #modulo-recetas { width: 100%; min-width: 0; }
-#modulo-recetas .inventario-note { margin-block: 12px; line-height: 1.65; }
+#modulo-recetas .inventario-note { margin-block: var(--q-espacio-3); line-height: var(--q-linea); }
 #modulo-recetas .recetas-listado { min-width: 0; }
-#modulo-recetas .recetas-seccion-titulo { margin-bottom: 16px; font: 600 1.125rem/1.5 var(--fuente-cuerpo); color: var(--cafe-oscuro); }
-#modulo-recetas .q-filtros > label { flex: 1 1 180px; min-width: 0; margin: 0; font-size: .875rem; font-weight: 600; }
+#modulo-recetas .recetas-seccion-titulo { margin-bottom: var(--q-espacio-4); font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--fuente-cuerpo); color: var(--cafe-oscuro); }
+#modulo-recetas .q-filtros > label { flex: 1 1 150px; min-width: 0; margin: 0; font-size: var(--q-texto-sm); font-weight: 600; }
 #modulo-recetas .q-filtros > label:first-child { flex: 2 1 240px; }
 #modulo-recetas .q-filtros .q-control { margin-top: 8px; }
 #modulo-recetas .q-tabla-contenedor { margin-top: 16px; }
-#modulo-recetas .q-tabla { min-width: 1000px; }
+#modulo-recetas .q-tabla { min-width: 820px; }
 #modulo-recetas .q-tabla td:first-child { min-width: 190px; overflow-wrap: anywhere; }
 #modulo-recetas .q-tabla td:nth-child(2) { min-width: 140px; overflow-wrap: anywhere; }
-#modulo-recetas .inventario-list__footer { padding-inline: 0; font-size: .875rem; }
+#modulo-recetas .inventario-list__footer { padding: var(--q-espacio-3) 0; font-size: var(--q-texto-sm); }
 #modulo-recetas .recetas-filtro-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
 #modulo-recetas .recetas-producto-nombre { display: block; font-weight: 600; margin-bottom: 8px; }
-#modulo-recetas .recetas-fila-acciones { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 150px; }
+#modulo-recetas .recetas-fila-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--q-espacio-2); min-width: 150px; }
 #modulo-recetas .recetas-error-detalle { display: block; max-width: 30ch; margin-top: 8px; color: var(--gris); font-size: .75rem; }
 #modulo-recetas .receta-costo-tabla { font-weight: 600; font-variant-numeric: tabular-nums; }
 #modulo-recetas .receta-costo-tabla > * { display: block; width: fit-content; margin-top: 8px; }
@@ -29,20 +29,20 @@
   background: color-mix(in srgb, var(--peligro) 7%, var(--blanco)); line-height: 1.6;
 }
 .inventario #receta-modal { width: min(1440px, calc(100% - 32px)); max-width: calc(100% - 32px); padding: 0; background: var(--crema); }
-#receta-modal .inventario-modal__header { margin: 0; padding: 20px 24px; background: var(--crema-humo); border-bottom: 1px solid var(--linea); }
-#receta-modal .inventario-modal__header h2 { font: 700 1.4rem/1.4 var(--fuente-titulo); color: var(--cafe-oscuro); }
-#receta-modal #receta-campos { padding: 24px; }
+#receta-modal .inventario-modal__header { margin: 0; padding: var(--q-espacio-5) var(--q-espacio-6); background: var(--crema-humo); border-bottom: 1px solid var(--linea); }
+#receta-modal .inventario-modal__header h2 { font: 700 var(--q-titulo-modal)/1.3 var(--fuente-titulo); color: var(--cafe-oscuro); }
+#receta-modal #receta-campos { padding: var(--q-espacio-6); }
 #receta-modal .receta-identidad .form-grilla { margin: 0; }
 #receta-modal .campo { margin-bottom: 14px; }
-#receta-modal label { font-weight: 600; font-size: .875rem; }
+#receta-modal label { font-weight: 600; font-size: var(--q-texto-sm); }
 #receta-modal #receta-estado { margin-top: 14px; }
 #receta-modal #receta-estado .recetas-error-detalle { display: block; margin-top: 8px; font-size: .8rem; }
-#receta-modal .receta-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 22px; margin-top: 22px; }
-#receta-modal .receta-editor-contenido { min-width: 0; display: grid; gap: 18px; }
-#receta-modal h3 { font: 600 1rem/1.5 var(--fuente-cuerpo); color: var(--cafe-oscuro); margin-bottom: 12px; }
+#receta-modal .receta-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--q-lateral); align-items: start; gap: var(--q-espacio-6); margin-top: var(--q-espacio-6); }
+#receta-modal .receta-editor-contenido { min-width: 0; display: grid; gap: var(--q-espacio-5); }
+#receta-modal h3 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--fuente-cuerpo); color: var(--cafe-oscuro); margin-bottom: var(--q-espacio-3); }
 #receta-modal #receta-copia { margin: 0; background: var(--crema-humo); border-color: var(--cafe-humo); }
 #receta-modal #receta-copia label { flex: 1 0 100%; }
-#receta-modal .inventario-note { line-height: 1.7; }
+#receta-modal .inventario-note { line-height: var(--q-linea); }
 #receta-modal #receta-resultados { display: grid; gap: 8px; }
 #receta-modal .receta-articulo-opcion { justify-content: space-between; text-align: left; padding: 10px 12px; }
 #receta-modal .receta-articulo-opcion[aria-pressed="true"] { background: var(--crema-humo); border-color: var(--cafe); }
@@ -51,14 +51,14 @@
 #receta-modal .receta-ingredientes-panel h3 { padding-inline: 18px; }
 #receta-modal .q-tabla { min-width: 780px; }
 #receta-modal .q-tabla td:first-child { min-width: 140px; overflow-wrap: anywhere; }
-#receta-modal .q-tabla td { padding: 12px; }
+#receta-modal .q-tabla td { padding: var(--q-celda-y) var(--q-celda-x); }
 #receta-modal #receta-ingredientes input { width: 100px; }
 #receta-modal #receta-ingredientes select { width: 105px; }
 #receta-modal .receta-detalle { min-width: 140px; font-variant-numeric: tabular-nums; }
 #receta-modal .receta-detalle > * { display: block; margin-bottom: 5px; }
 #receta-modal .receta-detalle small { margin: 0; }
 #receta-modal .receta-detalle strong { color: var(--cafe-oscuro); }
-#receta-modal .receta-paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--linea); }
+#receta-modal .receta-paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--q-espacio-3); padding: var(--q-espacio-3) var(--q-espacio-4); border-top: 1px solid var(--linea); }
 #receta-modal #receta-ing-pagina { width: auto; }
 #receta-modal .receta-resumen { position: sticky; top: 16px; max-height: calc(100dvh - 100px); overflow-y: auto; border-top: 3px solid var(--cafe); }
 #receta-modal #receta-totales { padding: 0; }

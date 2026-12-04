@@ -1,5 +1,5 @@
 // Composición visual para los dos módulos demostrativos; sin servicios ni persistencia.
-import { escapar, toast } from '../util.js?v=qente-ui-003';
+import { escapar, toast } from '../util.js?v=qente-ui-final-01';
 export const e = (v) => escapar(String(v ?? '')).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 export const boton = (texto, accion, clase = '', extra = '') => `<button type="button" class="q-btn ${clase}" data-demo="${accion}" ${extra}>${texto}</button>`;
 export const campo = (id, nombre, label, valor = '', extra = '', tipo = 'text') => `<label class="q-campo" for="${id}"><span class="q-etiqueta">${label}</span><input class="q-control" id="${id}" name="${nombre}" type="${tipo}" value="${e(valor)}" ${extra}></label>`;

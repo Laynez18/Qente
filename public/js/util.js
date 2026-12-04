@@ -27,7 +27,7 @@ export function configurarPresentacionToast(presentador) {
 function presentarToast(elemento, mensaje, tipo) {
   if (!presentacionToast) return;
   const claseOriginal = elemento.className;
-  try { presentacionToast(elemento, mensaje, tipo); }
+  try { return presentacionToast(elemento, mensaje, tipo); }
   catch {
     // Un fallo visual no convierte una operación completada en un error.
     elemento.textContent = mensaje; elemento.className = claseOriginal;
@@ -52,11 +52,11 @@ export function toast(mensaje, tipo = 'info') {
   }`;
 
   clearTimeout(elemento._temporizador);
-  presentarToast(elemento, mensaje, tipo);
+  const presentacion = presentarToast(elemento, mensaje, tipo);
   elemento._temporizador = setTimeout(() => {
     elemento.className = 'toast';
     presentarToast(elemento, mensaje, tipo);
-  }, 3600);
+  }, presentacion?.duracion ?? 3600);
 }
 
 /** Escapa texto para insertarlo de forma segura en el DOM. */

@@ -45,46 +45,46 @@
 .productos-comerciales .productos-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .productos-comerciales .productos-toolbar > div { min-width: 0; flex: 1 1 170px; }
 .productos-comerciales .productos-toolbar .inventario-search { flex: 2 1 240px; }
-.productos-comerciales .productos-toolbar label { display: block; margin-bottom: 8px; font-size: .875rem; font-weight: 600; }
+.productos-comerciales .productos-toolbar label { display: block; margin-bottom: var(--q-espacio-2); font-size: var(--q-texto-sm); font-weight: 600; }
 .productos-comerciales .q-panel.inventario-list { padding: 16px; }
 .productos-comerciales .q-tabla-contenedor { margin-top: 16px; max-width: 100%; }
-.productos-comerciales .q-tabla { min-width: 1100px; }
+.productos-comerciales .q-tabla { min-width: 900px; }
 .productos-comerciales .q-tabla td:nth-child(2) { min-width: 200px; overflow-wrap: anywhere; }
-.productos-comerciales .q-tabla td:last-child { min-width: 220px; }
-.productos-comerciales .q-tabla .q-acciones { align-items: stretch; flex-direction: column; }
+.productos-comerciales .q-tabla td:last-child { min-width: 170px; }
+.productos-comerciales .q-tabla .q-acciones { align-items: center; flex-direction: row; }
 .productos-comerciales .producto-descripcion { max-width: 32ch; font-size: .8125rem; overflow-wrap: anywhere; }
-.productos-comerciales .producto-miniatura { width: 48px; height: 48px; }
-.productos-comerciales .inventario-list__footer { padding-inline: 0; font-size: .875rem; }
+.productos-comerciales .producto-miniatura { width: var(--q-miniatura); height: var(--q-miniatura); }
+.productos-comerciales .inventario-list__footer { padding: var(--q-espacio-3) 0; font-size: var(--q-texto-sm); }
 
 #modal-producto { padding: 16px; }
 #modal-producto .producto-editor { width: min(1440px, 100%); max-width: 100%; max-height: calc(100dvh - 32px); transition: transform var(--q-tiempo-modal) ease-out; }
 #modal-producto .modal__header { background: var(--crema-humo); border-bottom: 1px solid var(--linea); }
-#modal-producto .modal__body { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.4fr); gap: 24px; align-items: start; }
+#modal-producto .modal__body { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.4fr); gap: var(--q-espacio-6); align-items: start; }
 #modal-producto .modal__body > * { min-width: 0; }
 #modal-producto.producto-nuevo .producto-editor { width: min(900px, 100%); }
 #modal-producto.producto-nuevo .modal__body { grid-template-columns: minmax(0, 1fr); }
 #modal-producto #presentacion-campos { margin: 0; padding: 0; border: 0; min-width: 0; }
-#modal-producto .producto-seccion { padding: 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--blanco); }
-#modal-producto .producto-seccion h4, #modal-producto .producto-lista-titulo { margin-bottom: 16px; font: 600 1.05rem/1.5 var(--fuente-cuerpo); color: var(--cafe-oscuro); }
+#modal-producto .producto-seccion { padding: var(--q-espacio-5); border: 1px solid var(--linea); border-radius: var(--radio); background: var(--blanco); }
+#modal-producto .producto-seccion h4, #modal-producto .producto-lista-titulo { margin-bottom: var(--q-espacio-4); font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--fuente-cuerpo); color: var(--cafe-oscuro); }
 #modal-producto .producto-seccion .campo:last-child { margin-bottom: 0; }
 #modal-producto .producto-preview { display: grid; place-items: center; width: 112px; height: 112px; border: 1px solid var(--linea); border-radius: var(--radio-sm); overflow: hidden; background: var(--crema); font-size: .8125rem; text-align: center; }
 #modal-producto .producto-preview img { width: 100%; height: 100%; object-fit: cover; }
-#modal-producto .presentaciones-detalle { margin: 0; padding: 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--crema); }
+#modal-producto .presentaciones-detalle { margin: 0; padding: var(--q-espacio-5); border: 1px solid var(--linea); border-radius: var(--radio); background: var(--crema); }
 #modal-producto .presentaciones-detalle .form-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#modal-producto .presentaciones-detalle .q-tabla { min-width: 940px; }
-#modal-producto .presentaciones-detalle .q-tabla td:last-child { min-width: 220px; }
+#modal-producto .presentaciones-detalle .q-tabla { min-width: 760px; }
+#modal-producto .presentaciones-detalle .q-tabla td:last-child { min-width: 170px; }
 #modal-producto .presentaciones-detalle .q-tabla td:first-child { min-width: 140px; overflow-wrap: anywhere; }
-#modal-producto .presentaciones-detalle td button { margin: 0 0 8px; display: flex; width: 100%; }
+#modal-producto .presentaciones-detalle td button { margin: 0 4px 4px 0; display: inline-flex; width: auto; }
 #modal-producto .producto-lista-titulo { margin-top: 24px; }
-#modal-producto .presentaciones-detalle > .q-paginacion { font-size: .875rem; }
+#modal-producto .presentaciones-detalle > .q-paginacion { font-size: var(--q-texto-sm); }
 #modal-producto .modal__cerrar { flex-shrink: 0; }
 #modal-producto :is(input:not([type="checkbox"]), select, textarea),
-.productos-comerciales :is(input, select) { min-height: 44px; font-size: .875rem; }
+.productos-comerciales :is(input, select) { min-height: var(--q-control-alto); font-size: var(--q-texto-control); }
 #modal-producto :is(input, select, textarea, button):focus-visible,
 .productos-comerciales :is(input, select):focus-visible,
 .categorias-comerciales :is(input, button):focus-visible { outline: 3px solid var(--info); outline-offset: 3px; }
 #modal-producto :is(small, .inventario-note) { font-size: .8125rem; }
-.inventario .categorias-comerciales { width: min(960px, 96vw); max-width: 96vw; padding: 24px; }
+.inventario .categorias-comerciales { width: min(960px, 96vw); max-width: 96vw; padding: var(--q-espacio-6); }
 .categorias-comerciales .inventario-modal__header { background: var(--crema-humo); padding: 16px; margin-bottom: 20px; border-radius: var(--radio-sm); }
 .categorias-comerciales .inventario-table-wrap { max-width: 100%; }
 .categorias-comerciales .categorias-table { min-width: 640px; }

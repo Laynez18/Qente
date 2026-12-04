@@ -5,11 +5,12 @@ const nodo = (etiqueta, clase) => Object.assign(document.createElement(etiqueta)
 const acotar = (n, maximo) => Math.max(1, Math.min(maximo, Number(n) || 1));
 
 export function crearSkeleton(tipo = 'listado', { filas = 3, columnas = 4 } = {}) {
-  const tipos = ['indicador', 'tabla', 'listado', 'formulario', 'catalogo', 'valor'];
+  const tipos = ['indicador', 'tabla', 'listado', 'formulario', 'catalogo', 'valor', 'tarjetas', 'contenido'];
   if (!tipos.includes(tipo)) throw new Error('Variante de skeleton desconocida.');
   const raiz = nodo(tipo === 'valor' ? 'span' : 'div', `q-ui q-skeleton q-skeleton--${tipo}`);
   raiz.setAttribute('aria-hidden', 'true');
   const linea = (clase = '') => nodo('span', `q-skeleton__pieza q-skeleton__linea ${clase}`);
+  if (tipo === 'contenido') raiz.append(crearSkeleton('tarjetas', { filas: 4 }));
   if (tipo === 'valor') { raiz.append(linea('q-skeleton__valor')); return raiz; }
   for (let i = 0; i < (tipo === 'indicador' ? 1 : acotar(filas, 10)); i++) {
     const fila = nodo('div', 'q-skeleton__fila');
@@ -17,11 +18,11 @@ export function crearSkeleton(tipo = 'listado', { filas = 3, columnas = 4 } = {}
       fila.style.setProperty('--q-skeleton-columnas', acotar(columnas, 10));
       for (let c = 0; c < acotar(columnas, 10); c++) fila.append(linea());
     } else {
-      if (['indicador', 'listado', 'catalogo'].includes(tipo)) {
+      if (['indicador', 'tarjetas', 'listado', 'catalogo'].includes(tipo)) {
         fila.append(nodo('span', `q-skeleton__pieza ${tipo === 'catalogo' ? 'q-skeleton__imagen' : 'q-skeleton__icono'}`));
       }
       const cuerpo = nodo('div', 'q-skeleton__cuerpo');
-      cuerpo.append(linea(), linea(tipo === 'indicador' ? 'q-skeleton__valor' : 'q-skeleton__corta'));
+      cuerpo.append(linea(), linea(['indicador', 'tarjetas'].includes(tipo) ? 'q-skeleton__valor' : 'q-skeleton__corta'));
       fila.append(cuerpo);
     }
     raiz.append(fila);
@@ -33,7 +34,9 @@ export function crearSkeleton(tipo = 'listado', { filas = 3, columnas = 4 } = {}
 // una carga nueva del mismo bloque; nunca se restauran resultados de filtros viejos.
 export function iniciarCarga(elemento, opciones = {}) {
   cargas.get(elemento)?.();
-  const skeleton = crearSkeleton(opciones.tipo || 'listado', opciones);
+  const tabla = elemento.matches('table,tbody') ? elemento.closest('table') : elemento.querySelector('table');
+  const columnas = opciones.columnas ?? tabla?.querySelectorAll('thead tr:first-child th').length;
+  const skeleton = crearSkeleton(opciones.tipo || 'listado', { ...opciones, columnas: columnas || 4 });
   const anterior = { busy: elemento.getAttribute('aria-busy'), label: elemento.getAttribute('aria-label'),
     alto: elemento.style.minHeight };
   const alto = elemento.getBoundingClientRect().height;

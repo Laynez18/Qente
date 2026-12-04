@@ -1,7 +1,7 @@
 // QENTE-009-C. Caja física única; reutiliza feedback y componentes administrativos.
 import { apiCaja } from './api.js?v=qente-009-c';
-import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 const e = (v) => escapar(String(v ?? '')).replace(/"/g, '&quot;');
 const dinero = (n) => n === null || n === undefined ? '—' : formatoMoneda.format(n / 100);
 const metodos = ['Efectivo','Yape','Plin','Tarjeta'];

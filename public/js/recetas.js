@@ -1,8 +1,8 @@
 import { apiRecetas } from './api.js?v=qente-006';
-import { crearComplementos } from './complementos.js?v=qente-009-fix-02';
-import { toast } from './util.js?v=qente-ui-003';
+import { crearComplementos } from './complementos.js?v=qente-ui-final-01';
+import { toast } from './util.js?v=qente-ui-final-01';
 import { formatoCosto, formatoImporte } from './costos-formato.js?v=qente-ui-costos-01';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const $ = (id) => document.getElementById(id);
 const numero = new Intl.NumberFormat('es-PE', { maximumSignificantDigits: 17 });

@@ -1,4 +1,4 @@
-import { crearAnalitica } from './analitica/controlador.js?v=qente-012-b';
+import { crearAnalitica } from './analitica/controlador.js?v=qente-ui-final-01';
 let reportes, dashboard;
 export function cargarReportes(contexto) {
   reportes ||= crearAnalitica(document.getElementById('modulo-reportes'), 'reportes');

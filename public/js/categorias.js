@@ -1,6 +1,6 @@
 import { apiCategorias } from './api.js?v=qente-005-b';
-import { toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const modal = document.getElementById('categorias-modal');
 const formulario = document.getElementById('categorias-form');

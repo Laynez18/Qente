@@ -2,13 +2,14 @@ import { reportes, dashboard, periodos, nombresGrupo, advertencias } from './con
 import { crearEstado as crearEstadoAnalitico, rango, compararRango, aplicarContexto, filtroActual } from './estado.js?v=qente-011-012-a';
 import { consultarReporte, consultarDashboard, filtrosEstado } from './adaptadores.js?v=qente-012-b';
 import { e, boton, indicadores, bloque, modeloPendiente } from './componentes.js?v=qente-012-b';
-import { crearEstado, iniciarCarga } from '../ui/feedback.js?v=qente-ui-003';
+import { crearEstado, iniciarCarga, ocuparBoton } from '../ui/feedback.js?v=qente-ui-final-01';
+import { toast } from '../util.js?v=qente-ui-final-01';
 import { apiCompras } from '../api.js?v=qente-009-fix-02';
 import { formatoImporte, formatoCosto } from '../costos-formato.js?v=qente-ui-costos-01';
 
 const fuentes = Object.keys(reportes);
 export function crearAnalitica(host, modo) {
-  let s = crearEstadoAnalitico(modo), controller, detalleController, timer, foco;
+  let s = crearEstadoAnalitico(modo), controller, detalleController, timer, foco, exportando = false;
   const $ = (campo) => host.querySelector(`[data-campo="${campo}"]`);
   const config = () => modo === 'dashboard' ? dashboard : reportes[s.seccion];
   const navegar = (modulo, extra = {}) => document.dispatchEvent(new CustomEvent('qente:analitica-navegar', {
@@ -89,7 +90,7 @@ export function crearAnalitica(host, modo) {
     const real = modo === 'dashboard' || fuentes.includes(s.seccion);
     if (!real) { s.datos = { metricas: {} }; render(); $('estado').textContent = 'Pendiente de integración · no se simulan lecturas ni resultados.'; return; }
     $('actualizar').disabled = true;
-    const fin = iniciarCarga($('contenido'), { tipo: 'tabla', filas: 4 });
+    const fin = iniciarCarga($('contenido'), { tipo: 'contenido', filas: 2 });
     try {
       const datos = modo === 'dashboard' ? await consultarDashboard(signal,s) : await consultarReporte(s, signal);
       if (signal.aborted || actual !== s.version) return;
@@ -146,12 +147,36 @@ export function crearAnalitica(host, modo) {
     if (a === 'navegar') navegar(b.dataset.modulo, b.dataset.modulo === 'reportes' ? { seccion: b.dataset.destino } : { apartado: b.dataset.destino });
     if (a === 'compra') detalleCompra(Number(b.dataset.id), b);
     if (a === 'cerrar-detalle') $('detalle-modal').close();
-    if (a === 'exportar') {
-      if(!s.datos?.modelos){$('estado').textContent='Consulta primero un reporte disponible.';return;}
-      const params=new URLSearchParams({...filtroActual(s),desde:s.desde,hasta:s.hasta,grupo:s.grupo,comparar:String(s.comparar),ordenes:JSON.stringify(s.ordenes)});
-      window.open(`/api/admin/reportes/${s.seccion}/exportar/${b.dataset.formato}?${params}`,'_blank','noopener');
-    }
+    if (a === 'exportar') exportar(b);
   });
+  async function exportar(b) {
+    if (exportando) return;
+    if (!s.datos?.modelos) { toast('Consulta primero un reporte disponible.', 'advertencia'); return; }
+    const formato = b.dataset.formato, seccion = s.seccion;
+    const params = new URLSearchParams({ ...filtroActual(s), desde:s.desde, hasta:s.hasta, grupo:s.grupo, comparar:String(s.comparar), ordenes:JSON.stringify(s.ordenes) });
+    const ventana = formato === 'html' ? window.open('about:blank', '_blank') : null;
+    if (formato === 'html' && !ventana) { toast('Permite abrir la vista de impresión en el navegador.', 'advertencia'); return; }
+    if (ventana) { ventana.opener = null; ventana.document.title = 'QENTE · Preparando impresión'; ventana.document.body.textContent = 'Generando el reporte completo…'; }
+    exportando = true; const fin = ocuparBoton(b, 'Generando…');
+    try {
+      const respuesta = await fetch(`/api/admin/reportes/${seccion}/exportar/${formato}?${params}`, { credentials: 'same-origin' });
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.error || `No se pudo generar el reporte (${respuesta.status}).`);
+      }
+      const archivo = await respuesta.blob(), url = URL.createObjectURL(archivo);
+      if (ventana?.closed) { URL.revokeObjectURL(url); toast('Reporte generado; la vista de impresión fue cerrada.', 'info'); return; }
+      if (ventana && !ventana.closed) ventana.location.replace(url);
+      else {
+        const enlace = document.createElement('a'); enlace.href = url; enlace.download = `QENTE-${seccion}.${formato}`;
+        document.body.append(enlace); enlace.click(); enlace.remove();
+      }
+      // Solo limpieza de memoria; no retrasa la consulta ni la descarga.
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast(formato === 'html' ? 'Reporte generado. Imprime desde la nueva vista.' : 'Archivo generado; descarga solicitada al navegador.', 'exito');
+    } catch (error) { if (ventana && !ventana.closed) ventana.close(); toast(error.message, 'error'); }
+    finally { exportando = false; fin(); }
+  }
   $('detalle-modal').addEventListener('close', () => { detalleController?.abort(); if (foco?.isConnected) foco.focus(); });
   return { abrir: (contexto) => {
     if (modo === 'reportes' && contexto?.seccion && reportes[contexto.seccion]) s.seccion = contexto.seccion;

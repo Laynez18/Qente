@@ -1,7 +1,7 @@
 // FIX-02: una compra por proveedor; modalidad y recepción por línea.
 import { apiProveedores as proveedores, apiCompras as compras, apiInventario } from './api.js?v=qente-008-fix-02';
-import { toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 import { e, dinero, costo, numero, btn, campo, tabla, modalidades, diasTexto, condicionesHtml } from './compras-vistas.js?v=qente-ui-costos-01';
 
 export function crearAdquisicion(host, alGuardar) {

@@ -1,12 +1,23 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, fases 1–6 implementadas localmente; validación manual pendiente**. Fuente de continuidad,
+Actualizado: **2026-12-03, QENTE-UI-FINAL-01 local; aceptación visual pendiente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 1. Situación general
+
+- **QENTE-UI-FINAL-01 autorizado e implementado localmente**, incluido complemento
+  global: escala efectiva en once hojas administrativas y excepciones locales,
+  shell64px/sidebar192px, texto13px/controles36px (44px táctil), tablas/acciones
+  compactas y feedback/skeletons/toast inferior izquierdo sobre modales.
+  [Informe, comparación y validación pendiente](mejoras-visuales/QENTE-UI-FINAL-01.md).
+  No es rediseño de módulos ni aceptación visual. Pruebas solo estáticas;
+  backend/API/DB/infraestructura/vitrina intactos, sin servidor/UI automatizada.
+  Git inicial master/3529e50 limpio; cambios de esta intervención sin commit.
+  Las notas previas «UI-FINAL no autorizado» describen el alcance anterior;
+  esta autorización se limita a UI-FINAL-01 y su complemento.
 
 - **Cierre funcional local del plan maestro:** 009-B/C/D, 011-B/C y 012-B tienen
   implementación y comprobaciones focalizadas aisladas. No aceptación integral,
@@ -18,7 +29,8 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
   reconocimiento al finalizar, costos históricos, abastecimiento/caja, exportación
   completa XLSX/PDF/HTML y comparación temporal. [011-C](implementaciones/QENTE-011-C.md),
   [012-B](implementaciones/QENTE-012-B.md).
-  UI-FINAL continúa excluido; Usuarios/Configuración continúan demostrativos.
+   Usuarios/Configuración continúan demostrativos; UI-FINAL-01 tiene autorización
+   posterior específica indicada arriba.
 
 - **011-B implementado/verificado en temporal**, servicio analítico
   compartido, seis secciones de abastecimiento con todos los registros filtrados.
@@ -87,6 +99,12 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-UI-FINAL-01:** consolidación visual efectiva transversal, sin zoom ni
+  cambios funcionales; escala y componentes existentes aplicados en los diez
+  módulos, versiones de carga actualizadas. [Informe](mejoras-visuales/QENTE-UI-FINAL-01.md).
+  Sintaxis JS/delimitadores CSS/diff verificados, pintado/contraste/scroll y
+  aceptación pendientes del propietario.
 
 - **QENTE-UI-AUD-001 / PRE-CLEAN:** diagnóstico estático tipográfico/dimensional
   transversal y contraste FIX-02 mediante Git `a15e3ee → 79e388d`.
@@ -203,6 +221,12 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 4. Validaciones pendientes
 
+**Prioridad visual vigente:** UI-FINAL-01 al100% en escritorio/pantalla baja/móvil,
+teclado/foco/contraste, diez módulos y modales, tablas/acciones/etapas, skeletons,
+toast inferior izquierdo sobre formularios y exportaciones. No se garantiza la
+equivalencia exacta a80% sin revisión manual. Las validaciones funcionales del
+plan maestro siguen pendientes y no se sustituyen con esta intervención.
+
 **Nuevas 009-B/C/D:** validar manualmente POS/registro/reintento (incluida recarga),
 reserva/entrega e Inventario, apertura/cobros/cierre, cancelación/merma/devolución,
 historial/filtros/comprobante/visor/impresión y teclado/móvil. Técnica satisfactoria
@@ -289,6 +313,11 @@ migraciones monetarias nuevas.
 - El estado publicado no se comprobó; no inferir publicación por cambios locales.
 
 ## 8. Próxima acción
+
+**Próxima acción vigente:** revisión visual manual del propietario de UI-FINAL-01
+al100% y registro de hallazgos/aceptación por evidencia; conservar la revisión
+funcional pendiente del plan maestro. No iniciar rediseños individuales ni
+publicación/migración operativa automáticamente.
 
 **Punto final vigente:** el propietario valida manualmente las seis fases y
 Compras/entregas anteriores; registrar evidencia/incidencias sin inferir aceptación.

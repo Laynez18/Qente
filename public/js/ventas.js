@@ -1,8 +1,8 @@
 // QENTE-009-B. El servidor valida precios, composición, reservas y entrega.
 import { apiAdmin, apiCategorias, apiPresentaciones, apiVentas, apiCaja } from './api.js?v=qente-009-c';
-import { crearCaja } from './caja.js?v=qente-009-c';
-import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { crearCaja } from './caja.js?v=qente-ui-final-01';
+import { escapar, formatoMoneda, toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const raiz = document.getElementById('modulo-ventas');
 const $ = (id) => document.getElementById(`ven-${id}`);

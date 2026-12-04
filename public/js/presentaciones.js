@@ -1,6 +1,6 @@
 import { apiPresentaciones } from './api.js?v=qente-006';
-import { formatoMoneda, toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { formatoMoneda, toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const porId = (id) => document.getElementById(id);
 const seccion = porId('producto-presentaciones');

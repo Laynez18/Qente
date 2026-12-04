@@ -1,7 +1,7 @@
 /* QENTE-008-A: disposición exclusiva de Compras; componentes en admin-componentes. */
 .compras { min-width: 0; }
 .compras [hidden] { display: none !important; }
-.compras .compras-pila { display: grid; gap: 20px; min-width: 0; }
+.compras .compras-pila { display: grid; gap: var(--q-espacio-5); min-width: 0; }
 .compras .compras-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .compras .compras-kicker { color: var(--q-principal); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 8px; }
 .compras .compras-aviso { margin-block: 16px; }
@@ -10,9 +10,9 @@
 .compras .compras-resumen { background: var(--q-fondo); border-top: 3px solid var(--q-principal); }
 .compras .compras-resumen dl { display: grid; gap: 12px; margin-block: 20px; }
 .compras .compras-resumen dl > div { display: flex; justify-content: space-between; gap: 12px; }
-.compras .compras-resumen dt { font-size: .875rem; color: var(--q-texto-secundario); }
+.compras .compras-resumen dt { font-size: var(--q-texto-sm); color: var(--q-texto-secundario); }
 .compras .compras-resumen dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.compras .compras-total { display: block; font-size: 1.8rem; font-weight: 700; color: var(--q-principal-hover); font-variant-numeric: tabular-nums; margin: 8px 0; }
+.compras .compras-total { display: block; font-size: var(--q-total); font-weight: 700; color: var(--q-principal-hover); font-variant-numeric: tabular-nums; margin: 8px 0; }
 .compras .compras-resumen .q-btn { width: 100%; margin-top: 8px; }
 .compras .compras-modos { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: var(--q-radio-sm); background: var(--q-fondo); margin-bottom: 16px; }
 .compras .compras-modos [aria-pressed="true"] { background: var(--q-principal); color: var(--q-superficie); border-color: var(--q-principal); }
@@ -25,7 +25,7 @@
 .compras .compras-lineas { display: grid; gap: 16px; }
 .compras .compras-linea { padding: 16px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); }
 .compras .compras-linea .compras-cabecera { align-items: start; }
-.compras .compras-linea h4 { font: 600 1rem/1.5 var(--q-fuente); }
+.compras .compras-linea h4 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); }
 .compras .compras-linea .q-grupo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .compras .compras-linea-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--q-borde); font-size: .875rem; }
 .compras .compras-error { color: var(--q-error); background: color-mix(in srgb, var(--q-error) 7%, white); padding: 12px; border-left: 3px solid var(--q-error); border-radius: 8px; }
@@ -45,9 +45,9 @@
 .compras .compras-codigo:focus-visible { outline: 3px solid var(--q-info); outline-offset: 4px; }
 .compras .compras-articulo { background: var(--q-fondo); }
 .compras .compras-articulo > .compras-cabecera { margin-bottom: 0; }
-.compras .compras-articulo h5, .compras .compras-linea h5 { font: 600 1rem/1.5 var(--q-fuente); color: var(--q-principal-hover); }
-.compras .compras-oferta { padding: 20px; border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-superficie); }
-.compras .compras-oferta h6 { font: 700 .875rem/1.5 var(--q-fuente); color: var(--q-principal-hover); }
+.compras .compras-articulo h5, .compras .compras-linea h5 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); color: var(--q-principal-hover); }
+.compras .compras-oferta { padding: var(--q-espacio-5); border: 1px solid var(--q-borde); border-radius: var(--q-radio-sm); background: var(--q-superficie); }
+.compras .compras-oferta h6 { font: 700 var(--q-texto-sm)/var(--q-linea) var(--q-fuente); color: var(--q-principal-hover); }
 .compras .compras-oferta--agregada { border-color: var(--q-exito); background: color-mix(in srgb, var(--q-exito) 5%, var(--q-superficie)); }
 .compras .compras-oferta--agregada .compras-oferta-nombre { text-decoration: line-through; text-decoration-color: var(--q-texto-secundario); }
 .compras .compras-oferta-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-block: 16px; }
@@ -56,7 +56,7 @@
 .compras .compras-resumen-grupo { padding-block: 16px; border-bottom: 1px solid var(--q-borde); overflow-wrap: anywhere; }
 .compras .compras-resumen-grupo ul { padding-left: 16px; margin-block: 12px; font-size: .875rem; }
 .compras .compras-resumen-grupo li { margin-bottom: 8px; }
-.compras details > summary { cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--q-principal); padding-block: 12px; }
+.compras details > summary { cursor: pointer; font-size: var(--q-texto-sm); font-weight: 600; color: var(--q-principal); padding-block: var(--q-espacio-3); }
 .compras .compras-recibir-grupo { display: flex; align-items: start; gap: 12px; padding: 16px; margin-block: 16px; border-radius: 8px; background: var(--q-fondo-acento); }
 .compras .compras-recibir-grupo input { margin-top: 4px; }
 @media (min-width: 1151px) and (min-height: 741px) {
@@ -77,22 +77,22 @@
 /* UI-008-A: solo adquisición. Encabezado/acciones fijos y paneles acotados. */
 .compras .compras-etapas { width: min(1540px, calc(100% - 24px)); height: min(900px, calc(100dvh - 24px)); overflow: hidden; }
 .compras .adq-asistente { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100%; margin: 0; }
-.compras .adq-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--q-borde); background: var(--q-fondo); }
-.compras .adq-encabezado .q-modal__titulo { font-size: 1.25rem; }
+.compras .adq-encabezado { display: flex; align-items: center; justify-content: space-between; gap: var(--q-espacio-4); padding: var(--q-espacio-3) var(--q-espacio-5); border-bottom: 1px solid var(--q-borde); background: var(--q-fondo); }
+.compras .adq-encabezado .q-modal__titulo { font-size: var(--q-titulo-modal); }
 .compras .adq-encabezado .q-ayuda { font-size: .75rem; }
 .compras .adq-pasos { padding: 8px 20px; border-bottom: 1px solid var(--q-borde); background: var(--q-superficie); }
 .compras .adq-pasos ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; gap: 8px; }
 .compras .adq-pasos .q-btn { width: 100%; justify-content: start; border-color: transparent; padding: 6px 12px; }
 .compras .adq-pasos [aria-current="step"] { color: var(--q-principal-hover); background: var(--q-fondo-acento); border-color: var(--q-principal); }
-.compras .adq-paso-numero { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: var(--q-fondo-acento); font-size: .875rem; }
+.compras .adq-paso-numero { width: var(--q-paso); height: var(--q-paso); font-size: var(--q-texto-xs); }
 .compras .adq-pasos [aria-current="step"] .adq-paso-numero { background: var(--q-principal); color: white; }
 .compras .adq-paso-completo .adq-paso-numero { color: var(--q-exito); border: 1px solid var(--q-exito); }
-.compras .adq-cuerpo { min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr); align-items: stretch; }
-.compras .adq-trabajo { min-width: 0; min-height: 0; overflow-y: auto; padding: 20px; }
-.compras .adq-trabajo-titulo { font: 600 1.125rem/1.5 var(--q-fuente); color: var(--q-principal-hover); margin-bottom: 12px; }
-.compras .adq-lateral { min-width: 0; min-height: 0; overflow-y: auto; padding: 20px; border-left: 1px solid var(--q-borde); background: var(--q-fondo); }
-.compras .adq-lateral h4 { font: 600 1rem/1.5 var(--q-fuente); margin-bottom: 12px; color: var(--q-principal-hover); }
-.compras .adq-lateral h5 { font: 600 .875rem/1.5 var(--q-fuente); margin: 16px 0 8px; }
+.compras .adq-cuerpo { min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 7fr) minmax(224px, 3fr); align-items: stretch; }
+.compras .adq-trabajo { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--q-espacio-5); }
+.compras .adq-trabajo-titulo { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); color: var(--q-principal-hover); margin-bottom: var(--q-espacio-3); }
+.compras .adq-lateral { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--q-espacio-5); border-left: 1px solid var(--q-borde); background: var(--q-fondo); }
+.compras .adq-lateral h4 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); margin-bottom: var(--q-espacio-3); color: var(--q-principal-hover); }
+.compras .adq-lateral h5 { font: 600 var(--q-texto-sm)/var(--q-linea) var(--q-fuente); margin: var(--q-espacio-4) 0 var(--q-espacio-2); }
 .compras .adq-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; border-top: 1px solid var(--q-borde); background: var(--q-superficie); }
 .compras .adq-busqueda { margin-bottom: 8px; }
 .compras .adq-filtros { border-bottom: 1px solid var(--q-borde); padding-bottom: 8px; margin-bottom: 8px; }
@@ -101,12 +101,12 @@
 .compras .adq-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-block: 8px; }
 .compras .adq-articulo { border-bottom: 1px solid var(--q-borde); }
 .compras .adq-articulo > .adq-fila { padding-block: 10px; }
-.compras .adq-articulo > .adq-fila strong { font-size: .875rem; }
+.compras .adq-articulo > .adq-fila strong { font-size: var(--q-texto-sm); }
 .compras .compras-etapas .q-tabla { min-width: 600px; }
 .compras .compras-etapas #adq-lineas .q-tabla { min-width: 850px; }
-.compras .compras-etapas .q-tabla th, .compras .compras-etapas .q-tabla td { padding: 8px 10px; font-size: .8125rem; }
+.compras .compras-etapas .q-tabla th, .compras .compras-etapas .q-tabla td { padding: 8px 10px; font-size: var(--q-texto-sm); }
 .compras .compras-etapas .q-tabla-contenedor { border-radius: 8px; }
-.compras .compras-etapas .q-control { min-height: 40px; padding: 8px 10px; }
+.compras .compras-etapas .q-control { min-height: var(--q-control-alto); padding: var(--q-espacio-2) var(--q-espacio-3); }
 .compras .compras-etapas .q-tabla details > summary { padding-block: 4px; font-size: .75rem; }
 .compras .compras-etapas .q-tabla .q-ayuda { font-size: .75rem; }
 .compras .adq-numero { width: 112px; min-width: 85px; font-variant-numeric: tabular-nums; }
@@ -116,25 +116,25 @@
 .compras .adq-selecciones li { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--q-borde); }
 .compras .adq-selecciones li > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .compras .adq-selecciones span, .compras .adq-selecciones small { display: block; color: var(--q-texto-secundario); font-size: .75rem; }
-.compras .adq-selecciones strong { font-size: .875rem; }
-.compras .adq-cifra { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+.compras .adq-selecciones strong { font-size: var(--q-texto-sm); }
+.compras .adq-cifra { font-size: var(--q-valor); font-weight: 700; margin-bottom: 8px; }
 .compras .adq-cifra small { font-size: .75rem; font-weight: 400; color: var(--q-texto-secundario); }
 .compras .adq-metricas { display: grid; gap: 12px; }
-.compras .adq-metricas > div, .compras .adq-consolidados li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .875rem; margin-bottom: 8px; }
+.compras .adq-metricas > div, .compras .adq-consolidados li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--q-espacio-2); font-size: var(--q-texto-sm); margin-bottom: var(--q-espacio-2); }
 .compras .adq-metricas dt { color: var(--q-texto-secundario); }
 .compras .adq-metricas dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.compras .adq-total { display: block; color: var(--q-principal-hover); font-size: 1.8rem; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin-block: 8px; }
+.compras .adq-total { display: block; color: var(--q-principal-hover); font-size: var(--q-total); font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin-block: 8px; }
 .compras .adq-manual { padding: 12px; margin-block: 12px; border: 1px solid var(--q-info); border-radius: 8px; background: var(--q-fondo); }
 .compras .adq-manual .q-grupo { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 12px; }
-.compras .adq-manual h5 { font: 600 1rem/1.5 var(--q-fuente); }
+.compras .adq-manual h5 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); }
 .compras .adq-datos-generales { margin-bottom: 16px; grid-template-columns: minmax(160px, .4fr) minmax(0, 1fr); }
 .compras .adq-datos-generales textarea.q-control { min-height: 72px; }
 .compras .adq-grupo { border-top: 2px solid var(--q-borde); padding-block: 12px 16px; }
-.compras .adq-grupo h5 { font: 600 1rem/1.5 var(--q-fuente); color: var(--q-principal-hover); }
+.compras .adq-grupo h5 { font: 600 var(--q-titulo-seccion)/var(--q-linea) var(--q-fuente); color: var(--q-principal-hover); }
 .compras .adq-grupo > .q-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px; }
 .compras .adq-condiciones { font-size: .8125rem; margin-bottom: 8px; }
 .compras .adq-condiciones p { margin-block: 4px; }
-.compras .adq-recepcion { margin-top: 8px; font-size: .875rem; }
+.compras .adq-recepcion { margin-top: var(--q-espacio-2); font-size: var(--q-texto-sm); }
 .compras .adq-recepcion > label { display: flex; gap: 8px; align-items: start; padding-block: 8px; }
 .compras .adq-recepcion input { margin-top: 4px; }
 .compras .adq-validacion { margin-top: 12px; }

@@ -2,19 +2,19 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-009-b';
-import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
-import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-005';
-import { cargarRecetas } from './recetas.js?v=qente-009-fix-02';
-import { cargarProveedores } from './proveedores.js?v=qente-ui-costos-01';
-import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
-import { cargarVentas } from './ventas.js?v=qente-009-d';
-import { cargarUsuarios } from './usuarios.js?v=qente-010';
-import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-010';
-import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-012-b';
-import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
-import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { cargarInventario } from './inventario.js?v=qente-ui-final-01';
+import { gestionarCategorias } from './categorias.js?v=qente-ui-final-01';
+import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-final-01';
+import { cargarRecetas } from './recetas.js?v=qente-ui-final-01';
+import { cargarProveedores } from './proveedores.js?v=qente-ui-final-01';
+import { cargarCompras } from './compras.js?v=qente-ui-final-01';
+import { cargarVentas } from './ventas.js?v=qente-ui-final-01';
+import { cargarUsuarios } from './usuarios.js?v=qente-ui-final-01';
+import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-ui-final-01';
+import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-ui-final-01';
+import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-final-01';
+import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 iniciarToastAdmin();
 
@@ -357,7 +357,7 @@ async function cargarProductos() {
   const contenedor = document.getElementById('tabla-productos');
   contenedor._productos = [];
   finalizarCargaProductos();
-  const finalizar = iniciarCarga(contenedor, { tipo: 'catalogo', filas: 5, mensaje: 'Cargando catálogo comercial' });
+  const finalizar = iniciarCarga(contenedor, { tipo: 'tabla', filas: 5, columnas: 8, mensaje: 'Cargando catálogo comercial' });
   finalizarCargaProductos = finalizar;
   const indicadores = ['productos-total', 'productos-total-presentaciones'].map((id) =>
     iniciarCarga(document.getElementById(id), { tipo: 'valor' }));
@@ -798,14 +798,17 @@ function tablaPedidos(pedidos, permitirCambios = true) {
 
 async function cargarPedidos() {
   const contenedor = document.getElementById('tabla-pedidos');
-  contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
+  const fin = iniciarCarga(contenedor, { tipo: 'tabla', columnas: 6, filas: 4 });
 
   try {
     const pedidos = await apiAdmin.pedidos();
+    fin();
     contenedor.innerHTML = tablaPedidos(pedidos);
+    return true;
   } catch (error) {
-    contenedor.innerHTML = `<p>${escapar(error.message)}</p>`;
-  }
+    fin(); contenedor.replaceChildren(crearEstado('conexion', { mensaje: error.message, accion: cargarPedidos, textoAccion: 'Reintentar' }));
+    return false;
+  } finally { fin(); }
 }
 
 document.getElementById('tabla-pedidos')?.addEventListener('change', async (evento) => {
@@ -825,22 +828,23 @@ document.getElementById('tabla-pedidos')?.addEventListener('change', async (even
   }
 });
 
-document.getElementById('btn-recargar-pedidos')?.addEventListener('click', () => {
-  cargarPedidos();
-  toast('Pedidos actualizados');
+document.getElementById('btn-recargar-pedidos')?.addEventListener('click', async (ev) => {
+  const fin = ocuparBoton(ev.currentTarget, 'Consultando…');
+  try { if (await cargarPedidos()) toast('Pedidos actualizados', 'exito'); } finally { fin(); }
 });
 
 // ------------------------------------------------------------- Mensajes ---
 async function cargarMensajes() {
   const contenedor = document.getElementById('tabla-mensajes');
-  contenedor.innerHTML = '<div class="loader"><div class="spinner"></div><p>Cargando…</p></div>';
+  const fin = iniciarCarga(contenedor, { tipo: 'tabla', columnas: 4, filas: 4 });
 
   try {
     const mensajes = await apiAdmin.mensajes();
+    fin();
 
     if (mensajes.length === 0) {
-      contenedor.innerHTML = '<p style="text-align:center;padding:30px">No hay mensajes todavía.</p>';
-      return;
+      contenedor.replaceChildren(crearEstado('vacio', { mensaje: 'No hay mensajes todavía.' }));
+      return true;
     }
 
     contenedor.innerHTML = `
@@ -872,10 +876,12 @@ async function cargarMensajes() {
             )
             .join('')}
         </tbody>
-      </table>`;
+       </table>`;
+    return true;
   } catch (error) {
-    contenedor.innerHTML = `<p>${escapar(error.message)}</p>`;
-  }
+    fin(); contenedor.replaceChildren(crearEstado('conexion', { mensaje: error.message, accion: cargarMensajes, textoAccion: 'Reintentar' }));
+    return false;
+  } finally { fin(); }
 }
 
 document.getElementById('tabla-mensajes')?.addEventListener('click', async (evento) => {
@@ -883,7 +889,8 @@ document.getElementById('tabla-mensajes')?.addEventListener('click', async (even
   if (!boton) return;
 
   if (!confirm('¿Eliminar este mensaje?')) return;
-
+  if (boton.disabled) return;
+  const fin = ocuparBoton(boton, 'Eliminando…');
   try {
     await apiAdmin.borrarMensaje(Number(boton.dataset.borrarMensaje));
     toast('Mensaje eliminado', 'exito');
@@ -891,12 +898,12 @@ document.getElementById('tabla-mensajes')?.addEventListener('click', async (even
     cargarResumen();
   } catch (error) {
     toast(error.message, 'error');
-  }
+  } finally { fin(); }
 });
 
-document.getElementById('btn-recargar-mensajes')?.addEventListener('click', () => {
-  cargarMensajes();
-  toast('Mensajes actualizados');
+document.getElementById('btn-recargar-mensajes')?.addEventListener('click', async (ev) => {
+  const fin = ocuparBoton(ev.currentTarget, 'Consultando…');
+  try { if (await cargarMensajes()) toast('Mensajes actualizados', 'exito'); } finally { fin(); }
 });
 
 // ------------------------------------------------------- Auto-refresco ---

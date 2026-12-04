@@ -9,7 +9,7 @@
   margin-bottom: 12px;
 }
 .inventario .inventario-note { color: var(--gris); font-size: 0.78rem; }
-.inventario button, .inventario input, .inventario select { font-size: 0.82rem; }
+.inventario button, .inventario input, .inventario select { font-size: var(--q-texto-sm); }
 .inventario button:disabled, .inventario input:disabled, .inventario select:disabled { cursor: not-allowed; }
 .inventario button:disabled { opacity: 0.65; }
 .inventario .inventario-primary, .inventario .inventario-secondary {
@@ -17,8 +17,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 10px 16px;
+  min-height: var(--q-control-alto);
+  padding: 6px 12px;
   border-radius: var(--radio-sm);
 }
 .inventario .inventario-primary { background: var(--inventario-acento); color: var(--blanco); font-weight: 600; }
@@ -50,13 +50,13 @@
 }
 .inventario .inventario-layout { display: grid; grid-template-columns: minmax(0, 72fr) minmax(0, 28fr); gap: 24px; align-items: start; }
 .inventario .inventario-list { min-width: 0; overflow: hidden; }
-.inventario .inventario-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 20px; }
+.inventario .inventario-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: var(--q-espacio-3); padding: var(--q-espacio-5); }
 .inventario .inventario-search { flex: 1 1 180px; }
 .inventario .inventario-toolbar label { display: block; font-size: 0.75rem; color: var(--gris); margin-bottom: 6px; }
 .inventario .inventario-toolbar input, .inventario .inventario-toolbar select {
   width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
+  min-height: var(--q-control-alto);
+  padding: 6px 10px;
   border: 1px solid var(--linea);
   border-radius: var(--radio-sm);
   background: var(--blanco);
@@ -65,8 +65,8 @@
 }
 .inventario .inventario-table-wrap { overflow-x: auto; }
 .inventario .inventario-table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; }
-.inventario .inventario-table th { padding: 14px 16px; background: var(--crema); color: var(--gris); font-size: 0.73rem; white-space: nowrap; }
-.inventario .inventario-table td { padding: 16px; border-top: 1px solid var(--linea); font-size: 0.82rem; }
+.inventario .inventario-table th { padding: 8px var(--q-celda-x); background: var(--crema); color: var(--gris); font-size: var(--q-texto-sm); }
+.inventario .inventario-table td { padding: var(--q-celda-y) var(--q-celda-x); border-top: 1px solid var(--linea); font-size: var(--q-texto-sm); }
 .inventario .inventario-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 16px; text-align: center; }
 .inventario .inventario-empty > svg { width: 40px; height: 40px; color: var(--cafe-humo); }
 .inventario .inventario-empty h3 { font: 600 0.95rem/1.5 var(--fuente-cuerpo); }
@@ -115,7 +115,7 @@
   width: min(660px, calc(100% - 32px));
   max-height: calc(100dvh - 48px);
   margin: auto;
-  padding: 24px;
+  padding: var(--q-espacio-6);
   border: 1px solid var(--linea);
   border-radius: var(--radio);
   background: var(--blanco);
@@ -124,8 +124,8 @@
 }
 .inventario .inventario-modal::backdrop { background: rgba(28, 25, 23, 0.55); }
 .inventario .inventario-modal__header, .inventario .inventario-modal__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.inventario .inventario-modal__header { margin-bottom: 24px; }
-.inventario .inventario-modal__header h2 { font-size: 1.35rem; }
+.inventario .inventario-modal__header { margin-bottom: var(--q-espacio-6); }
+.inventario .inventario-modal__header h2 { font-size: var(--q-titulo-modal); }
 .inventario .inventario-modal__header button { padding: 8px; }
 .inventario .inventario-modal__footer { justify-content: flex-end; }
 .inventario .inventario-modal small { display: block; color: var(--gris); font-size: 0.72rem; margin-top: 6px; }

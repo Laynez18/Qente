@@ -1,7 +1,7 @@
 import { apiProveedores as api } from './api.js?v=qente-007';
-import { escapar, toast } from './util.js?v=qente-ui-003';
+import { escapar, toast } from './util.js?v=qente-ui-final-01';
 import { formatoCosto, formatoImporte as moneda } from './costos-formato.js?v=qente-ui-costos-01';
-import { iniciarCarga, ocuparBoton, crearEstado } from './ui/feedback.js?v=qente-ui-003';
+import { iniciarCarga, ocuparBoton, crearEstado } from './ui/feedback.js?v=qente-ui-final-01';
 
 const raiz = document.getElementById('modulo-proveedores');
 const e = (valor) => escapar(valor).replace(/"/g, '&quot;').replace(/'/g, '&#39;');

@@ -2,11 +2,11 @@
  * QENTE-004-B — Insumos. La API es la única fuente de estados e indicadores.
  */
 import { apiInventario } from './api.js?v=qente-004-c';
-import './movimientos.js?v=qente-ui-costos-01';
+import './movimientos.js?v=qente-ui-final-01';
 import { formatoCosto, formatoImporte as dinero } from './costos-formato.js?v=qente-ui-costos-01';
-import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
-import { toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { gestionarCategorias } from './categorias.js?v=qente-ui-final-01';
+import { toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const porId = (id) => document.getElementById(id);
 const tabla = porId('inventario-filas');

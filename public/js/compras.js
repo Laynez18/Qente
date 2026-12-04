@@ -1,9 +1,9 @@
 // Listado y consulta independientes. Adquisición agrupada en su propio formulario.
 import { apiCompras as api } from './api.js?v=qente-008-fix-02';
-import { toast } from './util.js?v=qente-ui-003';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { toast } from './util.js?v=qente-ui-final-01';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 import { e, dinero, btn, campo, tabla, etiquetas, detalleHtml, modalidades, numero } from './compras-vistas.js?v=qente-ui-costos-01';
-import { crearAdquisicion } from './compras-adquisicion.js?v=qente-ui-costos-01';
+import { crearAdquisicion } from './compras-adquisicion.js?v=qente-ui-final-01';
 
 const raiz = document.getElementById('modulo-compras'), $ = (id) => document.getElementById(`comp-${id}`);
 let montado = false, pagina = 1, filtros = {}, editor, compra, tipo, foco, ocupado = false, intento = null;

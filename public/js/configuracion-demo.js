@@ -1,6 +1,6 @@
 import { secciones, crearEstadoConfiguracion, validarConfiguracion } from './configuracion-estado.js?v=qente-010';
-import { e, boton, campo, marcaDemo, notificar } from './ui/demo.js?v=qente-010';
-import { crearEstado } from './ui/feedback.js?v=qente-ui-003';
+import { e, boton, campo, marcaDemo, notificar } from './ui/demo.js?v=qente-ui-final-01';
+import { crearEstado } from './ui/feedback.js?v=qente-ui-final-01';
 
 const raiz = document.getElementById('modulo-configuracion'), $ = (id) => document.getElementById(`cfg-${id}`);
 let estado = crearEstadoConfiguracion(), montado = false;

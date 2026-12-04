@@ -1,7 +1,7 @@
 import { apiInventario } from './api.js?v=qente-004-c';
-import { toast } from './util.js?v=qente-ui-003';
+import { toast } from './util.js?v=qente-ui-final-01';
 import { formatoCosto, formatoImporte as dinero } from './costos-formato.js?v=qente-ui-costos-01';
-import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
+import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 const $ = (id) => document.getElementById(id);
 const form = $('movimiento-form'), modal = $('movimiento-modal');

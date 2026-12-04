@@ -1,6 +1,6 @@
 import { crearEstadoUsuarios, validarUsuario, validarRol, modulosPermisos, permisosValidos, acciones } from './usuarios-estado.js?v=qente-010';
-import { e, boton, campo, activo, tabla, marcaDemo, notificar, normalizar } from './ui/demo.js?v=qente-010';
-import { crearEstado } from './ui/feedback.js?v=qente-ui-003';
+import { e, boton, campo, activo, tabla, marcaDemo, notificar, normalizar } from './ui/demo.js?v=qente-ui-final-01';
+import { crearEstado } from './ui/feedback.js?v=qente-ui-final-01';
 
 const raiz = document.getElementById('modulo-usuarios'), $ = (id) => document.getElementById(`usr-${id}`);
 let estado = crearEstadoUsuarios(), montado = false, editor = null, foco = null, inicial = '';

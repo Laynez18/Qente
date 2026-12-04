@@ -49,6 +49,11 @@ No reutilizar la instrucción histórica de probar dentro de `data/`.
 
 ## 5. Scripts existentes
 
+QENTE-MVP-FINAL: `node test/integridad-mvp-final.cjs` comprueba migración,
+rollback, deduplicación, nueve acontecimientos, lectura por usuario, persistencia,
+coherencia de alertas y acceso/origen HTTP en SQLite temporal.
+Evidencia: [QENTE-MVP-FINAL](implementaciones/QENTE-MVP-FINAL.md).
+
 La siguiente lista describe lo que existe; **no es una orden de ejecución**.
 
 | Comando | Uso |

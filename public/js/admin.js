@@ -11,12 +11,14 @@ import { cargarCompras } from './compras.js?v=qente-ui-final-01';
 import { cargarVentas } from './ventas.js?v=qente-ui-final-01';
 import { cargarUsuarios } from './usuarios.js?v=qente-ui-final-01';
 import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-ui-final-01';
-import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-ui-dashboard-01';
+import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-mvp-final';
+import { crearNotificaciones } from './notificaciones.js?v=qente-mvp-final';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-final-01';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-final-01';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-final-01';
 
 iniciarToastAdmin();
+const notificacionesUI = crearNotificaciones();
 
 // El panel usa exclusivamente la cookie HttpOnly; eliminar tokens antiguos.
 try {
@@ -93,6 +95,7 @@ formLogin.noValidate = true;
 });
 
 function mostrarPanel(admin) {
+  notificacionesUI.iniciar();
   document.getElementById('admin-usuario').textContent = admin.usuario;
   document.getElementById('admin-rol').textContent =
     admin.rol === 'superadmin' ? 'Superadministrador' : admin.rol;
@@ -102,6 +105,7 @@ function mostrarPanel(admin) {
 }
 
 function mostrarLogin() {
+  notificacionesUI.detener();
   vistaPanel.classList.add('oculto');
   vistaLogin.classList.remove('oculto');
   formLogin.reset();
@@ -201,7 +205,7 @@ document.getElementById('inventario-consultar-mermas').addEventListener('click',
 document.getElementById('inventario-costos').addEventListener('click', () => navegarModulo('reportes', 'resumen', { seccion: 'costos' }));
 document.addEventListener('qente:analitica-navegar', (evento) => {
   const c = evento.detail;
-  if (c && ['reportes', 'inventario', 'compras', 'ventas'].includes(c.modulo)) navegarModulo(c.modulo, 'resumen', c);
+  if (c && ['reportes', 'inventario', 'compras', 'ventas', 'recetas'].includes(c.modulo)) navegarModulo(c.modulo, 'resumen', c);
 });
 document.addEventListener('qente:abrir-producto-receta', async (evento) => {
   navegarModulo('productos');

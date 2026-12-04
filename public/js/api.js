@@ -35,6 +35,8 @@ async function peticion(ruta, opciones = {}) {
     throw error;
   }
 
+  if (config.method && config.method !== 'GET' && !ruta.startsWith('/admin/notificaciones'))
+    document.dispatchEvent(new CustomEvent('qente:operacion-confirmada'));
   return datos;
 }
 

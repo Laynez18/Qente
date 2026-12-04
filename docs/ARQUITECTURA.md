@@ -1,5 +1,12 @@
 # QENTE — Arquitectura y persistencia
 
+QENTE-MVP-FINAL (local): migración aditiva `QENTE-MVP-FINAL`, transaccional e
+idempotente, registra notificaciones y lectura por administrador; respaldo previo
+del runner existente. `GET /api/admin/notificaciones` y
+`POST /api/admin/notificaciones/:id/leer` (`todas` o identificador) heredan
+autenticación/origen privados. Fuente compartida con Dashboard; lectura y
+resolución independientes. No aplicada en producción.
+
 Referencia vigente del **código local** al 2026-12-03: QENTE-008-FIX-01 en backend
 de Compras y QENTE-UI-008-A en su formulario. Estado operativo y autorizaciones:
 [ESTADO_PROYECTO.md](ESTADO_PROYECTO.md). Reglas funcionales:

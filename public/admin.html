@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/css/ventas.css?v=qente-ui-final-01">
   <link rel="stylesheet" href="/css/analitica.css?v=qente-ui-final-01">
   <link rel="stylesheet" href="/css/dashboard.css?v=qente-ui-dashboard-01">
+  <link rel="stylesheet" href="/css/mvp-final.css?v=qente-mvp-final">
   <link rel="stylesheet" href="/css/admin-demo.css?v=qente-ui-final-01">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
@@ -122,13 +123,15 @@
         <div><strong>QENTE</strong><span>Administración</span></div>
       </div>
       <div class="admin-topbar__actions">
-        <span class="admin-turno" title="La gestión de turnos está pendiente de desarrollo">
+        <button type="button" class="admin-turno" title="Acceder a Caja">
           <svg class="admin-icon" aria-hidden="true"><use href="#icon-turno"></use></svg>
-          Turno: sin definir
-        </span>
-        <span class="admin-notificaciones" role="img" aria-label="Notificaciones: no disponibles" title="Notificaciones no disponibles">
+          <span data-caja-estado>Consultando caja…</span>
+        </button>
+        <button type="button" class="admin-notificaciones" aria-label="Notificaciones" aria-expanded="false" aria-controls="notificaciones-panel">
           <svg class="admin-icon" aria-hidden="true"><use href="#icon-notificaciones"></use></svg>
-        </span>
+          <span data-contador></span>
+        </button>
+        <section id="notificaciones-panel" class="notificaciones-panel q-ui" aria-label="Notificaciones operativas" hidden></section>
         <div class="admin-account">
           <span class="admin-account__icon">
             <svg class="admin-icon" aria-hidden="true"><use href="#icon-cuenta"></use></svg>
@@ -740,6 +743,6 @@
   </div>
   <!-- Ambos consumidores comparten una sola instancia del gestor de categorías. -->
   <script type="importmap">{"imports":{"/js/categorias.js?v=qente-ui-003":"/js/categorias.js?v=qente-ui-006"}}</script>
-  <script type="module" src="/js/admin.js?v=qente-ui-dashboard-01"></script>
+  <script type="module" src="/js/admin.js?v=qente-mvp-final"></script>
 </body>
 </html>

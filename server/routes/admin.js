@@ -8,6 +8,20 @@ const router = express.Router();
 
 // Todas las rutas requieren sesión administrativa o el token privado de integración.
 router.use(requiereAdmin);
+// Capturar cambios confirmados, incluso si otro operador no tiene la campana abierta.
+const notificaciones = require('../services/notificaciones').crearServicioNotificaciones(db);
+router.use((req,res,next)=>{
+  if (!['GET','HEAD','OPTIONS'].includes(req.method) && !req.path.startsWith('/notificaciones')) {
+    try { notificaciones.sincronizar(); }
+    catch (error) { console.error('No se pudo consultar las alertas previas:',error.message); }
+    res.on('finish',()=>{
+      if (res.statusCode<400) try { notificaciones.sincronizar(); }
+      catch (error) { console.error('No se pudo actualizar las alertas operativas:',error.message); }
+    });
+  }
+  next();
+});
+router.use('/notificaciones', require('./notificaciones').crearRouterNotificaciones(db));
 router.use('/productos', require('./productos-admin'));
 router.use('/categorias-productos', require('./categorias').crearRouterCategorias('productos'));
 router.use('/recetas', require('./recetas'));

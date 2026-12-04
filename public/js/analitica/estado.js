@@ -21,7 +21,8 @@ export function crearEstado(modo) {
 }
 export function filtroActual(s) { return s.filtros[s.seccion] ||= { q: '', estado: '' }; }
 export function aplicarContexto(s, c = {}) {
+  c ||= {};
   if (periodos.some(([id]) => id === c.periodo)) s.periodo = c.periodo;
   if (c.desde && c.hasta) { compararRango(c.desde, c.hasta); s.desde = c.desde; s.hasta = c.hasta; }
-  else if (c.periodo && c.periodo !== 'personalizado') Object.assign(s, rango(c.periodo));
+  else if (s.periodo !== 'personalizado') Object.assign(s, rango(s.periodo));
 }

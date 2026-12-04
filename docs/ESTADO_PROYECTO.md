@@ -1,12 +1,20 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-04, QENTE-UI-DASHBOARD implementado localmente; QENTE-DATA-001 verificado en base demo; QENTE-UI-FINAL-01 local; aceptación visual pendiente**. Fuente de continuidad,
+Actualizado: **2026-12-04, QENTE-MVP-FINAL implementado localmente y verificado en integridad aislada; aceptación manual y publicación pendientes**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 1. Situación general
+
+- **QENTE-MVP-FINAL implementado localmente:** Reportes tabular por perspectivas,
+  filtros corregidos, campana persistente por administrador y fuente compartida
+  con Dashboard, encabezado de Caja real. Tres comprobaciones críticas aisladas
+  satisfactorias; sin UI automatizada, aceptación, commit/push/despliegue ni
+  cambios en bases operativa/demo. Migración aditiva `QENTE-MVP-FINAL` pendiente
+  en entornos operativos. [Alcance, evidencia, límites y publicación](implementaciones/QENTE-MVP-FINAL.md).
+  Cierre local del alcance solicitado; no certificación de aceptación.
 
 - **QENTE-UI-DASHBOARD implementado localmente:** Dashboard ejecutivo
   interactivo con paneles independientes de ventas/costos/ganancia, evolución por
@@ -105,7 +113,7 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 | Módulo | Estado vigente |
 |---|---|
-| Dashboard | QENTE-UI-DASHBOARD local: paneles ejecutivos independientes, gráficas históricas, demanda, pagos, categorías, compras/costos, pulso y alertas; verificación técnica focalizada, revisión manual pendiente; Mensajes conservado |
+| Dashboard | QENTE-UI-DASHBOARD conservado; MVP-FINAL comparte causas de alertas con la campana persistente. Gráficas y controles independientes, Mensajes conservado; aceptación manual pendiente |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
 | Ventas | 009-B/C/D locales: POS persistente, reservas/entrega/costos, cobros/Caja, cancelaciones/devoluciones, PDF BLOB e historial; técnica aislada satisfactoria, migración operativa/aceptación manual pendientes |
 | Inventario | QENTE-004-C/UI-006 + 009-B: disponibilidad/reservas y consumo comercial protegido, CPP intacto; validación manual pendiente |
@@ -113,11 +121,17 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
 | Recetas | Composición + complementos por categoría reutilizados por 009-B para reservas/snapshots/consumo; migración operativa y validación manual pendientes |
 | Usuarios y roles | QENTE-010: frontend demostrativo local, estado en memoria; sin cuentas/permisos efectivos, aceptación manual pendiente |
-| Reportes | 011-B/C locales: diez secciones con consultas/agregados completos, costos históricos/ventas/Caja, comparaciones y exportación XLSX/PDF/HTML; técnica aislada, validación manual pendiente |
+| Reportes | MVP-FINAL local: diez secciones tabulares por perspectivas, indicadores comparativos, filtros iniciales corregidos, orden/selección/detalle/paginación; gráficos y exportación completa conservados. Técnica aislada OK; aceptación manual pendiente |
 | Configuración | QENTE-010: preferencias demostrativas por sección, solo en memoria; configuración real intacta, aceptación manual pendiente |
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-MVP-FINAL:** tablas/perspectivas y filtros de Reportes; notificaciones
+  persistentes con resolución independiente de lectura; Caja real en encabezado.
+  Dashboard gráfico conservado. Verificación aislada de analítica, comprobantes
+  y notificaciones/migración/seguridad. Revisión manual y migración operativa
+  pendientes. Cambios locales sin commit.
 
 - **QENTE-UI-DASHBOARD:** rediseño ejecutivo del Dashboard con paneles y
   controles independientes (rango, granularidad, producto/presentación, métrica,
@@ -282,6 +296,7 @@ sin SVG. Categorías antiguas de artículos no se reconstruyen: etiqueta actual.
 | Ámbito | Pendiente | Evidencia |
 |---|---|---|
 | QENTE-UI-DASHBOARD | Revisión visual/manual: composición, controles aislados, tooltips/fechas, leyendas, comparación, responsive, accesibilidad y accesos | Informe QENTE-UI-DASHBOARD; verificación técnica y HTTP focalizada |
+| QENTE-MVP-FINAL | Aceptación de tablas/filtros, campana/lectura/resolución, Caja, accesos, responsive y estados vacíos; migración/publicación solo tras autorización | Informe MVP-FINAL; tres comprobaciones críticas aisladas satisfactorias |
 | Compras integral | Revisión manual incluyendo FIX-02: una compra por proveedor, recepción progresiva/CPP, adjuntos y tres etapas | Informe FIX-02 |
 | Terminología de Compras | Implementado «Recibido» y «Confirmar recepción» en FIX-02; revisar manualmente | Autorización del propietario |
 | Formulario de vinculación | Mejora visual de la vinculación de artículos a proveedores | No iniciada |
@@ -354,17 +369,19 @@ migraciones monetarias nuevas.
 
 ## 8. Próxima acción
 
-**Próxima acción vigente:** revisión visual manual del propietario de
-QENTE-UI-DASHBOARD y UI-FINAL-01 al100%, con registro de hallazgos/aceptación por
-evidencia; conservar la revisión funcional pendiente del plan maestro. No iniciar
-otros rediseños individuales ni publicación/migración operativa automáticamente.
+**Próxima acción vigente:** aceptación manual del checklist
+[QENTE-MVP-FINAL](implementaciones/QENTE-MVP-FINAL.md), incluido Dashboard y
+UI-FINAL-01 al 100 %. Registrar hallazgos sin inferir aprobación. Publicación y
+migración operativa requieren autorización, respaldo y ventana coordinada.
+No iniciar rediseños ni pendientes históricos automáticamente.
 
 **Punto final vigente:** el propietario valida manualmente las seis fases y
 Compras/entregas anteriores; registrar evidencia/incidencias sin inferir aceptación.
 No queda fase del plan maestro en ejecución. Informes 009-B/C/D, 011-B/C y 012-B
 permiten retomar sin repetir diagnósticos. Publicación/migración operativa necesitan
 autorización y coordinación; SQLite/infraestructura remotas no se tocaron.
-UI-FINAL no autorizado. Incidencias previas y ws/Puppeteer dev permanecen abiertas.
+UI-FINAL-01 y MVP-FINAL implementados localmente; aceptación manual pendiente.
+Incidencias previas y ws/Puppeteer dev permanecen abiertas.
 
 ### Antecedentes PRE-CLEAN (no instrucciones vigentes)
 

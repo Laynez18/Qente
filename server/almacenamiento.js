@@ -86,6 +86,7 @@ function abrirAlmacenamiento(config, { inicializar = false } = {}) {
     migraciones.push(['QENTE-009-B', migrarVentas]);
     migraciones.push(['QENTE-009-C', migrarCaja]);
     migraciones.push(['QENTE-009-D', migrarComprobantesVentas]);
+    migraciones.push(['QENTE-MVP-FINAL', require('./migrations/notificaciones').migrarNotificaciones]);
     const pendientes = migraciones.filter(([version]) => !aplicadas.has(version));
     if (existia && pendientes.length && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get()) {
       crearRespaldo(db, config.dbPath, { prefijo: aplicadas.has('QENTE-005-C') ? 'qente-pre-migracion' : 'qente-pre-005-c' });

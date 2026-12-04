@@ -115,6 +115,7 @@ function crearServicioAnalitica(db) {
       metrica('Stock bajo',activos.filter((r)=>r.estado_stock==='stock_bajo').length);metrica('Agotados',activos.filter((r)=>r.estado_stock==='sin_stock').length);
       metrica('Valor de existencias',conocido(activos,'valor'),'moneda','Valoración actual; incompleta si falta costo.');
       agregar('Existencias y reservas actuales',[columna('nombre','Artículo'),columna('categoria','Categoría'),columna('estado','Activo','numero'),columna('stock_actual','Físico','numero'),columna('reservas','Reservas','numero'),columna('disponible','Disponible','numero'),columna('unidad','Base'),columna('costo_unitario','CPP','costo'),columna('valor','Valor','moneda')],filas,'nombre','valor','Estado actual, no saldo histórico por período. No se suman cantidades incompatibles.');
+      agregar('Artículos críticos',[columna('nombre','Artículo'),columna('estado_stock','Estado'),columna('stock_actual','Stock','numero'),columna('stock_minimo','Mínimo','numero'),columna('unidad','Base')],activos.filter((r)=>r.estado_stock!=='en_stock'),'nombre','stock_actual','Estado actual. No sumar cantidades de bases incompatibles.');
       agregar('Distribución por categoría',[columna('grupo','Categoría'),columna('articulos','Artículos','numero')],agrupar(filas.map((r)=>({...r,articulos:1})),(r)=>r.categoria,['articulos']),'grupo','articulos');
       const ids=new Set(filas.map((r)=>r.id));
       const movimientos=todos('movimientos_inventario').filter((r)=>ids.has(r.insumo_id)&&periodo(r.creado_en,f)&&(!f.tipo||r.tipo===f.tipo));
@@ -151,6 +152,7 @@ function crearServicioAnalitica(db) {
         const recibidas=lineas.filter((l)=>{const r=porLinea.get(l.id);return r&&periodo(r.recibido_en,f);}).map((l)=>({...l,recibido_en:porLinea.get(l.id).recibido_en,importe:l.subtotal_centimos/100}));
         agregar('Recepciones efectivas',[columna('recibido_en','Fecha UTC'),columna('compra_id','Compra','numero'),columna('articulo','Artículo'),columna('cantidad_ingresada','Cantidad','numero'),columna('unidad','Unidad'),columna('importe','Valor recibido','moneda')],recibidas,'recibido_en','importe','Fecha de recepción, independiente de fecha de adquisición. No acredita pago.');
         agregar('Precios reales de adquisición',[columna('articulo','Artículo'),columna('proveedor','Proveedor'),columna('presentacion','Presentación'),columna('precio','Precio real','moneda'),columna('costo_base','Costo por base','costo'),columna('unidad_base','Base')],detalles,'articulo','costo_base');
+        agregar('Artículos adquiridos',[columna('compra_id','Compra','numero'),columna('proveedor','Proveedor'),columna('articulo','Artículo'),columna('presentacion','Presentación'),columna('cantidad','Presentaciones','numero'),columna('cantidad_base','Cantidad base','numero'),columna('unidad_base','Base'),columna('importe','Subtotal','moneda'),columna('recibido_en','Recepción UTC')],detalles,'articulo','importe','Adquisiciones vigentes por fecha comercial; cantidades de bases diferentes no se suman.');
       } else if(seccion==='proveedores') {
         const ps=todos('proveedores').filter((r)=>buscar(r,['nombre'])&&(!f.estado||r.estado===(f.estado==='activos'?1:0)));
         extras.registros_fuente=ps.length;
@@ -186,13 +188,18 @@ function crearServicioAnalitica(db) {
       agregar('Detalle de mermas',[columna('creado_en','Fecha UTC'),columna('articulo','Artículo'),columna('cantidad_ingresada','Cantidad','numero'),columna('unidad_ingresada','Unidad'),columna('motivo','Motivo'),columna('costo_unitario','Costo aplicado','costo'),columna('costo_total','Pérdida','moneda'),columna('origen','Origen'),columna('observacion','Detalle')],filas,'articulo','costo_total');
       for(const [titulo,key] of [['Mermas por artículo','articulo'],['Mermas por categoría actual','categoria'],['Mermas por motivo','motivo'],['Evolución de pérdidas',null]])
         agregar(titulo,[columna('grupo',titulo),columna('costo_total','Pérdida (incompleta si falta costo)','moneda')],agrupar(filas,(r)=>key?r[key]:grupo(r.creado_en,f),['costo_total']),'grupo','costo_total');
+      agregar('Frecuencia por motivo',[columna('grupo','Motivo'),columna('operaciones','Operaciones','numero')],agrupar(filas.map((r)=>({...r,operaciones:1})),(r)=>r.motivo,['operaciones']),'grupo','operaciones');
     } else if(seccion==='productos') {
-      const productos=todos('productos'),pps=todos('presentaciones_producto');
+      const productos=todos('productos'),pps=todos('presentaciones_producto'),composiciones=[];
       const filas=pps.map((p)=>{
         const producto=productos.find((r)=>r.id===p.producto_id),r=recetas.obtener(p.id);
         const comp=complementos.resolver(r.categoria_id,1),solapa=comp.some((c)=>r.ingredientes.some((i)=>i.insumo_id===c.insumo_id));
         const servicio=comp.some((c)=>c.errores.length)?null:conocido(comp,'costo');
         const costo=r.estado_configuracion!=='configurada'||solapa||servicio===null||r.costo_total===null?null:sumar(r.costo_total,servicio,false);
+        if (buscar({producto:r.producto,presentacion:r.presentacion},['producto','presentacion'])&&(!f.categoria_id||r.categoria_id===Number(f.categoria_id))) {
+          for (const [origen,componentes] of [['Preparación / directo',r.ingredientes],['Complemento de servicio',comp]])
+            for (const i of componentes) composiciones.push({producto:r.producto,presentacion:r.presentacion,articulo:i.articulo,origen,cantidad_base:i.cantidad_base,unidad_base:i.unidad_base,costo:i.costo});
+        }
         return {producto_id:r.producto_id,producto:r.producto,presentacion:r.presentacion,tipo:r.tipo,activo:producto.estado&&p.estado?1:0,categoria_id:r.categoria_id,categoria:r.categoria,configuracion:r.estado_configuracion,
           precio:p.precio_centimos/100,preparacion:r.costo_total,complementos:servicio,relaciones:comp.length,costo,margen:costo===null||p.precio_centimos===0?null:(p.precio_centimos/100-costo)/(p.precio_centimos/100)*100};
       }).filter((r)=>buscar(r,['producto','presentacion'])&&(!f.categoria_id||r.categoria_id===Number(f.categoria_id)));
@@ -202,6 +209,9 @@ function crearServicioAnalitica(db) {
       metrica('Composiciones pendientes',filas.filter((r)=>r.configuracion!=='configurada').length);
       metrica('Costo de preparación estimado',null,'moneda','Por presentación; no suma capacidades incompatibles.');metrica('Costo de complementos estimado',null,'moneda','Por presentación; consultar tabla.');
       agregar('Productos, composiciones y márgenes estimados',[columna('producto','Producto'),columna('presentacion','Presentación'),columna('tipo','Tipo'),columna('categoria','Categoría'),columna('activo','Activo','numero'),columna('configuracion','Composición'),columna('relaciones','Complementos configurados','numero'),columna('preparacion','Preparación/directo','costo'),columna('complementos','Complementos','costo'),columna('costo','Costo estimado completo','costo'),columna('precio','Precio comercial','moneda'),columna('margen','Margen estimado %','numero')],filas,'producto','margen','Estimaciones actuales, no rentabilidad histórica. Solapamiento/configuración inválida: costo incompleto.');
+      const rendimiento=consultar('ventas',{...q,comparar:'false'});
+      agregar('Composición por presentación',[columna('producto','Producto'),columna('presentacion','Presentación'),columna('articulo','Artículo'),columna('origen','Origen'),columna('cantidad_base','Cantidad base','numero'),columna('unidad_base','Base'),columna('costo','Costo estimado','costo')],composiciones,'articulo','costo','Composición y costos actuales por unidad comercial, no consumo ni costo histórico.');
+      modelos.push(...rendimiento.modelos.filter((m)=>['Productos vendidos','Presentaciones vendidas'].includes(m.titulo)));
     } else if(['ventas','rentabilidad','caja','resumen','dashboard'].includes(seccion)) {
       if(['resumen','dashboard'].includes(seccion)) {
         const comunes={...q,comparar:'false'};
@@ -255,6 +265,9 @@ function crearServicioAnalitica(db) {
           agregar('Cancelaciones',[columna('codigo','Código'),columna('cancelado_en','Cancelación UTC'),columna('importe','Importe anulado','moneda'),columna('pago','Situación económica')],pedidos.filter((p)=>p.cancelado_en&&periodo(p.cancelado_en,f)&&coincide(p)).map((p)=>({...p,importe:p.total_centimos/100})),'codigo','importe');
           const devoluciones=db.prepare(`SELECT d.*,c.pedido_id,c.importe_centimos,c.metodo,p.codigo FROM caja_devoluciones d JOIN caja_cobros c ON c.id=d.cobro_id JOIN ventas_pedidos p ON p.id=c.pedido_id`).all().filter((r)=>periodo(r.creado_en,f)&&buscar(r,['codigo','usuario']));
           agregar('Devoluciones efectivas',[columna('codigo','Pedido'),columna('creado_en','Fecha UTC'),columna('metodo','Método'),columna('importe','Devuelto','moneda')],devoluciones.map((r)=>({...r,importe:r.importe_centimos/100})),'codigo','importe');
+          const cobros=db.prepare('SELECT c.*,p.codigo FROM caja_cobros c JOIN ventas_pedidos p ON p.id=c.pedido_id').all()
+            .filter((r)=>periodo(r.creado_en,f)&&buscar(r,['codigo','metodo']));
+          agregar('Cobros por método y operación',[columna('codigo','Pedido'),columna('creado_en','Fecha de cobro UTC'),columna('metodo','Método'),columna('importe','Cobrado','moneda')],cobros.map((r)=>({...r,importe:r.importe_centimos/100})),'codigo','importe','Fecha efectiva del cobro; no acredita venta finalizada ni descuenta devoluciones.');
         } else if(seccion==='rentabilidad') {
           extras.registros_fuente=reconocidas.length;
           metrica('Ventas reconocidas',total,'moneda');metrica('Costo histórico de ventas',costo,'moneda','Costos capturados en entrega de las ventas reconocidas; NULL si falta alguno.');
@@ -440,24 +453,8 @@ function crearServicioAnalitica(db) {
             {etiqueta:'Por entregar',valor:pedidos.por_entregar,tipo:'numero'},{etiqueta:'Por cobrar',valor:pedidos.por_cobrar,tipo:'numero'}],
           destino:{modulo:'ventas',apartado:'despacho'},accion:'Ver Pedidos'},
       ];
-      const alertas=[];
-      for(const a of stock.alertas)alertas.push({tono:a.estado_stock==='sin_stock'?'error':'advertencia',
-        titulo:a.nombre,detalle:`${a.estado_stock==='sin_stock'?'Agotado':'Stock bajo'} · ${a.stock_actual} ${a.unidad_abreviatura}`,
-        accion:'Inventario',destino:{modulo:'inventario'}});
-      if(compras.pendientes)alertas.push({tono:'advertencia',titulo:'Compras pendientes',
-        detalle:`${compras.pendientes} compra(s) · ${compras.lineas_pendientes} línea(s) por recibir`,
-        accion:'Compras',destino:{modulo:'compras'}});
-      if(pedidos.por_entregar)alertas.push({tono:'advertencia',titulo:'Pedidos por entregar',
-        detalle:`${pedidos.por_entregar} pedido(s) esperan entrega`,accion:'Pedidos',destino:{modulo:'ventas',apartado:'despacho'}});
-      if(pedidos.por_cobrar)alertas.push({tono:'advertencia',titulo:'Pedidos por cobrar',
-        detalle:`${pedidos.por_cobrar} pedido(s) pendientes de cobro`,accion:'Caja',destino:{modulo:'reportes',seccion:'caja'}});
-      if(devoluciones)alertas.push({tono:'error',titulo:'Devoluciones pendientes',
-        detalle:`${devoluciones} operación(es) requieren atención`,accion:'Ventas',destino:{modulo:'ventas',apartado:'despacho'}});
-      if(mermas7)alertas.push({tono:'info',titulo:'Mermas recientes',
-        detalle:`${mermas7} merma(s) en los últimos siete días`,accion:'Reporte',destino:{modulo:'reportes',seccion:'mermas'}});
-      if(caja)alertas.push({tono:'info',titulo:'Sesión de caja abierta',
-        detalle:'La operación puede registrar cobros',accion:'Caja',destino:{modulo:'reportes',seccion:'caja'}});
-      return {grupos,alertas,metricas:{valor_inventario:valorInventario,stock_bajo:stock.indicadores.stock_bajo,
+      const compartidas=require('./notificaciones').crearServicioNotificaciones(db).activas();
+      return {grupos,alertas:compartidas,metricas:{valor_inventario:valorInventario,stock_bajo:stock.indicadores.stock_bajo,
         agotados:stock.indicadores.sin_stock,compras_pendientes:compras.pendientes,
         pedidos_por_entregar:pedidos.por_entregar,pedidos_por_cobrar:pedidos.por_cobrar,
         cobros_hoy:cobrosHoy,diferencias_7d:diferencias7,mermas_7d:mermas7}};

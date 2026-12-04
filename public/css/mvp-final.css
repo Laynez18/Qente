@@ -1,0 +1,24 @@
+/* Sólo administración: conserva la escala UI-FINAL-01. */
+#modulo-reportes .an-graficos{display:block}
+#modulo-reportes .q-tabla-contenedor{max-height:480px;overflow:auto}
+#modulo-reportes thead{position:sticky;top:0;z-index:1;background:var(--crema,#faf7f2)}
+#modulo-reportes td,#modulo-reportes th{padding:7px 10px}
+#modulo-reportes tbody tr:nth-child(even){background:#f7f4ef}
+#modulo-reportes tbody tr:hover{background:#eee7dc}
+#modulo-reportes tr:has(input:checked){background:#e5eee6}
+#modulo-reportes .an-numero{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#modulo-reportes .an-negativo{color:#a53f36}
+.an-perspectiva{max-width:520px;margin:14px 0}
+.an-indicadores-tabla summary{cursor:pointer;font-weight:600;padding:10px}
+.admin-topbar__actions{position:relative}
+.admin-notificaciones,.admin-turno{cursor:pointer;background:transparent;border:1px solid #ded5ca;border-radius:8px;padding:7px;color:inherit}
+.notificaciones-panel{position:absolute;right:0;top:100%;width:min(430px,90vw);max-height:70vh;overflow:auto;background:#fffdf9;border:1px solid #ded5ca;border-radius:12px;padding:14px;box-shadow:0 12px 35px #35291a30;z-index:100}
+.notificaciones-panel header{display:flex;justify-content:space-between;gap:8px}
+.notificacion{border-bottom:1px solid #e9e2d8;padding:12px 0}
+.notificacion p{margin:4px 0}
+.notificacion[data-leida="false"]{border-left:3px solid #6f4e37;padding-left:9px}
+.notificacion small{display:block;color:#665e55}
+.notificacion .q-acciones{margin-top:6px}
+.admin-notificaciones:focus-visible,.admin-turno:focus-visible{outline:2px solid #4f8a63;outline-offset:3px}
+.dash .dash-alertas{max-height:430px;overflow:auto}
+@media(prefers-reduced-motion:no-preference){.notificaciones-panel{animation:qente-panel-entrada .15s ease-out}@keyframes qente-panel-entrada{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}}

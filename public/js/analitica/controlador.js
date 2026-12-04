@@ -1,7 +1,7 @@
 import { reportes, dashboard, periodos, nombresGrupo, advertencias } from './configuracion.js?v=qente-012-b';
-import { crearEstado as crearEstadoAnalitico, rango, compararRango, aplicarContexto, filtroActual } from './estado.js?v=qente-011-012-a';
+import { crearEstado as crearEstadoAnalitico, rango, compararRango, aplicarContexto, filtroActual } from './estado.js?v=qente-mvp-final';
 import { consultarReporte, consultarDashboard, filtrosEstado } from './adaptadores.js?v=qente-012-b';
-import { e, boton, indicadores, bloque, modeloPendiente } from './componentes.js?v=qente-012-b';
+import { e, boton, indicadores, bloque, modeloPendiente, indicadoresTabla, valor } from './componentes.js?v=qente-mvp-final';
 import { crearEstado, iniciarCarga, ocuparBoton } from '../ui/feedback.js?v=qente-ui-final-01';
 import { toast } from '../util.js?v=qente-ui-final-01';
 import { apiCompras } from '../api.js?v=qente-009-fix-02';
@@ -33,9 +33,10 @@ export function crearAnalitica(host, modo) {
     const c = config(), f = filtroActual(s);
     host.querySelectorAll('[data-seccion]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.seccion === s.seccion)));
     $('periodo').value = s.periodo; $('desde').value = s.desde; $('hasta').value = s.hasta; $('comparar').checked = s.comparar;
+    for (const campo of ['desde','hasta']) { $(campo).required = s.periodo === 'personalizado'; }
     $('grupo').innerHTML = c.agrupaciones.length ? c.agrupaciones.map((id) => `<option value="${id}">${nombresGrupo[id]}</option>`).join('') : '<option>Consulta actual</option>';
     $('grupo').disabled = !c.agrupaciones.length;
-    if (c.agrupaciones.length) $('grupo').value = c.agrupaciones.includes(s.grupo) ? s.grupo : c.agrupaciones[0];
+    if (c.agrupaciones.length) { s.grupo = c.agrupaciones.includes(s.grupo) ? s.grupo : c.agrupaciones[0]; $('grupo').value = s.grupo; }
     $('especificos').innerHTML = modo === 'dashboard' ? '' : `<h3 class="q-panel__titulo">${e(c.titulo)}</h3><div class="q-filtros"><label class="q-campo"><span>${s.seccion === 'compras' ? 'Código o proveedor' : ['costos', 'inventario', 'mermas'].includes(s.seccion) ? 'Buscar artículo' : 'Buscar en el reporte'}</span><input class="q-control" type="search" maxlength="150" data-campo="q" value="${e(f.q)}" autocomplete="off"></label>
       ${filtrosEstado[s.seccion] ? `<label class="q-campo"><span>Estado</span><select class="q-control" data-campo="f-estado"><option value="">Todos</option>${filtrosEstado[s.seccion].map(([id, t]) => `<option value="${id}" ${id === f.estado ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
       ${['inventario','mermas','productos'].includes(s.seccion) ? `<label class="q-campo"><span>Categoría actual</span><select class="q-control" data-campo="categoria_id"><option value="">Todas</option>${(s.datos?.catalogos?.categorias||[]).map((c)=>`<option value="${c.id}" ${String(c.id)===f.categoria_id?'selected':''}>${e(c.nombre)}</option>`).join('')}</select></label>`:''}
@@ -56,10 +57,12 @@ export function crearAnalitica(host, modo) {
     const activo = document.activeElement;
     const objetivo = activo && host.contains(activo) ? { accion: activo.dataset.an, key: activo.dataset.key, columna: activo.dataset.columna, grafico: activo.dataset.grafico } : null;
     const c = config(), d = s.datos || { metricas: {} };
-    let html = indicadores(c.indicadores, d.metricas);
+    let html = modo === 'reportes' ? indicadoresTabla(d.metricas) : indicadores(c.indicadores, d.metricas);
     if (modo === 'dashboard') html += accesos();
     const modelos = d.modelos || c.analisis.map((titulo) => d.principal?.titulo === titulo ? d.principal : modeloPendiente(titulo, c.columnas));
-    html += `<div class="an-graficos">${modelos.map((m, i) => bloque(m, `${s.seccion}-${i}`, s)).join('')}</div>`;
+    const perspectiva = Math.min(s.perspectivas?.[s.seccion] || 0, Math.max(0, modelos.length - 1));
+    if (modo === 'reportes') html += `<label class="q-campo an-perspectiva"><span>Perspectiva de análisis</span><select class="q-control" data-campo="perspectiva">${modelos.map((m,i)=>`<option value="${i}" ${i===perspectiva?'selected':''}>${e(m.titulo)} · ${m.total ?? 0}</option>`).join('')}</select></label>`;
+    html += `<div class="an-graficos">${modelos.map((m, i) => modo === 'reportes' && i !== perspectiva ? '' : bloque(m, `${s.seccion}-${i}`, s)).join('')}</div>`;
     if (d.actuales) html += bloque(d.actuales, 'costos-actuales', s);
     if (modo === 'dashboard') {
       html += `<section class="q-panel"><h3 class="q-panel__titulo">Situación operativa actual</h3><div class="an-operacion">${(d.operacion || []).map(([t, n, destino]) => `<div><span>${e(t)}</span><strong>${n === null ? 'No disponible' : e(n)}</strong>${boton('Consultar ↗', 'navegar', `data-modulo="${destino === 'mermas' ? 'reportes' : destino}" data-destino="${destino === 'mermas' ? 'mermas' : destino === 'ventas' ? t==='Estado de caja'?'caja':'despacho' : ''}"`, 'q-btn--compacto')}</div>`).join('')}</div></section>`;
@@ -77,6 +80,7 @@ export function crearAnalitica(host, modo) {
     }
   }
   async function cargar() {
+    s.seleccion = {};
     clearTimeout(timer); controller?.abort(); controller = new AbortController();
     $('actualizar').disabled = false;
     const buscadorActivo = document.activeElement === $('q');
@@ -107,6 +111,7 @@ export function crearAnalitica(host, modo) {
     } finally { fin(); if (actual === s.version) $('actualizar').disabled = false; }
   }
   async function detalleCompra(id, b) {
+    titulo.textContent = 'Consulta de compra';
     detalleController?.abort(); detalleController = new AbortController(); const signal = detalleController.signal;
     foco = b; $('detalle-modal').showModal();
     const fin = iniciarCarga($('detalle'), { tipo: 'formulario' });
@@ -121,6 +126,8 @@ export function crearAnalitica(host, modo) {
     s.desde = $('desde').value; s.hasta = $('hasta').value; s.periodo = $('periodo').value; s.pagina = 1; cargar();
   });
   host.addEventListener('change', (ev) => {
+    if (ev.target.dataset.campo === 'perspectiva') { s.perspectivas ||= {}; s.perspectivas[s.seccion] = Number(ev.target.value); render(); return; }
+    if (ev.target.dataset.fila) { s.seleccion ||= {}; s.seleccion[ev.target.dataset.fila] = ev.target.checked; ev.target.closest('tr').classList.toggle('an-seleccionada',ev.target.checked); return; }
     if (ev.target.dataset.grafico) { s.tipos[ev.target.dataset.grafico] = ev.target.value; s.vistas[ev.target.dataset.grafico] = 'grafico'; render(); return; }
     const campo = ev.target.dataset.campo;
     if (campo === 'periodo') { s.periodo = ev.target.value; if (s.periodo !== 'personalizado') Object.assign(s, rango(s.periodo)); s.pagina = 1; cargar(); }
@@ -137,8 +144,8 @@ export function crearAnalitica(host, modo) {
   host.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-an]'); if (!b) return;
     const a = b.dataset.an, key = b.dataset.key;
-    if (a === 'seccion' && reportes[b.dataset.seccion]) { s.seccion = b.dataset.seccion; s.pagina = 1; cargar(); }
-    if (a === 'vista') { s.vistas[key] = s.vistas[key] === 'tabla' ? 'grafico' : 'tabla'; render(); }
+    if (a === 'seccion' && reportes[b.dataset.seccion]) { s.seccion = b.dataset.seccion; s.pagina = 1; s.seleccion={}; cargar(); }
+    if (a === 'vista') { s.vistas[key] = (s.vistas[key] || (modo==='reportes'?'tabla':'grafico')) === 'tabla' ? 'grafico' : 'tabla'; render(); }
     if (a === 'ordenar') { const anterior = s.ordenes[key]; s.ordenes[key] = { key: b.dataset.columna, direccion: anterior?.key === b.dataset.columna ? -anterior.direccion : 1 }; render(); }
     if (a === 'pagina') { s.pagina += Number(b.dataset.delta); cargar(); }
     if (a === 'pagina-local') {s.paginasModelos ||= {};s.paginasModelos[key]=(s.paginasModelos[key]||1)+Number(b.dataset.delta);render();}
@@ -146,6 +153,15 @@ export function crearAnalitica(host, modo) {
     if (a === 'reportes') navegar('reportes', { seccion: 'resumen' });
     if (a === 'navegar') navegar(b.dataset.modulo, b.dataset.modulo === 'reportes' ? { seccion: b.dataset.destino } : { apartado: b.dataset.destino });
     if (a === 'compra') detalleCompra(Number(b.dataset.id), b);
+    if (a === 'detalle-fila') {
+      const indice = Number(key.slice(key.lastIndexOf('-')+1)), m = s.datos?.modelos?.[indice], r = m?.filas[Number(b.dataset.indice)];
+      if (r?.compra_id) { detalleCompra(r.compra_id,b); return; }
+      if (r) {
+        foco=b; titulo.textContent=m.titulo;
+        $('detalle').innerHTML=`<dl>${m.columnas.map((c)=>`<dt>${e(c.label)}</dt><dd>${e(valor(r[c.key],c.tipo))}</dd>`).join('')}</dl><p class="q-ayuda">${e(m.alcance)}</p>`;
+        $('detalle-modal').showModal();
+      }
+    }
     if (a === 'cerrar-detalle') $('detalle-modal').close();
     if (a === 'exportar') exportar(b);
   });

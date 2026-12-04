@@ -1,12 +1,57 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, PRE-CLEAN / QENTE-UI-AUD-001 documentado**. Fuente de continuidad,
+Actualizado: **2026-12-03, fases 1–6 implementadas localmente; validación manual pendiente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
 Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 1. Situación general
+
+- **Cierre funcional local del plan maestro:** 009-B/C/D, 011-B/C y 012-B tienen
+  implementación y comprobaciones focalizadas aisladas. No aceptación integral,
+  publicación ni prueba sobre datos reales. Informes por fase en implementaciones.
+  **Siguiente acción vigente:** validación manual del propietario; no despliegue
+  ni migración operativa automática. Los próximos puntos de fases anteriores
+  registrados debajo son antecedentes de esta misma ejecución.
+- Reportes/Dashboard consumen autoridad analítica compartida y datos reales:
+  reconocimiento al finalizar, costos históricos, abastecimiento/caja, exportación
+  completa XLSX/PDF/HTML y comparación temporal. [011-C](implementaciones/QENTE-011-C.md),
+  [012-B](implementaciones/QENTE-012-B.md).
+  UI-FINAL continúa excluido; Usuarios/Configuración continúan demostrativos.
+
+- **011-B implementado/verificado en temporal**, servicio analítico
+  compartido, seis secciones de abastecimiento con todos los registros filtrados.
+  [Informe](implementaciones/QENTE-011-B.md).
+
+- **Nuevo alcance vigente:** propietario autoriza ejecutar secuencialmente
+  009-B/C/D → 011-B/C → 012-B; no esperar autorizaciones ya concedidas. No incluye
+  UI-FINAL, backend de demos, infraestructura ni publicación. Las notas anteriores
+  que pedían esperar autorización de estas fases quedan superadas por este plan.
+- Git inicial de esta ejecución: `master`, HEAD `8365d4e`, árbol limpio (el
+  trabajo previo 011-A/012-A/auditoría ya está incorporado; no se hizo commit aquí).
+- **009-B implementado localmente**, integridad focalizada satisfactoria en base
+  temporal; aceptación manual/migración operativa pendientes. Registro POS,
+  reservas persistentes concurrentes, entrega/consumo/costos históricos:
+  [informe y continuidad](implementaciones/QENTE-009-B.md).
+  Estado histórico de módulos/tablas inferiores debe leerse con esta actualización.
+- **009-C implementado/verificado en temporal**: Caja/sesión única, cobros
+  antes/después, registro+cobro atómico, movimientos/cierre, cancelación con merma
+  explícita y devoluciones posteriores. [Informe](implementaciones/QENTE-009-C.md).
+  Sin aceptación manual ni migraciones en base operativa/publicación.
+- **009-D implementado/verificado en temporal**: PDF original BLOB, emisión
+  única/reintentable sin repetir cobro, anulación trazable y descarga privada;
+  historial persistente con filtros/detalle. [Informe](implementaciones/QENTE-009-D.md).
+  No hay proceso en ejecución. UI-FINAL no autorizado.
+- Nuevas migraciones locales: QENTE-009-B, QENTE-009-C, QENTE-009-D; solo
+  comprobadas en SQLite temporal. `pdf-lib` para PDF y `write-excel-file` para XLSX.
+  Sin vulnerabilidades npm de producción; audit detecta `ws` alto en cadena
+  de desarrollo Puppeteer, pendiente de tratamiento separado, sin audit fix.
+- Comprobación final: cuatro scripts de integridad satisfactorios, sintaxis
+  JS/CJS y diff sin errores. Rutas temporales/evidencia conjunta en
+  [012-B, verificación final](implementaciones/QENTE-012-B.md#verificación-final-conjunta).
+  No UI/E2E, servidor operativo, base real, infraestructura, staging, commits,
+  push, despliegue ni /clean.
 
 - QENTE es un **MVP de alta fidelidad visual** de gestión integral de cafeterías,
   sobre la vitrina existente. No es un reinicio ni una autorización para rehacer módulos.
@@ -29,15 +74,15 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 | Módulo | Estado vigente |
 |---|---|
-| Dashboard | 012-A: base ejecutiva compartida, alertas/resúmenes operativos reales; integración económica y revisión manual pendientes; Mensajes conservado |
+| Dashboard | 012-B local: indicadores/series económicos reales, alertas operativas y servicio compartido con Reportes; técnica aislada, revisión manual pendiente; Mensajes conservado |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
-| Ventas | 009-FIX-02 local: POS tres etapas, Pedidos actuales tabulares y previsión de complementos; sin ventas/pagos persistentes; aceptación manual pendiente |
-| Inventario | QENTE-004-C consolidado localmente; UI-006 local; validación manual pendiente |
+| Ventas | 009-B/C/D locales: POS persistente, reservas/entrega/costos, cobros/Caja, cancelaciones/devoluciones, PDF BLOB e historial; técnica aislada satisfactoria, migración operativa/aceptación manual pendientes |
+| Inventario | QENTE-004-C/UI-006 + 009-B: disponibilidad/reservas y consumo comercial protegido, CPP intacto; validación manual pendiente |
 | Proveedores | QENTE-007 + FIX-01/FIX-02 locales; funcional pausado; validación manual pendiente |
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
-| Recetas | Composición existente + complementos por categoría funcionales en SQLite (009-FIX-02 local); migración operativa y validación manual pendientes |
+| Recetas | Composición + complementos por categoría reutilizados por 009-B para reservas/snapshots/consumo; migración operativa y validación manual pendientes |
 | Usuarios y roles | QENTE-010: frontend demostrativo local, estado en memoria; sin cuentas/permisos efectivos, aceptación manual pendiente |
-| Reportes | 011-A: diez secciones visuales, consultas GET parciales explícitas y tabla/gráfico compartidos; agregados/historial/exportación pendientes |
+| Reportes | 011-B/C locales: diez secciones con consultas/agregados completos, costos históricos/ventas/Caja, comparaciones y exportación XLSX/PDF/HTML; técnica aislada, validación manual pendiente |
 | Configuración | QENTE-010: preferencias demostrativas por sección, solo en memoria; configuración real intacta, aceptación manual pendiente |
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
@@ -158,6 +203,19 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 
 ## 4. Validaciones pendientes
 
+**Nuevas 009-B/C/D:** validar manualmente POS/registro/reintento (incluida recarga),
+reserva/entrega e Inventario, apertura/cobros/cierre, cancelación/merma/devolución,
+historial/filtros/comprobante/visor/impresión y teclado/móvil. Técnica satisfactoria
+en tres scripts aislados registrados en informes; no pruebas de UI ni aceptación.
+PDF usa Helvetica WinAnsi (español); caracteres no soportados dejan emisión
+pendiente sin alterar el cobro. No se hizo migración ni lectura de base operativa.
+
+**011-B/C/012-B:** validar cifras/alcances, fechas Lima/agrupaciones/comparaciones,
+tabla/gráfico/orden/páginas, información desconocida/cero/sin registros,
+XLSX/PDF/impresión completos, alertas/accesos, accesibilidad/móvil.
+Analítica usa conjuntos completos en memoria; las series se exportan tabuladas,
+sin SVG. Categorías antiguas de artículos no se reconstruyen: etiqueta actual.
+
 | Ámbito | Pendiente | Evidencia |
 |---|---|---|
 | Compras integral | Revisión manual incluyendo FIX-02: una compra por proveedor, recepción progresiva/CPP, adjuntos y tres etapas | Informe FIX-02 |
@@ -190,6 +248,12 @@ No se declara aceptación de ninguna intervención sin confirmación del propiet
 - No se añadieron diagnósticos ni se cerraron incidencias en DOC-002-B.
 
 ## 6. Decisiones pendientes
+
+**Vigencia tras plan maestro:** el propietario resolvió y autorizó reserva al
+registrar, consumo al entregar, sesiones/cobros/cancelaciones/devoluciones
+completos y costos históricos/PDF. Implementados en 009-B/C/D. Las menciones
+posteriores a decisiones de esos ámbitos pendientes son antecedentes superados.
+No se aprobaron perfiles reutilizables, parciales ni backend de las demos.
 
 - Validación manual de la terminología implementada en FIX-02.
 - Alcance y diseño de la mejora visual de vinculación de artículos a proveedores.
@@ -225,6 +289,19 @@ migraciones monetarias nuevas.
 - El estado publicado no se comprobó; no inferir publicación por cambios locales.
 
 ## 8. Próxima acción
+
+**Punto final vigente:** el propietario valida manualmente las seis fases y
+Compras/entregas anteriores; registrar evidencia/incidencias sin inferir aceptación.
+No queda fase del plan maestro en ejecución. Informes 009-B/C/D, 011-B/C y 012-B
+permiten retomar sin repetir diagnósticos. Publicación/migración operativa necesitan
+autorización y coordinación; SQLite/infraestructura remotas no se tocaron.
+UI-FINAL no autorizado. Incidencias previas y ws/Puppeteer dev permanecen abiertas.
+
+### Antecedentes PRE-CLEAN (no instrucciones vigentes)
+
+Las prohibiciones de iniciar las fases funcionales siguientes fueron superadas
+por el plan maestro y su implementación local; siguen vigentes las restricciones
+de infraestructura/publicación, demos y UI-FINAL.
 
 **PRE-CLEAN:** continuidad preparada en [UI-AUD-001](mejoras-visuales/QENTE-UI-AUD-001.md).
 Esperar revisión/autorización del propietario. Prioridad recomendada: validar

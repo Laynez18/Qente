@@ -19,6 +19,42 @@ local en [QENTE-008-B/C](implementaciones/QENTE-008-BC.md), pendiente de validac
 
 ## 1. Dominios y módulos — decisiones aprobadas
 
+### Plan maestro aprobado — 2026-12-03 (prevalece sobre pendientes históricos)
+
+- Fases autorizadas: 009-B/C/D, 011-B/C y 012-B, secuenciales. Usuarios/roles y
+  Configuración siguen demostrativos. UI-FINAL no autorizado.
+- POS registra pedidos modernos con snapshots comerciales y composición
+  congelada. Reserva persistente al registrar; disponible = físico − reservas.
+  No sobrecomprometer stock ni invadir reservas con mermas/ajustes.
+- Consumo exclusivamente al confirmar entrega completa; captura CPP aplicado y
+  costo histórico por artículo/origen/detalle, sin revaloración retroactiva.
+  Solapamientos ingrediente/complemento bloquean registro hasta corregir
+  configuración; no cantidades predeterminadas ni deduplicación automática.
+- Entrega/pago independientes; finalización automática al entregar y pagar.
+  Cancelado sin obligaciones va a historial, devolución pendiente sigue operativo.
+- Una caja física y una sesión activa; apertura explícita (cero permitido), cobro
+  completo por pedido/método, efectivo y digitales separados. Saldo inicial no
+  es ingreso comercial; compras no son egresos sin pago efectivo.
+- Cancelación con motivo: libera reservas no consumidas, mantiene costos/consumos
+  de entregas; merma solo por pérdida explícita sin duplicar consumo. Pagado
+  cancelado exige devolución efectiva completa vinculada a cobro/sesión actual.
+- Comprobante interno no tributario al pagar, PDF original BLOB SQLite; fallo de
+  emisión no revierte ni repite cobro, emisión reintentable única. Sin SUNAT.
+- Venta reconocida al finalizar comercialmente, por fecha de finalización;
+  entregas/cobros separados, sin ventas canceladas vigentes. Rentabilidad solo
+  con costos históricos correspondientes, incompleta si faltan, no utilidad neta.
+- Analítica compartida Reportes/Dashboard, todos los registros filtrados, calendario
+  empresarial America/Lima, exportación completa. Desconocido no equivale a cero.
+- Fuera MVP: parciales/combinados, descuentos avanzados, más cajas, horarios
+  laborales, integraciones bancarias. Implementación efectiva por fase en ESTADO.
+
+**Aplicación local 011-C/012-B:** anulación excluye la venta vigente del período
+original de finalización; devolución se registra por fecha efectiva sin volver
+a restar una venta ya anulada. Consumo conservado de anuladas se expone como
+pérdida separada, no COGS de ventas vigentes ni merma adicional.
+Comparación anterior por igual número de días, semana inicia lunes, Lima.
+La ausencia de base anterior o base cero no produce porcentaje automático.
+
 - Producto comercial: lo que se ofrece al cliente. Artículo de inventario:
   lo que se almacena y controla físicamente. Son entidades distintas.
 - Categorías comerciales y de inventario son catálogos independientes, aunque

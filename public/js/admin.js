@@ -2,16 +2,16 @@
  * Qente — Panel de administración.
  */
 import { apiAdmin, apiCategorias, apiAuth } from './api.js?v=qente-005-c';
-import { cargarInventario } from './inventario.js?v=qente-ui-costos-01';
+import { cargarInventario } from './inventario.js?v=qente-009-b';
 import { gestionarCategorias } from './categorias.js?v=qente-ui-003';
 import { abrirPresentaciones, presentacionesOcupadas, presentacionesConCambios } from './presentaciones.js?v=qente-ui-005';
 import { cargarRecetas } from './recetas.js?v=qente-009-fix-02';
 import { cargarProveedores } from './proveedores.js?v=qente-ui-costos-01';
 import { cargarCompras } from './compras.js?v=qente-ui-comprobantes-01';
-import { cargarVentas } from './ventas.js?v=qente-009-fix-02';
+import { cargarVentas } from './ventas.js?v=qente-009-d';
 import { cargarUsuarios } from './usuarios.js?v=qente-010';
 import { cargarConfiguracionDemo } from './configuracion-demo.js?v=qente-010';
-import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-011-012-a';
+import { cargarReportes, cargarDashboard } from './analitica.js?v=qente-012-b';
 import { formatoMoneda, escapar, formatearFecha, toast } from './util.js?v=qente-ui-003';
 import { iniciarToastAdmin } from './ui/toast-admin.js?v=qente-ui-003';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';

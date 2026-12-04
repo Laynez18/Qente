@@ -123,6 +123,12 @@ function renderizarFilas(datos) {
     dato('nombre').textContent = insumo.nombre;
     dato('categoria').textContent = insumo.categoria;
     dato('stock-actual').textContent = `${cantidades.format(insumo.stock_actual)} ${insumo.unidad_abreviatura}`;
+    if (Number.isFinite(insumo.reservas) && Number.isFinite(insumo.disponible)) {
+      const disponibilidad = document.createElement('small');
+      disponibilidad.className = 'q-ayuda';
+      disponibilidad.textContent = `Reservado: ${cantidades.format(insumo.reservas)} · Disponible: ${cantidades.format(insumo.disponible)} ${insumo.unidad_abreviatura}`;
+      dato('stock-actual').append(document.createElement('br'), disponibilidad);
+    }
     dato('stock-minimo').textContent = `${cantidades.format(insumo.stock_minimo)} ${insumo.unidad_abreviatura}`;
     dato('costo').textContent = `${formatoCosto(insumo.costo_unitario)} por ${insumo.unidad_abreviatura}`;
     dato('valor').textContent = dinero(insumo.valor_existencias);

@@ -13,6 +13,9 @@ router.use('/categorias-productos', require('./categorias').crearRouterCategoria
 router.use('/recetas', require('./recetas'));
 router.use('/proveedores', require('./proveedores'));
 router.use('/compras', require('./compras'));
+router.use('/ventas', require('./ventas').crearRouterVentas(db));
+router.use('/caja', require('./caja').crearRouterCaja(db));
+router.use('/reportes', require('./reportes').crearRouterReportes(db));
 
 /**
  * GET /api/admin/pedidos — lista todos los pedidos con sus items.

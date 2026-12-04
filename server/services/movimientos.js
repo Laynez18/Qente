@@ -51,6 +51,11 @@ function registrarDentro(db, d, responsable, origen, { inicial = false, adquisic
   const signo = ['salida', 'ajuste_negativo', 'merma'].includes(d.tipo) ? -1 : 1;
   const stock = calcular(() => sumar(i.stock_actual, signo * cantidad));
   if (stock < 0) fallo('Existencia insuficiente: no se permite stock negativo.', 409);
+  // Compatible con herramientas que migran solo Inventario (anteriores a Ventas).
+  if (signo < 0 && db.prepare("SELECT 1 FROM sqlite_master WHERE name='ventas_reservas' AND type='table'").get()) {
+    const reservado = require('./reservas').reservado(db, i.id);
+    if (stock < reservado) fallo('Existencias comprometidas por reservas comerciales.', 409);
+  }
   if (stock > 1e12 || cantidad > 1e12) fallo('La cantidad resultante supera el límite permitido.');
   // Opción interna de Compras, nunca aceptada desde el body de movimientos.
   if (adquisicion && (d.tipo !== 'entrada' || !Number.isFinite(adquisicion.costo_unitario) ||

@@ -1,5 +1,22 @@
 # QENTE — Plan de la línea Mejoras visuales
 
+## Actualización funcional — plan maestro / QENTE-009-B
+
+009-B local reutiliza POS y q-ui: Pedidos actuales predeterminado, botón POS en
+encabezado, tres etapas, consultas/escrituras reales y feedback existente.
+Sigue 009-C/D → 011-B/C → 012-B por autorización expresa; no es consolidación
+dimensional global ni aceptación manual. UI-FINAL permanece excluido.
+
+009-C/D locales añaden Caja real y comprobante/historial con componentes existentes,
+sin CSS global nuevo. Validación manual pendiente, incluida impresión en visor PDF.
+Próximo alcance funcional vigente: 011-B, después 011-C/012-B; ya autorizados.
+
+**Cierre funcional local:** 011-B/C y 012-B ya integrados en esta ejecución;
+modelos completos compartidos gráfico/tabla, exportaciones y Dashboard real.
+Revisión visual/funcional manual pendiente. No implica consolidación dimensional
+global ni aceptación de las entregas. Próximo: validación del propietario;
+UI-FINAL permanece sin autorización.
+
 ## Continuidad vigente — 2026-12-03, PRE-CLEAN / QENTE-UI-AUD-001
 
 [Auditoría estática y continuidad](QENTE-UI-AUD-001.md) terminadas, solo

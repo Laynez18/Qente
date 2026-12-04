@@ -5,10 +5,7 @@ const { convertir, multiplicar } = require('./conversiones');
 const movimientos = require('./movimientos');
 
 // Única definición del estado operativo: reutilizable por futuros módulos.
-const ESTADO_STOCK_SQL = `CASE
-  WHEN i.stock_actual = 0 THEN 'sin_stock'
-  WHEN i.stock_actual < i.stock_minimo THEN 'stock_bajo'
-  ELSE 'en_stock' END`;
+const { ESTADO_STOCK_SQL, resumenStock } = require('./estado-stock');
 const CONSULTA_BASE = `SELECT i.*, c.nombre AS categoria, u.nombre AS unidad,
   u.abreviatura AS unidad_abreviatura, ${ESTADO_STOCK_SQL} AS estado_stock
   FROM insumos i
@@ -47,7 +44,8 @@ function obtener(id, soloActivo = false) {
 
 function conValor(i) {
   // Valor orientativo; nunca sustituye un costo desconocido por cero.
-  return { ...i, valor_existencias: i.costo_unitario === null ? null : multiplicar(i.stock_actual, i.costo_unitario, false) };
+  return { ...i, ...require('./reservas').disponibilidad(db, i),
+    valor_existencias: i.costo_unitario === null ? null : multiplicar(i.stock_actual, i.costo_unitario, false) };
 }
 
 function listar(query) {
@@ -87,17 +85,7 @@ function listar(query) {
 }
 
 function resumen() {
-  const base = `WITH inventario AS (${CONSULTA_BASE})`;
-  const indicadores = db.prepare(`${base} SELECT COUNT(*) AS total,
-    COALESCE(SUM(estado_stock = 'en_stock'), 0) AS en_stock,
-    COALESCE(SUM(estado_stock = 'stock_bajo'), 0) AS stock_bajo,
-    COALESCE(SUM(estado_stock = 'sin_stock'), 0) AS sin_stock
-    FROM inventario WHERE estado = 1`).get();
-  const alertas = db.prepare(`${base} SELECT id, nombre, stock_actual, stock_minimo,
-    unidad_abreviatura, estado_stock, actualizado_en
-    FROM inventario WHERE estado = 1 AND estado_stock IN ('stock_bajo', 'sin_stock')
-    ORDER BY actualizado_en DESC, id DESC LIMIT 10`).all();
-  return { indicadores, alertas, limite_alertas: 10 };
+  return resumenStock(db);
 }
 
 function validar(datos, edicion = false) {

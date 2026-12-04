@@ -61,6 +61,10 @@ La siguiente lista describe lo que existe; **no es una orden de ejecución**.
 | `node test/integridad-compras-fix-01.cjs` | Adquisición agrupada, modalidades y recepción selectiva |
 | `node test/integridad-compras-fix-02.cjs` | Integridad vigente: proveedor único, recepción por línea/CPP/concurrencia, historia, adjuntos y seguridad HTTP aislada |
 | `node test/integridad-complementos.cjs` | 009-FIX-02: relaciones, migración/rollback/FK, conversiones, persistencia, consolidación/solapamientos, seguridad y ausencia de cambios de stock |
+| `node test/integridad-ventas.cjs` | 009-B: SQLite temporal, registro/entrega, reservas con workers concurrentes, snapshots/costos, stock protegido y rollback |
+| `node test/integridad-caja.cjs` | 009-C: sesiones concurrentes, cobros/cierre/devolución, cancelación/merma, rollback, persistencia y HTTP autenticado/origen, sin UI |
+| `node test/integridad-comprobantes-ventas.cjs` | 009-D: PDF/BLOB, fallo/reintento/concurrencia, cobro no repetido, anulación, historial, descarga privada, runner/respaldo y reapertura aislados |
+| `node test/integridad-analitica.cjs` | 011-B/C/012-B: agregaciones/CPP/NULL/calendario Lima, ventas vs cobros, costos históricos/anulaciones, XLSX/PDF/HTML completos, coherencia Dashboard/Reportes/alertas y HTTP privado |
 | `npm run test:api` | Módulo HTTP real contra servidor vivo |
 | `npm run test:ui` | Puppeteer sobre navegador real |
 | `npm test` | API seguida de UI; se detiene si API falla |

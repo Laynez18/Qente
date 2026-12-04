@@ -1,12 +1,12 @@
-import { reportes, dashboard, periodos, nombresGrupo, advertencias } from './configuracion.js?v=qente-011-012-a';
+import { reportes, dashboard, periodos, nombresGrupo, advertencias } from './configuracion.js?v=qente-012-b';
 import { crearEstado as crearEstadoAnalitico, rango, compararRango, aplicarContexto, filtroActual } from './estado.js?v=qente-011-012-a';
-import { consultarReporte, consultarDashboard, filtrosEstado } from './adaptadores.js?v=qente-011-012-a';
-import { e, boton, indicadores, bloque, modeloPendiente } from './componentes.js?v=qente-011-012-a';
+import { consultarReporte, consultarDashboard, filtrosEstado } from './adaptadores.js?v=qente-012-b';
+import { e, boton, indicadores, bloque, modeloPendiente } from './componentes.js?v=qente-012-b';
 import { crearEstado, iniciarCarga } from '../ui/feedback.js?v=qente-ui-003';
 import { apiCompras } from '../api.js?v=qente-009-fix-02';
 import { formatoImporte, formatoCosto } from '../costos-formato.js?v=qente-ui-costos-01';
 
-const fuentes = ['compras', 'inventario', 'costos', 'productos', 'proveedores'];
+const fuentes = Object.keys(reportes);
 export function crearAnalitica(host, modo) {
   let s = crearEstadoAnalitico(modo), controller, detalleController, timer, foco;
   const $ = (campo) => host.querySelector(`[data-campo="${campo}"]`);
@@ -14,13 +14,13 @@ export function crearAnalitica(host, modo) {
   const navegar = (modulo, extra = {}) => document.dispatchEvent(new CustomEvent('qente:analitica-navegar', {
     detail: { modulo, ...extra, periodo: s.periodo, desde: s.desde, hasta: s.hasta },
   }));
-  host.innerHTML = `<header class="q-encabezado"><div><h2 class="q-encabezado__titulo">${modo === 'dashboard' ? 'Dashboard' : 'Reportes'}</h2><p class="q-encabezado__descripcion">${modo === 'dashboard' ? 'Visión ejecutiva · datos confirmados y conexiones pendientes.' : 'Centro de análisis · fuentes operativas compartidas.'}</p></div>${modo === 'dashboard' ? boton('Ir a Reportes ↗', 'reportes', '', 'q-btn--principal') : '<span class="q-estado q-tono--info">Base analítica · sin datos simulados</span>'}</header>
+  host.innerHTML = `<header class="q-encabezado"><div><h2 class="q-encabezado__titulo">${modo === 'dashboard' ? 'Dashboard' : 'Reportes'}</h2><p class="q-encabezado__descripcion">${modo === 'dashboard' ? 'Visión ejecutiva · operación persistente y resultados reales.' : 'Centro de análisis · fuentes operativas compartidas.'}</p></div>${modo === 'dashboard' ? boton('Ir a Reportes ↗', 'reportes', '', 'q-btn--principal') : '<span class="q-estado q-tono--info">Consulta integrada · datos reales</span>'}</header>
     ${modo === 'reportes' ? `<nav class="an-nav" aria-label="Secciones de Reportes">${Object.entries(reportes).map(([id, c]) => boton(e(c.titulo), 'seccion', `data-seccion="${id}" aria-controls="an-reporte-contenido"`)).join('')}</nav>` : ''}
     <form class="an-controles" data-campo="form"><label class="q-campo"><span>Período</span><select class="q-control" data-campo="periodo">${periodos.map(([id, t]) => `<option value="${id}">${t}</option>`).join('')}</select></label>
       <label class="q-campo"><span>Desde</span><input class="q-control" data-campo="desde" type="date" required></label><label class="q-campo"><span>Hasta</span><input class="q-control" data-campo="hasta" type="date" required></label>
       <label class="q-campo"><span>Agrupación temporal</span><select class="q-control" data-campo="grupo"></select></label><label class="an-comparar"><input type="checkbox" data-campo="comparar"> Comparar con período equivalente anterior</label>
       <div class="q-acciones"><button type="submit" class="q-btn q-btn--principal" data-campo="actualizar">Actualizar</button>${boton('Limpiar filtros', 'limpiar')}</div>
-      <details class="an-exportar"><summary>Exportar</summary><div class="q-acciones"><button class="q-btn" type="button" disabled>Exportar a Excel · pendiente</button><button class="q-btn" type="button" disabled>Descargar PDF · pendiente</button><button class="q-btn" type="button" disabled>Imprimir reporte · pendiente</button></div><small class="q-ayuda">Emisión integral pendiente; no se exportan datos ficticios ni páginas parciales como reportes completos.</small></details>
+      <details class="an-exportar"><summary>Exportar</summary><div class="q-acciones">${boton('Exportar a Excel','exportar','data-formato="xlsx"')}${boton('Descargar PDF','exportar','data-formato="pdf"')}${boton('Imprimir reporte','exportar','data-formato="html"')}</div><small class="q-ayuda">Documento completo con todos los registros del filtro y ordenamiento vigente, no solo diez filas.</small></details>
     </form>
     <div data-campo="especificos" class="an-especificos"></div><p data-campo="comparacion" class="q-ayuda"></p><div data-campo="aviso"></div><div data-campo="estado" class="an-estado" role="status"></div>
     <div ${modo === 'reportes' ? 'id="an-reporte-contenido"' : ''} data-campo="contenido" class="an-contenido"></div>
@@ -37,15 +37,16 @@ export function crearAnalitica(host, modo) {
     if (c.agrupaciones.length) $('grupo').value = c.agrupaciones.includes(s.grupo) ? s.grupo : c.agrupaciones[0];
     $('especificos').innerHTML = modo === 'dashboard' ? '' : `<h3 class="q-panel__titulo">${e(c.titulo)}</h3><div class="q-filtros"><label class="q-campo"><span>${s.seccion === 'compras' ? 'Código o proveedor' : ['costos', 'inventario', 'mermas'].includes(s.seccion) ? 'Buscar artículo' : 'Buscar en el reporte'}</span><input class="q-control" type="search" maxlength="150" data-campo="q" value="${e(f.q)}" autocomplete="off"></label>
       ${filtrosEstado[s.seccion] ? `<label class="q-campo"><span>Estado</span><select class="q-control" data-campo="f-estado"><option value="">Todos</option>${filtrosEstado[s.seccion].map(([id, t]) => `<option value="${id}" ${id === f.estado ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-      ${['inventario', 'mermas'].includes(s.seccion) ? '<label class="q-campo"><span>Categoría · pendiente de integración analítica</span><select class="q-control" disabled><option>Todas</option></select></label><label class="q-campo"><span>Tipo de movimiento · pendiente</span><select class="q-control" disabled><option>Todos</option></select></label>' : ''}</div>`;
-    $('aviso').textContent = advertencias[s.seccion] || '';
+      ${['inventario','mermas','productos'].includes(s.seccion) ? `<label class="q-campo"><span>Categoría actual</span><select class="q-control" data-campo="categoria_id"><option value="">Todas</option>${(s.datos?.catalogos?.categorias||[]).map((c)=>`<option value="${c.id}" ${String(c.id)===f.categoria_id?'selected':''}>${e(c.nombre)}</option>`).join('')}</select></label>`:''}
+      ${s.seccion==='inventario'?`<label class="q-campo"><span>Tipo de movimiento</span><select class="q-control" data-campo="tipo"><option value="">Todos</option>${['stock_inicial','entrada','salida','ajuste_positivo','ajuste_negativo','merma','saldo_apertura'].map((t)=>`<option ${f.tipo===t?'selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>`;
+    $('aviso').textContent = s.datos?.modelos ? (s.datos.notas||[]).join(' · ') : advertencias[s.seccion] || '';
     if ($('q') && !fuentes.includes(s.seccion)) {
       $('q').disabled = true;
       $('q').placeholder = 'Filtro pendiente de integración';
     }
     $('aviso').className = 'an-aviso q-ayuda';
     const anterior = compararRango(s.desde, s.hasta);
-    $('comparacion').textContent = `${s.desde} — ${s.hasta} · calendario de Perú${s.comparar ? ` · anterior equivalente: ${anterior.desde} — ${anterior.hasta} (comparación aún no calculada)` : ''}. Agrupaciones temporales preparadas; las series agregadas requieren integración.`;
+    $('comparacion').textContent = `${s.desde} — ${s.hasta} · calendario de Perú${s.comparar ? ` · anterior equivalente: ${anterior.desde} — ${anterior.hasta}. Base cero o desconocida: sin porcentaje.` : ''}. Gráfico y tabla comparten datos, filtros y orden.`;
   }
   function accesos() {
     return `<nav class="an-accesos" aria-label="Accesos contextuales">${[['Punto de venta', 'ventas', 'pos'], ['Pedidos actuales', 'ventas', 'despacho'], ['Inventario', 'inventario'], ['Compras', 'compras'], ['Reporte de ventas', 'reportes', 'ventas'], ['Historial de costos', 'reportes', 'costos'], ['Reporte de mermas', 'reportes', 'mermas'], ['Rentabilidad', 'reportes', 'rentabilidad']].map(([t, m, a]) => boton(t + ' ↗', 'navegar', `data-modulo="${m}" data-destino="${a || ''}"`, 'q-btn--compacto')).join('')}</nav>`;
@@ -56,16 +57,16 @@ export function crearAnalitica(host, modo) {
     const c = config(), d = s.datos || { metricas: {} };
     let html = indicadores(c.indicadores, d.metricas);
     if (modo === 'dashboard') html += accesos();
-    const modelos = c.analisis.map((titulo) => d.principal?.titulo === titulo ? d.principal : modeloPendiente(titulo, c.columnas));
+    const modelos = d.modelos || c.analisis.map((titulo) => d.principal?.titulo === titulo ? d.principal : modeloPendiente(titulo, c.columnas));
     html += `<div class="an-graficos">${modelos.map((m, i) => bloque(m, `${s.seccion}-${i}`, s)).join('')}</div>`;
     if (d.actuales) html += bloque(d.actuales, 'costos-actuales', s);
     if (modo === 'dashboard') {
-      html += `<section class="q-panel"><h3 class="q-panel__titulo">Situación operativa actual</h3><div class="an-operacion">${(d.operacion || []).map(([t, n, destino]) => `<div><span>${e(t)}</span><strong>${n === null ? 'No disponible' : e(n)}</strong>${boton('Consultar ↗', 'navegar', `data-modulo="${destino === 'mermas' ? 'reportes' : destino}" data-destino="${destino === 'mermas' ? 'mermas' : destino === 'ventas' ? 'despacho' : ''}"`, 'q-btn--compacto')}</div>`).join('')}</div></section>`;
+      html += `<section class="q-panel"><h3 class="q-panel__titulo">Situación operativa actual</h3><div class="an-operacion">${(d.operacion || []).map(([t, n, destino]) => `<div><span>${e(t)}</span><strong>${n === null ? 'No disponible' : e(n)}</strong>${boton('Consultar ↗', 'navegar', `data-modulo="${destino === 'mermas' ? 'reportes' : destino}" data-destino="${destino === 'mermas' ? 'mermas' : destino === 'ventas' ? t==='Estado de caja'?'caja':'despacho' : ''}"`, 'q-btn--compacto')}</div>`).join('')}</div></section>`;
       if (d.stock) html += bloque(d.stock, 'stock', s);
       html += `<section class="q-panel"><h3 class="q-panel__titulo">Alertas reales de Inventario</h3><p class="q-ayuda">Misma fuente operativa · hasta diez alertas actuales, no filtradas por período.</p>${d.alertas === null || d.alertas === undefined ? '<p>Fuente no disponible.</p>' : d.alertas.length ? `<ul class="an-alertas">${d.alertas.map((r) => `<li><strong>${e(r.nombre)}</strong><span>${r.estado_stock === 'sin_stock' ? 'Agotado' : 'Stock bajo'} · ${e(r.stock_actual)} ${e(r.unidad_abreviatura)}</span></li>`).join('')}</ul>` : '<p>No hay alertas en esta consulta real.</p>'}</section>`;
       if (d.errores?.length) html += `<p class="an-aviso">${e(d.errores.join(' · '))}</p>`;
     } else if (s.seccion === 'resumen') html += `<nav class="an-accesos" aria-label="Reportes específicos">${Object.entries(reportes).filter(([id]) => id !== 'resumen').map(([id, c]) => boton(e(c.titulo) + ' ↗', 'seccion', `data-seccion="${id}"`, 'q-btn--compacto')).join('')}</nav>`;
-    html += `<details class="q-panel"><summary>Formato de reporte · emisión pendiente</summary><strong>☕ QENTE · ${e(c.titulo)}</strong><dl class="q-detalle"><div><dt>Generación</dt><dd>Fecha y hora al emitir</dd></div><div><dt>Período</dt><dd>${e(s.desde)} — ${e(s.hasta)}</dd></div><div><dt>Filtros</dt><dd>${e(filtroActual(s).q || 'Sin búsqueda')} · ${e(filtroActual(s).estado || 'Todos los estados')}</dd></div></dl><p class="q-ayuda">Preparado para indicadores, tablas, totales y gráficos del mismo resultado filtrado. No es un documento emitido.</p></details>`;
+    html += `<p class="q-ayuda">Los indicadores usan todo el filtro; gráfico y tabla muestran la misma página de cada conjunto. Exportaciones incluyen todos los registros y series tabuladas. ${e((d.notas||[]).join(' · '))}</p>`;
     $('contenido').innerHTML = html;
     if (objetivo?.accion || objetivo?.grafico) {
       const destino = [...$('contenido').querySelectorAll('button,select')].find((n) =>
@@ -90,12 +91,12 @@ export function crearAnalitica(host, modo) {
     $('actualizar').disabled = true;
     const fin = iniciarCarga($('contenido'), { tipo: 'tabla', filas: 4 });
     try {
-      const datos = modo === 'dashboard' ? await consultarDashboard(signal) : await consultarReporte(s, signal);
+      const datos = modo === 'dashboard' ? await consultarDashboard(signal,s) : await consultarReporte(s, signal);
       if (signal.aborted || actual !== s.version) return;
       fin(); s.datos = datos;
       if (datos.principal) s.pagina = datos.principal.pagina;
       else if (datos.actuales) s.pagina = datos.actuales.pagina;
-      render(); $('estado').textContent = `${datos.fuente} Consulta: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })}.`;
+      controles(); render(); $('estado').textContent = `${datos.estado_datos==='sin_registros'?'Sin registros para el filtro. ':datos.estado_datos==='incompleta'?'Información parcialmente incompleta; consulta los alcances de cada indicador. ':''}${datos.fuente} Consulta: ${new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })}.`;
     } catch (error) {
       if (!signal.aborted && actual === s.version) {
         fin(); s.datos = null;
@@ -125,6 +126,7 @@ export function crearAnalitica(host, modo) {
     if (['desde', 'hasta'].includes(campo)) { s[campo] = ev.target.value; s.periodo = 'personalizado'; $('periodo').value = s.periodo; controller?.abort(); $('estado').textContent = 'Rango modificado: pulsa Actualizar para consultar.'; $('contenido').replaceChildren(); $('actualizar').disabled = false; }
     if (campo === 'grupo' || campo === 'comparar') { s[campo] = campo === 'comparar' ? ev.target.checked : ev.target.value; cargar(); }
     if (campo === 'f-estado') { filtroActual(s).estado = ev.target.value; s.pagina = 1; cargar(); }
+    if (['categoria_id','tipo'].includes(campo)) {filtroActual(s)[campo]=ev.target.value;s.paginasModelos={};cargar();}
   });
   host.addEventListener('input', (ev) => {
     if (ev.target.dataset.campo !== 'q') return;
@@ -138,11 +140,17 @@ export function crearAnalitica(host, modo) {
     if (a === 'vista') { s.vistas[key] = s.vistas[key] === 'tabla' ? 'grafico' : 'tabla'; render(); }
     if (a === 'ordenar') { const anterior = s.ordenes[key]; s.ordenes[key] = { key: b.dataset.columna, direccion: anterior?.key === b.dataset.columna ? -anterior.direccion : 1 }; render(); }
     if (a === 'pagina') { s.pagina += Number(b.dataset.delta); cargar(); }
+    if (a === 'pagina-local') {s.paginasModelos ||= {};s.paginasModelos[key]=(s.paginasModelos[key]||1)+Number(b.dataset.delta);render();}
     if (a === 'limpiar') { s.periodo = 'mes'; Object.assign(s, rango('mes')); s.comparar = false; s.grupo = 'dia'; s.filtros[s.seccion] = { q: '', estado: '' }; s.pagina = 1; cargar(); }
     if (a === 'reportes') navegar('reportes', { seccion: 'resumen' });
     if (a === 'navegar') navegar(b.dataset.modulo, b.dataset.modulo === 'reportes' ? { seccion: b.dataset.destino } : { apartado: b.dataset.destino });
     if (a === 'compra') detalleCompra(Number(b.dataset.id), b);
     if (a === 'cerrar-detalle') $('detalle-modal').close();
+    if (a === 'exportar') {
+      if(!s.datos?.modelos){$('estado').textContent='Consulta primero un reporte disponible.';return;}
+      const params=new URLSearchParams({...filtroActual(s),desde:s.desde,hasta:s.hasta,grupo:s.grupo,comparar:String(s.comparar),ordenes:JSON.stringify(s.ordenes)});
+      window.open(`/api/admin/reportes/${s.seccion}/exportar/${b.dataset.formato}?${params}`,'_blank','noopener');
+    }
   });
   $('detalle-modal').addEventListener('close', () => { detalleController?.abort(); if (foco?.isConnected) foco.focus(); });
   return { abrir: (contexto) => {

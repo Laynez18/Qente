@@ -56,6 +56,45 @@ Enfoque vigente: **MVP de alta fidelidad visual** sobre la vitrina existente.
 
 ## 2. Responsabilidades y contratos
 
+**Evolución 009-B (2026-12-03):** nuevo dominio administrativo `/api/admin/ventas`,
+aislado de pedidos públicos/legados. Migración aditiva `QENTE-009-B` al final del
+runner con respaldo previo; snapshots/operaciones inmutables, reservas por
+pedido/artículo/base, costos por componente. BEGIN IMMEDIATE serializa registro y
+entrega. Stock reservado protegido en servicio central y triggers; base no cambia
+con reservas activas. API de Inventario añade reservas/disponible sin cambiar
+stock físico/CPP. Contratos/archivos/pruebas: [009-B](implementaciones/QENTE-009-B.md).
+Sin migración operativa ni cambios de infraestructura.
+
+**009-C:** migración `QENTE-009-C` tras 009-B, dominio privado `/api/admin/caja`,
+servicio inyectable/transacciones inmediatas. UNIQUE de sesión abierta, pedido
+cobrado y cobro devuelto; operaciones idempotentes y movimientos inmutables.
+Hook interno de registro comparte transacción con cobro, no BEGIN anidado.
+Cancelación conserva consumo y libera solo reservas activas; devoluciones vinculan
+sesión efectiva/cobro original. [Contrato y evidencia](implementaciones/QENTE-009-C.md).
+
+**009-D:** `QENTE-009-D` añade `ventas_comprobantes`, BLOB original privado e
+inmutable. Metadatos pendientes creados transaccionalmente al cobrar; `pdf-lib`
+emite después del commit y actualiza solo si no hay archivo. Reintento no cobra,
+fallo mantiene pendiente; cancelación añade estado/motivo sin reescribir PDF.
+Rutas `/api/admin/ventas/:id/comprobante/{emitir,pdf}` autenticadas. Historial
+filtra fecha de finalización/cancelación en Perú. [009-D](implementaciones/QENTE-009-D.md).
+
+**011-B:** `crearServicioAnalitica(db)` es autoridad compartida de consultas,
+agregaciones y modelos gráfico/tabla, sin nueva tabla estadística ni mutaciones.
+GET privado `/api/admin/reportes/:seccion`; filtros se validan, zona Lima,
+agregación antes de paginar. Frontend recibe conjunto completo y pagina diez
+sin limitar indicadores. [Alcance y fuentes](implementaciones/QENTE-011-B.md).
+
+**011-C/012-B:** el mismo servicio integra reconocimiento por finalización,
+costos de ventas_consumos, movimientos Caja y períodos comparables. Una
+transacción de lectura por reporte/consulta ejecutiva, sin tablas estadísticas.
+Exportar `/api/admin/reportes/:seccion/exportar/{xlsx,pdf,html}` usa todos los
+registros/ordenes validados; write-excel-file (+fflate) para XLSX y pdf-lib para
+PDF, sin navegador servidor. Estado de stock/resumen compartidos en estado-stock
+sin abrir db.js. [011-C](implementaciones/QENTE-011-C.md) /
+[012-B](implementaciones/QENTE-012-B.md). Tres nuevas migraciones totales:
+009-B/C/D; ninguna de analítica. Sin infraestructura o base operativa modificadas.
+
 - `server/index.js` registra rutas públicas/admin/auth y sirve `public/`.
   Importarlo abre/migra base y termina iniciando Express.
 - `server/config.js` carga `.env` raíz si existe. DB_PATH relativa se resuelve

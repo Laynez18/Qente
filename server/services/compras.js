@@ -328,7 +328,9 @@ function crearServicioCompras(db) {
     return { ...db.prepare(`SELECT count(CASE WHEN substr(fecha,1,7)=? THEN 1 END) compras_mes,
       coalesce(sum(CASE WHEN substr(fecha,1,7)=? AND estado<>'cancelada' THEN total_centimos ELSE 0 END),0) importe_mes_centimos,
       count(CASE WHEN estado='pendiente' THEN 1 END) pendientes,
-      count(CASE WHEN estado='recibida' THEN 1 END) recibidas FROM compras`).get(mes, mes), mes };
+       count(CASE WHEN estado='recibida' THEN 1 END) recibidas FROM compras`).get(mes, mes),
+       lineas_pendientes:db.prepare(`SELECT count(*) n FROM compra_lineas l JOIN compras c ON c.id=l.compra_id
+         LEFT JOIN compra_linea_recepciones r ON r.linea_id=l.id WHERE c.estado='pendiente' AND r.linea_id IS NULL`).get().n,mes };
   }
   return { obtener, listar, resumen, guardar, recibir, cancelar, guardarAdquisicion, calcularAdquisicion: validarAdquisicion,
     calcular: (d) => { const c = validar(d); return { ...c, recepcion: prepararRecepcion(c),

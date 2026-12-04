@@ -16,7 +16,7 @@ export const reportes = {
   costos: definir('Historial de costos', 'Costo promedio unitario actual|Costo promedio anterior|Variación absoluta|Variación porcentual|Precio real de adquisición',
     'Evolución del costo promedio|Comparación de precios por proveedor|Costos actuales — consulta tabular',
     'Fecha|Artículo|Operación de origen|Proveedor|Cantidad adquirida|Costo de adquisición|Costo promedio anterior|Costo promedio resultante|Variación'),
-  rentabilidad: definir('Rentabilidad', 'Ventas reconocidas|Costo histórico de ventas|Ganancia bruta histórica|Margen bruto histórico|Rentabilidad estimada',
+  rentabilidad: definir('Rentabilidad', 'Ventas reconocidas|Costo histórico de ventas|Ganancia bruta histórica|Margen bruto histórico',
     'Evolución de márgenes|Rentabilidad por producto|Rentabilidad por presentación|Rentabilidad por categoría|Mayor contribución económica|Márgenes bajos o negativos',
     'Producto|Presentación|Ventas|Costo histórico|Ganancia bruta|Margen bruto|Base de valoración'),
   productos: definir('Productos y recetas', 'Productos activos|Presentaciones comerciales|Recetas configuradas|Composiciones pendientes|Costo de preparación estimado|Costo de complementos estimado',
@@ -34,7 +34,7 @@ export const reportes = {
 };
 export const dashboard = {
   titulo: 'Dashboard', agrupaciones: ['dia', 'semana', 'mes'],
-  indicadores: ['Ventas', 'Cobros', 'Ganancia bruta', 'Margen bruto', 'Compras', 'Valor del inventario', 'Ticket promedio', 'Pedidos actuales'],
+  indicadores: ['Ventas', 'Cobros', 'Costo histórico de ventas', 'Ganancia bruta', 'Margen bruto', 'Compras', 'Valor del inventario', 'Ticket promedio', 'Pedidos actuales','Pedidos por cobrar','Pedidos por entregar','Mermas','Estado de caja'],
   analisis: ['Evolución económica: ventas / costo de ventas / ganancia bruta', 'Compras y flujo de caja', 'Productos más vendidos', 'Mayor contribución económica', 'Ventas por categoría', 'Horarios de mayor demanda', 'Métodos de pago'],
   columnas: ['Período', 'Ventas', 'Costo de ventas', 'Ganancia bruta'],
 };

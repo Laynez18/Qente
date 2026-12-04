@@ -67,6 +67,30 @@ export const apiMensajes = {
 };
 
 // ----------------------------------------------------------------- Admin ---
+export const apiVentas = {
+  listar: (params, signal) => peticion(`/admin/ventas?${new URLSearchParams(params)}`, { signal }),
+  resumen: (signal) => peticion('/admin/ventas/resumen', { signal }),
+  obtener: (id) => peticion(`/admin/ventas/${id}`),
+  calcular: (datos, signal) => peticion('/admin/ventas/calcular', { method: 'POST', body: datos, signal }),
+  registrar: (datos) => peticion('/admin/ventas', { method: 'POST', body: datos }),
+  entregar: (id, datos) => peticion(`/admin/ventas/${id}/entregar`, { method: 'POST', body: datos }),
+  emitir: (id) => peticion(`/admin/ventas/${id}/comprobante/emitir`, { method: 'POST', body: {} }),
+};
+export const apiReportes = {
+  consultar: (seccion,params,signal) => peticion(`/admin/reportes/${seccion}?${new URLSearchParams(params)}`,{signal}),
+};
+export const apiCaja = {
+  activa: () => peticion('/admin/caja/activa'),
+  sesiones: (pagina = 1) => peticion(`/admin/caja/sesiones?pagina=${pagina}`),
+  detalle: (id) => peticion(`/admin/caja/sesiones/${id}`),
+  abrir: (datos) => peticion('/admin/caja/abrir', { method: 'POST', body: datos }),
+  manual: (id, datos) => peticion(`/admin/caja/sesiones/${id}/movimientos`, { method: 'POST', body: datos }),
+  cerrar: (id, datos) => peticion(`/admin/caja/sesiones/${id}/cerrar`, { method: 'POST', body: datos }),
+  registrarCobrar: (datos) => peticion('/admin/caja/registrar-cobrar', { method: 'POST', body: datos }),
+  cobrar: (id, datos) => peticion(`/admin/caja/pedidos/${id}/cobrar`, { method: 'POST', body: datos }),
+  cancelar: (id, datos) => peticion(`/admin/caja/pedidos/${id}/cancelar`, { method: 'POST', body: datos }),
+  devolver: (id, datos) => peticion(`/admin/caja/pedidos/${id}/devolver`, { method: 'POST', body: datos }),
+};
 export const apiCompras = {
   calcularAdquisicion: (datos, signal) => peticion('/admin/compras/adquisiciones/calcular', { method: 'POST', body: datos, signal }),
   guardarAdquisicion: (datos) => peticion('/admin/compras/adquisiciones', { method: 'POST', body: datos }),

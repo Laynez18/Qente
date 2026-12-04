@@ -13,6 +13,9 @@ const { migrarCompras } = require('./migrations/compras');
 const { migrarComprasFix } = require('./migrations/compras-fix-01');
 const { migrarComprasFix02 } = require('./migrations/compras-fix-02');
 const { migrarComplementos } = require('./migrations/complementos');
+const { migrarVentas } = require('./migrations/ventas');
+const { migrarCaja } = require('./migrations/caja');
+const { migrarComprobantesVentas } = require('./migrations/comprobantes-ventas');
 const { crearRespaldo, verificarIntegridad } = require('./respaldo');
 
 function dentroDe(carpeta, archivo) {
@@ -43,6 +46,7 @@ function validarRuta(config) {
 function funciones(db) {
   db.function('clave_categoria', { deterministic: true }, claveCategoria);
   registrarFuncionesPresentaciones(db);
+  require('./services/reservas').registrarFuncionesReservas(db);
 }
 
 function abrirAlmacenamiento(config, { inicializar = false } = {}) {
@@ -79,6 +83,9 @@ function abrirAlmacenamiento(config, { inicializar = false } = {}) {
     const tieneDiario = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='migraciones_qente'").get());
     const aplicadas = tieneDiario ? new Set(db.prepare('SELECT version FROM migraciones_qente').all().map((r) => r.version)) : new Set();
     const migraciones = [[VERSION, migrarBase], ['QENTE-005-B', migrarCatalogo], ['QENTE-005-C', migrarPresentaciones], ['QENTE-004-C', migrarInventario], ['QENTE-006', migrarRecetas], ['QENTE-007', migrarProveedores], ['QENTE-008-BC', migrarCompras], ['QENTE-008-FIX-01', migrarComprasFix], ['QENTE-008-FIX-02', migrarComprasFix02], ['QENTE-009-FIX-02', migrarComplementos]];
+    migraciones.push(['QENTE-009-B', migrarVentas]);
+    migraciones.push(['QENTE-009-C', migrarCaja]);
+    migraciones.push(['QENTE-009-D', migrarComprobantesVentas]);
     const pendientes = migraciones.filter(([version]) => !aplicadas.has(version));
     if (existia && pendientes.length && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get()) {
       crearRespaldo(db, config.dbPath, { prefijo: aplicadas.has('QENTE-005-C') ? 'qente-pre-migracion' : 'qente-pre-005-c' });

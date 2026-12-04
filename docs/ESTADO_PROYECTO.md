@@ -1,6 +1,6 @@
 # QENTE — Estado y continuidad
 
-Actualizado: **2026-12-03, QENTE-010 demostrativo implementado localmente**. Fuente de continuidad,
+Actualizado: **2026-12-03, QENTE-009-FIX-02 implementado localmente**. Fuente de continuidad,
 no certificación de despliegue. Guía: [AGENTS.md](../AGENTS.md).
 Reglas: [REGLAS_NEGOCIO.md](REGLAS_NEGOCIO.md).
 Arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -31,17 +31,32 @@ Pruebas: [PRUEBAS.md](PRUEBAS.md).
 |---|---|
 | Dashboard | Resumen y mensajes existentes; sin cambios recientes |
 | Productos | Catálogo, categorías, presentaciones y acceso a recetas; UI-005 local pendiente de validación |
-| Ventas | 009-A + FIX-01 visual local: POS independiente amplio, despacho simplificado y caja principal; aceptación manual pendiente, sin ventas/pagos persistentes |
+| Ventas | 009-FIX-02 local: POS tres etapas, Pedidos actuales tabulares y previsión de complementos; sin ventas/pagos persistentes; aceptación manual pendiente |
 | Inventario | QENTE-004-C consolidado localmente; UI-006 local; validación manual pendiente |
 | Proveedores | QENTE-007 + FIX-01/FIX-02 locales; funcional pausado; validación manual pendiente |
 | Compras | 008-B/C, FIX-01 y UI-008-A locales; FIX-02 implementado/verificado en temporal; aceptación integral pendiente |
-| Recetas | QENTE-006 + FIX-01 + UI-007 locales; validación manual pendiente |
+| Recetas | Composición existente + complementos por categoría funcionales en SQLite (009-FIX-02 local); migración operativa y validación manual pendientes |
 | Usuarios y roles | QENTE-010: frontend demostrativo local, estado en memoria; sin cuentas/permisos efectivos, aceptación manual pendiente |
 | Reportes | Contenedor pendiente; sin implementación |
 | Configuración | QENTE-010: preferencias demostrativas por sección, solo en memoria; configuración real intacta, aceptación manual pendiente |
 | Vitrina pública | Activa; pedidos públicos deshabilitados por defecto |
 
 ## 3. Intervenciones recientes relevantes
+
+- **QENTE-009-FIX-02:** POS Pedido/Confirmación/Registro con indicador circular,
+  escala local homogénea y mesa acotada/alineada. Pedidos actuales con tabla,
+  filtros/paginación/indicadores y cobro reutilizado solo como revisión; pagos
+  ausentes no se infieren. Plantilla interna no emitida, PDF/impresión pendientes.
+  No hay infraestructura para registrar/cobrar/finalizar ventas: no vaciar POS
+  como si hubiera registro ni introducir pedidos ficticios.
+  Complementos internos de Recetas persistentes por categoría/artículo/unidad,
+  versiones y UNIQUE activo, migración aditiva con respaldo previo y endpoints
+  administrativos. Resolver/previsión de preparación+servicio consolidada,
+  sin stock/CPP/movimientos. Solapamientos requieren revisión, sin deduplicación
+  silenciosa. Sin semillas ni cantidades por defecto. [Informe](implementaciones/QENTE-009-FIX-02.md).
+  Comprobación focalizada aislada `test/integridad-complementos.cjs` satisfactoria,
+  sintaxis/diff; sin UI/suites generales/base operativa/infraestructura/publicación.
+  Git limpio al iniciar. Próxima acción: revisión manual; no ejecutar otras etapas.
 
 - **QENTE-010:** autorización específica de Usuarios/roles y Configuración como
   frontend dinámico demostrativo para el MVP actual, sin backend ni persistencia.
@@ -156,6 +171,9 @@ No se declara aceptación de ninguna intervención sin confirmación del propiet
 - Ventas §9.4: momento de consumo/reserva, cancelaciones/devoluciones, mermas
   vinculadas, perfiles de complementos, cantidades preliminares, apertura
   semiautomática, sesiones/cierres y diseño de costos históricos por venta.
+- FIX-02 aprueba e implementa relaciones explícitas de complementos por categoría,
+  no perfiles reutilizables ni consumo. Momento de descuento y resolución de
+  solapamientos preparación/servicio siguen por definir; no alterar recetas.
 - Aceptación de las entregas visuales y de Compras.
 - Usuarios/roles y Configuración: backend, persistencia y seguridad efectiva
   futuros, no autorizados por QENTE-010; demostraciones de la versión actual.
@@ -187,8 +205,8 @@ No iniciar automáticamente. Responsabilidades analíticas y futuros costos
 históricos de ventas: REGLAS_NEGOCIO §10; visualización: DISENO_VISUAL.
 Planificación registrada, no implementación de Reportes/Dashboard/historiales.
 
-Esperar la **validación manual de Ventas 009-A-FIX-01**; no avanzar a integración
-persistente de Ventas/Caja/complementos. También permanece pendiente la
+Esperar la **validación manual de Ventas/Recetas 009-FIX-02**; no avanzar a integración
+persistente de Ventas/Caja ni consumo de complementos. También permanece pendiente la
 validación integral del propietario sobre Compras (008-B/C, FIX-01,
 UI-008-A y FIX-02) y la presentación de costos UI-COSTOS-01 en los cuatro módulos,
 incluida conservación de precisión al editar, y las marcas de comprobantes

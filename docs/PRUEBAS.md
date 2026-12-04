@@ -60,6 +60,7 @@ La siguiente lista describe lo que existe; **no es una orden de ejecución**.
 | `node test/integridad-compras.cjs` | Compras, recepción, CPP, snapshots e idempotencia |
 | `node test/integridad-compras-fix-01.cjs` | Adquisición agrupada, modalidades y recepción selectiva |
 | `node test/integridad-compras-fix-02.cjs` | Integridad vigente: proveedor único, recepción por línea/CPP/concurrencia, historia, adjuntos y seguridad HTTP aislada |
+| `node test/integridad-complementos.cjs` | 009-FIX-02: relaciones, migración/rollback/FK, conversiones, persistencia, consolidación/solapamientos, seguridad y ausencia de cambios de stock |
 | `npm run test:api` | Módulo HTTP real contra servidor vivo |
 | `npm run test:ui` | Puppeteer sobre navegador real |
 | `npm test` | API seguida de UI; se detiene si API falla |

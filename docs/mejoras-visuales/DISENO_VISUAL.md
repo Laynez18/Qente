@@ -141,6 +141,16 @@ guardado ni cambia precios/costos de dominio.
 
 ## 3. Estándares de componentes (base visual I; comportamiento según consumidor)
 
+**Preferencia aprobada en 009-FIX-02 para futura consolidación general:** tomar la
+comodidad observada al 80 % como referencia de escala al 100 %, sin CSS zoom ni
+transformación global. Reducir moderadamente textos sobredimensionados (1–2px),
+homogeneizar tipografía y jerarquizar por peso/color/posición/espacio; destacar
+solo títulos principales, precios/totales/indicadores. No sacrificar legibilidad,
+separación ni foco. Implementado únicamente en POS; no autoriza adaptar otros
+módulos automáticamente. Formularios con campos condicionales usan columnas
+`minmax(0,1fr)`, controles acotados y adaptación estrecha, sin desbordamientos.
+POS reutiliza el patrón circular de Compras en un solo dialog, sin modificarlo.
+
 Derivan de R; base CSS implementada en UI-002. Su adopción completa y los
 comportamientos que requieren JS siguen por módulo/autorización. No hay controlador
 genérico ni migración de modales. Ver clases concretas y ejemplos en UI-002.

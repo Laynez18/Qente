@@ -4,6 +4,7 @@ const { db } = require('../db');
 const { responder, fallo } = require('../services/catalogo-util');
 const servicio = require('../services/recetas').crearServicioRecetas(db);
 const router = express.Router();
+router.use('/complementos', require('./complementos').crearRouterComplementos(db));
 // Montado exclusivamente después de requiereAdmin en routes/admin.js.
 router.get('/', responder((req) => servicio.listar(req.query)));
 router.get('/catalogos', responder(() => servicio.catalogos()));

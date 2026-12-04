@@ -104,6 +104,15 @@ export const apiProveedores = {
   articulos: (params, signal) => peticion(`/admin/proveedores/articulos?${new URLSearchParams(params)}`, { signal }),
 };
 
+export const apiComplementos = {
+  catalogos: (signal) => peticion('/admin/recetas/complementos/catalogos', { signal }),
+  articulos: (params, signal) => peticion(`/admin/recetas/complementos/articulos?${new URLSearchParams(params)}`, { signal }),
+  listar: (params, signal) => peticion(`/admin/recetas/complementos?${new URLSearchParams(params)}`, { signal }),
+  obtener: (id, signal) => peticion(`/admin/recetas/complementos/${id}`, { signal }),
+  guardar: (id, datos) => peticion(`/admin/recetas/complementos${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: datos }),
+  estado: (id, datos) => peticion(`/admin/recetas/complementos/${id}/estado`, { method: 'PATCH', body: datos }),
+  calcular: (datos, signal) => peticion('/admin/recetas/complementos/calcular', { method: 'POST', body: datos, signal }),
+};
 export const apiRecetas = {
   listar: (params, signal) => peticion(`/admin/recetas?${new URLSearchParams(params)}`, { signal }),
   resumen: () => peticion('/admin/recetas/resumen'),

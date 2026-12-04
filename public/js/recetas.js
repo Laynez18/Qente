@@ -1,4 +1,5 @@
 import { apiRecetas } from './api.js?v=qente-006';
+import { crearComplementos } from './complementos.js?v=qente-009-fix-02';
 import { toast } from './util.js?v=qente-ui-003';
 import { formatoCosto, formatoImporte } from './costos-formato.js?v=qente-ui-costos-01';
 import { iniciarCarga, crearEstado, ocuparBoton } from './ui/feedback.js?v=qente-ui-003';
@@ -20,6 +21,7 @@ let paginaIngredientes = 1, ultimoCalculo = null;
 let composicionGuardada = '[]';
 let finalizarCargaLista = null, finalizarCargaEditor = null;
 let finalizarCargaArticulos = null;
+let complementos = null;
 // Adopción acotada: conserva IDs, eventos y restricciones del editor de 006-A.
 document.querySelectorAll('#modulo-recetas input, #modulo-recetas select, #receta-modal input, #receta-modal select')
   .forEach((e) => e.classList.add('q-control'));
@@ -88,6 +90,22 @@ async function cargarCatalogos() {
   }
 }
 export async function cargarRecetas() {
+  if (!complementos) {
+    const raiz = $('modulo-recetas'), cuerpo = document.createElement('div'), host = document.createElement('section'), nav = document.createElement('nav');
+    cuerpo.id = 'recetas-composiciones'; host.id = 'recetas-complementos'; host.hidden = true;
+    nav.className = 'q-acciones'; nav.setAttribute('aria-label', 'Apartados de Recetas');
+    [...raiz.children].slice(1).forEach((n) => cuerpo.append(n)); raiz.append(nav, cuerpo, host);
+    complementos = crearComplementos(host);
+    for (const [label, destino] of [['Composición de presentaciones', cuerpo], ['Complementos de servicio', host]]) {
+      const b = boton(label, () => {
+        cuerpo.hidden = destino !== cuerpo; host.hidden = destino !== host;
+        $('recetas-crear').hidden = destino === host;
+        [...nav.children].forEach((n) => n.setAttribute('aria-pressed', String(n === b)));
+        if (destino === host) complementos.cargar();
+      });
+      b.setAttribute('aria-controls', destino.id); b.setAttribute('aria-pressed', String(destino === cuerpo)); nav.append(b);
+    }
+  }
   finalizarCargaLista?.();
   const actual = ++versionLista;
   controladorLista?.abort(); controladorLista = new AbortController();

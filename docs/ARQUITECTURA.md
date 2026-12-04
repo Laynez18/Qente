@@ -460,6 +460,19 @@ no se parsean cadenas de presentación ni se usan como valores de edición/paylo
 Los inputs conservan el número original completo de API. Sin cambios de
 almacenamiento/CPP. [Detalle](mejoras-visuales/QENTE-UI-COSTOS-01.md).
 
+### 6.9. Complementos — QENTE-009-FIX-02
+
+Migración aditiva `QENTE-009-FIX-02` con respaldo previo del runner existente:
+`complementos_servicio` relaciona categoría comercial/artículo/unidad por FK,
+cantidad por producto, estado/versión/autor/fechas e índice UNIQUE activo.
+Sin semillas, consumo ni modificación de recetas. Servicio inyectable y rutas
+administrativas en `/recetas/complementos`; resolución por categoría/cantidad y
+previsión de composición/stock/costos sin escrituras. Solapamientos preparación/
+servicio quedan por revisar, no se deduplican silenciosamente. Contratos,
+archivos, límites y evidencia: [informe](implementaciones/QENTE-009-FIX-02.md).
+POS tres etapas y Pedidos actuales siguen sin modelo persistente de venta/pago;
+no se convierten registros históricos sin pago en ventas confirmadas.
+
 ## 7. Respaldos, WAL y recuperación
 
 - `qente.db` es principal; WAL puede contener cambios confirmados aún no

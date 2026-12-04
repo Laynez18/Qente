@@ -1,6 +1,18 @@
 # QENTE — Plan de la línea Mejoras visuales
 
-## Continuidad vigente — 2026-12-03, QENTE-010
+## Continuidad vigente — 2026-12-03, QENTE-009-FIX-02
+
+[009-FIX-02](../implementaciones/QENTE-009-FIX-02.md) implementado localmente:
+POS de tres etapas, escala compacta homogénea/mesa alineada, tabla de Pedidos
+actuales y plantilla de comprobante no emitida. Configuración persistente de
+complementos dentro de Recetas; previsión sin consumo. Ventas/pagos/finalización
+persistentes aún pendientes, sin éxitos ficticios. Esperar revisión manual.
+
+Futura consolidación: preferencia de escala/jerarquía registrada en DISENO_VISUAL;
+no aplicar zoom global ni extender ajustes automáticamente a otros módulos.
+Preservar QENTE-010 demostrativo y las validaciones previas aún pendientes.
+
+## Antecedente — QENTE-010
 
 [QENTE-010](../implementaciones/QENTE-010.md) implementado localmente:
 Usuarios/roles y Configuración como frontend dinámico **demostrativo durante la

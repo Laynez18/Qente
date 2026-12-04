@@ -525,6 +525,35 @@ persistentes, pagos reales o consumos. [Informe](mejoras-visuales/QENTE-009-A-FI
   configuración de perfiles, sesiones/apertura/cierre de caja y diseño de
   snapshots/costos históricos por venta. Requieren autorización específica.
 
+### 9.5. Evolución autorizada — QENTE-009-FIX-02
+
+- POS en Pedido/Confirmación/Registro; Pedidos actuales sustituye despacho,
+  tabular y compacto. Entrega Pendiente/Entregado/Cancelado y pago Pendiente de
+  pago/Pagado/Reembolsado independientes. Finalización automática solo entregado
+  y completamente pagado; pasa a historial. Cancelados con devolución pendiente
+  permanecen identificados. Cobrar/entregar no duplican pedido. Implementación
+  persistente/financiera pendiente: los registros antiguos sin pago no se
+  clasifican como cobrados, adeudados o finalizados por inferencia.
+- Registro exitoso futuro conserva operación, cierra formulario y libera POS;
+  registra+cobra permanece actual si falta entregar. Hoy no se simula ese éxito.
+  Comprobante interno sin validez tributaria solo desde operación confirmada;
+  mientras no exista registro de venta, únicamente plantilla sin emisión/PDF/
+  impresión definitivos, sin SUNAT.
+- Complementos ahora se configuran explícitamente dentro de Recetas por ID de
+  categoría comercial e ID interno de artículo real, con cantidad/unidad por
+  producto, activación/desactivación y sin duplicados activos categoría/artículo.
+  Dos sobres por endulzante siguen siendo referencia configurable, no semillas
+  ni valores fijados. Alimentos no heredan relaciones por su nombre.
+- Multiplicar por unidades comerciales vendidas y consolidar artículos en bases
+  compatibles. Diferenciar preparación y servicio; no elevar precio al cliente,
+  incluir costo comercial/disponibilidad y conservar snapshots en futura venta.
+  Si hay un artículo en ambas composiciones, señalar y revisar, sin elegir una
+  deduplicación automática ni modificar recetas existentes.
+- Persistencia autorizada **solo para configuración de complementos**.
+  Resolución/previsión no reserva, descuenta o genera movimientos; momento
+  definitivo de consumo, pagos, reversiones y seguridad efectiva nuevos pendientes.
+  CPP vigente sin cambios. Informe: [009-FIX-02](implementaciones/QENTE-009-FIX-02.md).
+
 ## 10. Responsabilidades operativas y analíticas — diseño aprobado
 
 Decisión del propietario, 2026-12-03; **planificación futura, no implementación**:
